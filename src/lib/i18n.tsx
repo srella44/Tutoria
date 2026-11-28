@@ -29,7 +29,7 @@ const oc = {
   nuevaVersionAviso: 'Era acta se tornarà a daurir entà modificar-la. Se conservaràn es firmes e es versions firmades.',
   horario: 'Orari',
   desarrolladoPor: 'Desvolopat per',
-  tornarAmont: 'Tornar amont',
+  tornarAmont: 'Tornar naut',
   sesionNueva: 'Session naua',
   materia: 'Matèria',
   quienConjunta: 'Jo e era classa',
