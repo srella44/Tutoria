@@ -44,7 +44,8 @@ export function cargarGoogle() {
   return carga
 }
 
-export function autorizarGoogle() {
+/** `reconectar`: ya autorizó antes; Google no vuelve a pedir la cuenta si hay sesión iniciada. */
+export function autorizarGoogle(reconectar = false) {
   return new Promise<{ token: string; expira: number }>((resolve, reject) => {
     const identidad = google()
     if (!identidad) {
@@ -64,7 +65,7 @@ export function autorizarGoogle() {
         else reject(new Error('Google OAuth'))
       },
       error_callback: () => reject(new Error('Google OAuth')),
-    }).requestAccessToken({ prompt: 'select_account' })
+    }).requestAccessToken({ prompt: reconectar ? '' : 'select_account' })
   })
 }
 

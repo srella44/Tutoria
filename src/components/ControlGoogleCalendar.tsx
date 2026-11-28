@@ -6,7 +6,7 @@ import { useI18n } from '../lib/i18n'
 
 export function ControlGoogleCalendar({ cita, titulo }: { cita?: Registro; titulo?: string }) {
   const { t } = useI18n()
-  const { conexion, conectar, desconectar, revisarError } = useGoogleCalendar()
+  const { conexion, conectadoAntes, conectar, desconectar, revisarError } = useGoogleCalendar()
   const [listo, setListo] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [estado, setEstado] = useState('')
@@ -76,7 +76,7 @@ export function ControlGoogleCalendar({ cita, titulo }: { cita?: Registro; titul
       <div className="flex flex-wrap items-center gap-2">
         {!conexion ? (
           <button disabled={!listo || ocupado} onClick={() => void operar(conectar)} className="min-h-11 rounded-xl bg-accent px-3 text-sm font-semibold text-on-accent disabled:opacity-50">
-            {t.googleConectar}
+            {conectadoAntes ? t.googleReconectar : t.googleConectar}
           </button>
         ) : (
           <>

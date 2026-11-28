@@ -141,3 +141,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - «Tornar naut» (botón del pie para volver arriba), indicado por Sergio.
 
 - Validar «Calendaris que se veden» y «principau» (selector de calendarios de Google en la Agenda).
+- Validar «Tornar a connectar Google Calendar».
+- Opcional: conexión con Google permanente (servidor con token de renovación en D1, secreto de cliente en Cloudflare).
