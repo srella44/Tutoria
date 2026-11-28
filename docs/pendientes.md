@@ -40,8 +40,8 @@ y escribe solo en el principal (`src/lib/googleCalendar.ts`). Falta la configura
 - [x] Pantalla de consentimiento OAuth: Externo, modo de prueba, correo del tutor como usuario de prueba.
 - [x] Credenciales: ID de cliente OAuth tipo «Aplicación web» («TUTOR-ia web»), origen `https://tutoria.pretzhet.app`.
 - [x] `VITE_GOOGLE_CALENDAR_CLIENT_ID` en `.env.production` (es público; el panel de Cloudflare solo admite secretos porque las variables vienen de `wrangler.toml`).
-- [ ] Conectar en Aué, aceptar permisos y comprobar que salen el calendario principal y el del centro.
-- [ ] Conexión permanente (decisión 0026): crear secreto de cliente en Google, pegarlo en Cloudflare Pages como Secret `GOOGLE_CLIENT_SECRET`, publicar la app de Google en producción y volver a conectar.
+- [x] Conectar en la Agenda y aceptar permisos (cuentas de prueba: srella87@gmail.com y srella@xtec.cat; selector de calendarios, decisión 0025).
+- [x] Conexión permanente (decisión 0026): secreto `GOOGLE_CLIENT_SECRET` en Cloudflare, app de Google en producción, conectada.
 - [ ] Enviar una cita de prueba a Google, actualizarla y quitarla.
 - [ ] Decidir si se automatiza el envío de citas al cambiarlas (ahora es manual).
 
