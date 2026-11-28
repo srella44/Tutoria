@@ -35,11 +35,11 @@ Todos los textos en aranés del prototipo son **provisionales** y deben revisars
 Cuenta personal de Gmail del tutor; el centro le comparte su calendario. La app ya lee el principal y los compartidos
 y escribe solo en el principal (`src/lib/googleCalendar.ts`). Falta la configuración:
 
-- [ ] Google Cloud: crear proyecto «Tutoria».
-- [ ] Activar Google Calendar API.
-- [ ] Pantalla de consentimiento OAuth: Externo, modo de prueba, correo del tutor como usuario de prueba.
-- [ ] Credenciales: ID de cliente OAuth tipo «Aplicación web», origen `https://tutoria.pretzhet.app`.
-- [ ] Cloudflare Pages › tutoria › Variables: `VITE_GOOGLE_CALENDAR_CLIENT_ID` y volver a desplegar.
+- [x] Google Cloud: crear proyecto «Tutoria» (`tutoria-516122`, cuenta srella87@gmail.com).
+- [x] Activar Google Calendar API.
+- [x] Pantalla de consentimiento OAuth: Externo, modo de prueba, correo del tutor como usuario de prueba.
+- [x] Credenciales: ID de cliente OAuth tipo «Aplicación web» («TUTOR-ia web»), origen `https://tutoria.pretzhet.app`.
+- [x] `VITE_GOOGLE_CALENDAR_CLIENT_ID` en `.env.production` (es público; el panel de Cloudflare solo admite secretos porque las variables vienen de `wrangler.toml`).
 - [ ] Conectar en Aué, aceptar permisos y comprobar que salen el calendario principal y el del centro.
 - [ ] Enviar una cita de prueba a Google, actualizarla y quitarla.
 - [ ] Decidir si se automatiza el envío de citas al cambiarlas (ahora es manual).
@@ -52,7 +52,7 @@ Icono del iPhone (sale una «T» porque Cloudflare Access bloquea el icono):
 Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; pasos en su `docs/despliegue.md`):
 
 - [ ] Poner el repositorio CONVOCATOR-ia en privado antes de meter datos reales.
-- [ ] Cloudflare › D1: crear la base `convocatoria` y ejecutar `migrations/0001_inicial.sql` y `0002_entrenos.sql`.
+- [ ] Cloudflare › D1: crear la base `convocatoria` y ejecutar `migrations/0001_inicial.sql`, `0002_entrenos.sql` y `0003_camps.sql`.
 - [ ] Pegar el id de la base en `wrangler.toml` (descomentar el bloque `[[d1_databases]]`) y subirlo.
 - [ ] Workers & Pages: proyecto desde GitHub, rama `main`, build `npm run build`, salida `dist`; vínculo D1 `DB`.
 - [ ] Secreto `CLAU_INICI` (frase solo del responsable) y volver a desplegar.
