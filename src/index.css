@@ -478,9 +478,8 @@ input::-webkit-datetime-edit {
   line-height: inherit;
 }
 
-/* Pie: hoja de libreta (líneas cada 28px) y grabado láser del «Desvolopat per». */
-.libreta { background: repeating-linear-gradient(#fffdf6 0 27px, #cfe0f2 27px 28px); }
-.grabat { clip-path: inset(0 100% 0 0); color: #6b3f1d; }
+/* Pie: grabado láser del «Desvolopat per». */
+.grabat { clip-path: inset(0 100% 0 0); }
 .grabat.grabant { animation: grabat 2.4s steps(24) forwards; }
 .grabat.grabant::after { content: ''; position: absolute; inset: 15% auto 15% 0; width: 2px; background: #14a3c7; box-shadow: 0 0 6px #14a3c7; animation: lase 2.4s steps(24) forwards; }
 @keyframes grabat { to { clip-path: inset(0 0 0 0); } }
