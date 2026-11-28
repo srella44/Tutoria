@@ -1,5 +1,5 @@
 // Pie con la autoría: «Desvolopat per» (lo graba el láser letra a letra al entrar en pantalla) y el logo
-// animado de Prètzhèt Digitau, con la versión de la app. Sin recuadro: forma parte de la página (decisión 0024).
+// animado de Prètzhèt Digitau, que aparece cuando el láser acaba: como una firma. Con la versión de la app. Sin recuadro: forma parte de la página (decisión 0024).
 import clsx from 'clsx'
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../lib/i18n'
@@ -24,7 +24,7 @@ export function Creditos({ className }: { className?: string }) {
         </span>
         <span className="h-14 w-0.5 rounded-full bg-accent/40" aria-hidden />
         {/* Animación del láser (del GIF original, con fondo transparente). */}
-        <img src="/pretzhet-digitau.webp" alt="Prètzhèt Digitau" width={452} height={202} className="h-20 w-auto" loading="lazy" />
+        <img src="/pretzhet-digitau.webp" alt="Prètzhèt Digitau" width={452} height={202} className={clsx('h-20 w-auto', 'firma', visible && 'firmant')} loading="lazy" />
       </div>
       <p className="text-xs text-muted">
         TUTOR-ia · v{__VERSION__} · © {new Date().getFullYear()} Prètzhèt Digitau
