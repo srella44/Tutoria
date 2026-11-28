@@ -1,4 +1,4 @@
-// Pie con la autoría, como franja con línea superior: a un lado la «nota» de TUTOR-ia (un 10 rodeado en rojo) y la
+// Pie con la autoría, como franja con línea superior: a un lado una mini pizarra con «TUTOR-ia» y la
 // versión; al otro, «Desvolopat per» (lo graba el láser letra a letra al entrar en pantalla) y el logo
 // animado de Prètzhèt Digitau, que aparece cuando el láser acaba: como una firma. Con la versión de la app. Sin recuadro: forma parte de la página (decisión 0024).
 import clsx from 'clsx'
@@ -18,11 +18,11 @@ export function Creditos({ className }: { className?: string }) {
   }, [])
   return (
     <footer ref={ref} className={clsx('mt-6 flex flex-col items-center justify-center gap-3 border-t border-line py-5 text-center sm:flex-row sm:gap-8', className)}>
-      {/* Como el marcador de Mister, pero de escuela: la nota del maestro, un «10» en rojo y rodeado. */}
+      {/* Como el marcador de Mister, pero de escuela: una mini pizarra con «TUTOR-ia» escrito con tiza (decisión 0024). */}
       <div className="flex flex-col items-center gap-1.5">
-        <span className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold tracking-wide text-ink" aria-label="TUTOR-ia, nòta 10">
+        <span className="inline-flex items-center gap-2 rounded-md border-4 border-[#b88a55] bg-[#2f4a3e] px-3.5 py-0.5 font-serif text-[15px] italic tracking-wide text-[#f2f2ea]">
           TUTOR-ia
-          <span className="nota grid size-7 place-items-center rounded-full border-2 border-danger font-serif text-sm font-bold italic text-danger" aria-hidden>10</span>
+          <span className="tiza h-[3px] w-3.5 rounded-sm bg-white" aria-hidden />
         </span>
         <p className="text-[11px] text-muted">v{__VERSION__} · © {new Date().getFullYear()}</p>
       </div>
