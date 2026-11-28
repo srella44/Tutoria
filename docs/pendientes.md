@@ -47,7 +47,7 @@ y escribe solo en el principal (`src/lib/googleCalendar.ts`). Falta la configura
 
 Icono del iPhone (sale una «T» porque Cloudflare Access bloquea el icono):
 
-- [ ] Zero Trust › Access › Applications: aplicación «TUTOR-ia icono» con rutas `apple-touch-icon.png`, `favicon.svg` y `manifest.webmanifest`, política **Bypass › Everyone** (ver `docs/despliegue.md` §3.5).
+- [ ] Zero Trust › Access › Applications: aplicación «TUTOR-ia icono» con rutas `apple-touch-icon.png`, `favicon.svg`, `manifest.webmanifest` y `privacitat.html` (política de privacidad pública que pide Google), política **Bypass › Everyone** (ver `docs/despliegue.md` §3.5).
 - [ ] En el iPhone: recargar tutoria.pretzhet.app y volver a añadirla a la pantalla de inicio; comprobar el icono.
 
 Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; pasos en su `docs/despliegue.md`):
