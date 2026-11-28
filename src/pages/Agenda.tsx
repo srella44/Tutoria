@@ -1,15 +1,15 @@
 // Agenda: semana o mes arriba; debajo Anotacions (la línea del tiempo) y Hèr seguiment (decisiones 0020 y 0023).
 // Lo de hoy se ve en Aué, en Inicio; tocar un día lleva a Anotacions, a ese día. Se anota con el «+» de la barra.
-import { CalendarDays, ChevronDown, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CalendarDays, ChevronDown, Handshake, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { ControlGoogleCalendar } from '../components/ControlGoogleCalendar'
 import { FormAher } from '../components/Formularios'
 import { Card, PageHeader, SectionTitle } from '../components/ui'
 import { useStore } from '../data/store'
-import { esClaustre, esTarea, tiposAmassada, type Aher, type TipoRegistro } from '../data/types'
+import { citaRealizada, esClaustre, esTarea, tiposAmassada, type Aher, type TipoRegistro } from '../data/types'
 import { ocurreEnDia } from '../lib/calendario'
-import { diaLocal, fechaCorta, mesYAnyo, semanaAbreviada } from '../lib/fechas'
+import { diaLocal, fechaCorta, hora, mesYAnyo, semanaAbreviada } from '../lib/fechas'
 import { listarMesGoogle, type EventoGoogle } from '../lib/googleCalendar'
 import { useGoogleCalendar } from '../lib/GoogleCalendarProvider'
 import { useI18n } from '../lib/i18n'
@@ -24,8 +24,8 @@ const sumarDies = (s: string, n: number) => { const d = aData(s); return diaLoca
 type Marca = 'citas' | 'notas' | 'tareas' | 'anotacion' | 'cors' | 'google'
 
 export function Agenda() {
-  const { t, lang } = useI18n()
-  const { registros, ahers } = useStore()
+  const { t, lang, tipo } = useI18n()
+  const { registros, ahers, alumnos } = useStore()
   const { conexion, revisarError } = useGoogleCalendar()
   const [hoy] = useState(() => diaLocal(new Date()))
   const [seleccion, setSeleccion] = useState(hoy)
@@ -72,6 +72,39 @@ export function Agenda() {
       google: eventosGoogle.filter((evento) => ocurreEnDia(evento, fecha)),
     }
   }
+  const [salt, setSalt] = useState<{ dia: string; n: number }>()
+  // Al tocar un día, Anotacions muestra también sus amassades y los eventos de Google (que no son anotaciones).
+  const diaTocat = salt ? delDia(salt.dia) : undefined
+  const extresSalt = diaTocat && (diaTocat.citas.length + diaTocat.google.length) > 0 ? (
+    <ul>
+      {[...diaTocat.citas].sort((a, b) => a.fecha.localeCompare(b.fecha)).map((r) => (
+        <li key={r.id} className="border-b border-line last:border-0">
+          <Link to={`/reunion/${r.id}`} state={{ desdeTutoria: true }} className="cal-fila hover:bg-bg">
+            <span data-marca="citas" className="cal-icono-fila"><Handshake size={19} aria-hidden /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-semibold text-muted">{hora(r.fecha)} · {citaRealizada(r) ? t.citaHecha : t.pendiente}</span>
+              <span className="block font-semibold">{r.titulo || tipo[r.tipo]}</span>
+              {r.alumnoIds.length > 0 && <span className="block text-sm text-muted">{r.alumnoIds.map((id) => alumnos.find((a) => a.id === id)?.nombre).filter(Boolean).join(', ')}</span>}
+            </span>
+            <ChevronRight size={17} className="shrink-0 text-muted" aria-hidden />
+          </Link>
+        </li>
+      ))}
+      {diaTocat.google.map((evento) => (
+        <li key={evento.id} className="cal-fila border-b border-line last:border-0">
+          <span data-marca="google" className="cal-icono-fila"><CalendarDays size={19} aria-hidden /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs text-muted">
+              {evento.calendario || 'Google Calendar'}
+              {evento.start.date && ` · ${t.calTotEthDia}`}
+              {evento.start.dateTime && diaLocal(evento.start.dateTime) === salt?.dia && ` · ${hora(evento.start.dateTime)}`}
+            </span>
+            <span className="block font-semibold">{evento.summary || t.googleEvento}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  ) : undefined
   const marcas: { id: Marca; label: string }[] = [
     { id: 'cors', label: t.dataCors },
     { id: 'citas', label: t.reuniones },
@@ -96,7 +129,6 @@ export function Agenda() {
   const diasCuadricula = Math.ceil((inicioSemana + totalDias) / 7) * 7
   // Flechas de arriba: siempre de mes en mes. En la vista de semana hay además la fila de semana anterior y siguiente.
   // Tocar un día lleva a Anotacions, a ese día (decisión 0023): lo de hoy se ve en Aué, en Inicio.
-  const [salt, setSalt] = useState<{ dia: string; n: number }>()
   const tocarDia = (fecha: string) => { setSeleccion(fecha); setSalt((x) => ({ dia: fecha, n: (x?.n ?? 0) + 1 })) }
   const moure = (salto: number) => setSeleccion(diaLocal(new Date(mes.getFullYear(), mes.getMonth() + salto, 1)))
   const rang = (dl: string) => `${Number(dl.slice(-2))}/${Number(dl.slice(5, 7))} – ${Number(sumarDies(dl, 6).slice(-2))}/${Number(sumarDies(dl, 6).slice(5, 7))}`
@@ -192,7 +224,7 @@ export function Agenda() {
         {/* Anotacions: la línea del tiempo de notas, Ahèrs, fechas y registros, en su propio espacio (decisión 0023). */}
         <section className="mt-6">
           <SectionTitle>{t.anotacions}</SectionTitle>
-          <Card><div className="p-3 sm:p-4"><Apunts onEditar={setEditant} salt={salt} /></div></Card>
+          <Card><div className="p-3 sm:p-4"><Apunts onEditar={setEditant} salt={salt} extres={extresSalt} /></div></Card>
         </section>
 
         <div className="mt-6">

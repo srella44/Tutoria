@@ -23,3 +23,6 @@ Un solo sitio para consultar lo anotado, separado del calendario. Los Ahèrs pen
 - Se quita el recuadro con lo del día seleccionado: lo de hoy ya está en Aué (Inicio) y lo anotado, en Anotacions.
 - Tocar un día en la semana o el mes lleva a Anotacions a ese día (filtro Todo, carga los meses necesarios) y lo resalta; si no hay nada, se ve «Arren anotat».
 - Las amassades de otros días se consultan en Amassades; las marcas del calendario siguen indicando qué hay cada día.
+
+## Ampliación (29/11/2026)
+Al tocar un día, dentro de ese día en Anotacions aparecen también sus amassades (con enlace) y los eventos de Google Calendar: las marcas del calendario los contaban pero no se veían en ningún sitio.
