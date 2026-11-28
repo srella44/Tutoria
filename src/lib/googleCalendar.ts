@@ -104,19 +104,44 @@ async function listar(token: string, filtros: Record<string, string>, signal?: A
   return eventos
 }
 
-type CalendarioGoogle = { id: string; summary?: string; summaryOverride?: string; primary?: boolean; selected?: boolean; hidden?: boolean }
+export type CalendarioGoogle = { id: string; summary?: string; summaryOverride?: string; primary?: boolean; selected?: boolean; hidden?: boolean; backgroundColor?: string }
 
-/** Calendarios visibles de la cuenta (el principal y los compartidos). Si no hay permiso, solo el principal. */
-async function calendariosVisibles(token: string, signal: AbortSignal): Promise<CalendarioGoogle[]> {
+/*
+ * Calendarios que el tutor elige ver en la Agenda. Se guarda en este dispositivo solo una huella de cada id (no el
+ * id, que puede ser un correo), así no queda ningún dato personal en localStorage. Sin elección, se usan los que la
+ * cuenta tiene marcados en Google Calendar.
+ */
+const CLAU_TRIATS = 'tutoria-google-calendaris'
+const huella = (id: string) => { let h = 5381; for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) >>> 0; return h.toString(36) }
+function llegirTriats(): Set<string> | undefined {
+  try { const v = localStorage.getItem(CLAU_TRIATS); return v ? new Set(JSON.parse(v) as string[]) : undefined } catch { return undefined }
+}
+export const nomCalendari = (c: CalendarioGoogle) => c.summaryOverride || c.summary || c.id
+export const perDefecte = (c: CalendarioGoogle) => Boolean(c.primary || (c.selected && !c.hidden))
+export function calendariVisible(c: CalendarioGoogle) {
+  const triats = llegirTriats()
+  return triats ? triats.has(huella(c.id)) : perDefecte(c)
+}
+export function guardarTriats(calendaris: CalendarioGoogle[], visibles: Set<string>) {
+  try { localStorage.setItem(CLAU_TRIATS, JSON.stringify(calendaris.filter((c) => visibles.has(c.id)).map((c) => huella(c.id)))) } catch { /* sin almacenamiento: se usa la elección por defecto */ }
+}
+
+/** Todos los calendarios que la cuenta puede leer (el principal, los propios y los compartidos). */
+export async function listarCalendariosGoogle(token: string, signal: AbortSignal): Promise<CalendarioGoogle[]> {
   try {
     const response = await consultar(token, `${api}/users/me/calendarList?minAccessRole=reader`, { signal })
     const datos: { items?: CalendarioGoogle[] } = await response.json()
-    const visibles = (datos.items ?? []).filter((c) => c.primary || (c.selected && !c.hidden))
-    return visibles.length ? visibles : [{ id: 'primary', primary: true }]
+    const tots = datos.items ?? []
+    return tots.length ? tots : [{ id: 'primary', primary: true }]
   } catch (error) {
     if (signal.aborted) throw error
     return [{ id: 'primary', primary: true }]
   }
+}
+
+/** Calendarios que se muestran en la Agenda: los que ha elegido el tutor. */
+async function calendariosVisibles(token: string, signal: AbortSignal): Promise<CalendarioGoogle[]> {
+  return (await listarCalendariosGoogle(token, signal)).filter(calendariVisible)
 }
 
 export async function listarMesGoogle(token: string, mes: Date, signal: AbortSignal) {

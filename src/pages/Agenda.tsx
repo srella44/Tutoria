@@ -3,6 +3,7 @@
 import { CalendarDays, ChevronDown, Handshake, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
+import { CalendarisGoogle } from '../components/CalendarisGoogle'
 import { ControlGoogleCalendar } from '../components/ControlGoogleCalendar'
 import { FormAher } from '../components/Formularios'
 import { Card, PageHeader, SectionTitle } from '../components/ui'
@@ -38,6 +39,8 @@ export function Agenda() {
   const mes = useMemo(() => { const [y, m] = clauMes.split('-').map(Number); return new Date(y, m - 1, 1) }, [clauMes])
   const [agendaGoogle, setAgendaGoogle] = useState<{ mes: Date; token: string; eventos: EventoGoogle[]; error?: boolean }>()
   const token = conexion?.token
+  // Sube cuando el tutor cambia qué calendarios ve: vuelve a pedir los eventos del mes.
+  const [versioCal, setVersioCal] = useState(0)
 
   useEffect(() => {
     if (!token) return
@@ -51,7 +54,7 @@ export function Agenda() {
       },
     )
     return () => peticion.abort()
-  }, [mes, revisarError, token])
+  }, [mes, revisarError, token, versioCal])
 
   const agendaActual = agendaGoogle && agendaGoogle.mes === mes && agendaGoogle.token === token ? agendaGoogle : undefined
   const eventosGoogle = (agendaActual?.eventos ?? []).filter((evento) => !registros.some((r) =>
@@ -139,6 +142,7 @@ export function Agenda() {
       <PageHeader title={t.agenda} icon={CalendarDays} color="miel" amplio />
       <div className="mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-5">
         <ControlGoogleCalendar />
+        {token && <CalendarisGoogle token={token} onCanvi={() => setVersioCal((v) => v + 1)} />}
         {agendaActual?.error && <p className="my-2 text-sm text-danger" role="status">{t.googleError}</p>}
         <div className="cal-layout mt-3 grid gap-4">
           <section className="cal-mes overflow-hidden rounded-[1.75rem] border border-line bg-surface">

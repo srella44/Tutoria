@@ -139,3 +139,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Revisar en un iPhone el PDF «popurrí» generado: título de etiquetadora y tiras de colores, puntos y notas sobre la pauta, Ahèrs, logo, sello y páginas de continuación.
 
 - «Tornar naut» (botón del pie para volver arriba), indicado por Sergio.
+
+- Validar «Calendaris que se veden» y «principau» (selector de calendarios de Google en la Agenda).
