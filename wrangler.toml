@@ -14,4 +14,6 @@ migrations_dir = "migrations"
 # La API solo acepta peticiones con un token de Access firmado por este equipo y para esta aplicación.
 [vars]
 ACCESS_TEAM_DOMAIN = "dark-limit-b322.cloudflareaccess.com"
+# ID público del cliente OAuth de Google (el secreto va como «Secret» GOOGLE_CLIENT_SECRET en el panel).
+GOOGLE_CLIENT_ID = "925834770078-qmrrblcd9rcn4rldrjisko30ddlp3lmr.apps.googleusercontent.com"
 ACCESS_AUD = "485188b1ac9cbe73e1e141a3ad407188c7ca4fb8078865bfc0506653661af0d9"

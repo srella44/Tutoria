@@ -2,14 +2,30 @@ import type { Registro } from '../data/types'
 
 type TokenResponse = { access_token?: string; expires_in?: number | string }
 type TokenClient = { requestAccessToken: (options: { prompt: string }) => void }
+type CodeClient = { requestCode: () => void }
 type GoogleWindow = Window & {
-  google?: { accounts: { oauth2: { initTokenClient: (options: {
+  google?: { accounts: { oauth2: {
+    initCodeClient: (options: {
+      client_id: string
+      scope: string
+      ux_mode: 'popup'
+      select_account?: boolean
+      callback: (response: { code?: string; error?: string }) => void
+      error_callback: () => void
+    }) => CodeClient
+    initTokenClient: (options: {
     client_id: string
     scope: string
     callback: (response: TokenResponse) => void
     error_callback: () => void
   }) => TokenClient } } }
 }
+
+const ABAST = [
+  'https://www.googleapis.com/auth/calendar.events.owned',
+  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
+  'https://www.googleapis.com/auth/calendar.events.readonly',
+].join(' ')
 
 export interface EventoGoogle {
   id: string
@@ -44,8 +60,8 @@ export function cargarGoogle() {
   return carga
 }
 
-/** `reconectar`: ya autorizó antes; Google no vuelve a pedir la cuenta si hay sesión iniciada. */
-export function autorizarGoogle(reconectar = false) {
+/** Conexión de una hora solo en el navegador: se usa si el servidor aún no tiene el secreto de Google. */
+export function autorizarGoogle() {
   return new Promise<{ token: string; expira: number }>((resolve, reject) => {
     const identidad = google()
     if (!identidad) {
@@ -55,18 +71,57 @@ export function autorizarGoogle(reconectar = false) {
     identidad.accounts.oauth2.initTokenClient({
       client_id: import.meta.env.VITE_GOOGLE_CALENDAR_CLIENT_ID,
       // Escribe solo eventos propios; lee también los calendarios compartidos contigo (p. ej. el del centro).
-      scope: [
-        'https://www.googleapis.com/auth/calendar.events.owned',
-        'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
-        'https://www.googleapis.com/auth/calendar.events.readonly',
-      ].join(' '),
+      scope: ABAST,
       callback: ({ access_token, expires_in }) => {
         if (access_token) resolve({ token: access_token, expira: Date.now() + Number(expires_in ?? 3600) * 1000 })
         else reject(new Error('Google OAuth'))
       },
       error_callback: () => reject(new Error('Google OAuth')),
-    }).requestAccessToken({ prompt: reconectar ? '' : 'select_account' })
+    }).requestAccessToken({ prompt: 'select_account' })
   })
+}
+
+/*
+ * Conexión permanente (decisión 0026): Google da un código, el servidor de TUTOR-ia lo cambia por un token de
+ * renovación y lo guarda. Después se pide al servidor un token de acceso cuando hace falta.
+ */
+type Conexion = { token: string; expira: number }
+export class SenseServidor extends Error {}
+
+function codiGoogle() {
+  return new Promise<string>((resolve, reject) => {
+    const identidad = google()
+    if (!identidad) { reject(new Error('Google Identity Services')); return }
+    identidad.accounts.oauth2.initCodeClient({
+      client_id: import.meta.env.VITE_GOOGLE_CALENDAR_CLIENT_ID,
+      scope: ABAST,
+      ux_mode: 'popup',
+      select_account: true,
+      callback: ({ code }) => code ? resolve(code) : reject(new Error('Google OAuth')),
+      error_callback: () => reject(new Error('Google OAuth')),
+    }).requestCode()
+  })
+}
+
+async function servidor(r: Response): Promise<Conexion | null> {
+  if (r.status === 501) throw new SenseServidor()
+  if (r.status === 404) return null
+  if (!r.ok) throw new ErrorGoogle(r.status)
+  return r.json()
+}
+/** Conecta para siempre: pide el código a Google y lo deja al servidor. */
+export async function connectarPermanent(): Promise<Conexion> {
+  const code = await codiGoogle()
+  const c = await servidor(await fetch('/api/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) }))
+  if (!c) throw new Error('Google OAuth')
+  return c
+}
+/** Token de acceso del servidor; null si no hay conexión guardada. */
+export async function tokenServidor(): Promise<Conexion | null> {
+  return servidor(await fetch('/api/google', { headers: { accept: 'application/json' } }))
+}
+export async function desconnectarServidor() {
+  await fetch('/api/google', { method: 'DELETE' }).catch(() => undefined)
 }
 
 export class ErrorGoogle extends Error {
