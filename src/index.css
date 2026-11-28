@@ -484,7 +484,9 @@ input::-webkit-datetime-edit {
 .grabat.grabant::after { content: ''; position: absolute; inset: 15% auto 15% 0; width: 2px; background: #14a3c7; box-shadow: 0 0 6px #14a3c7; animation: lase 2.4s steps(24) forwards; }
 @keyframes grabat { to { clip-path: inset(0 0 0 0); } }
 @keyframes lase { from { left: 0; opacity: 1 } 99% { left: 100%; opacity: 1 } to { left: 100%; opacity: 0 } }
-/* Cursor de tiza de la mini pizarra del pie. */
+/* El logo tiene trazo oscuro: sobre la pizarra se invierte manteniendo el azul. */
+.logo-fosc { filter: invert(1) hue-rotate(180deg); }
+/* Cursor de tiza del pie. */
 @keyframes tiza { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
 .tiza { animation: tiza 1.1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .tiza { animation: none; } }

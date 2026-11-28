@@ -137,3 +137,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Validar «Logo dera escòla» (Cursos) en aranés.
 - [x] Validar en aranés el aviso del paso PDF del acta propia («Era acta s’enregistre aciu. Cada PDF nau correspon a ua version naua.»).
 - [x] Revisar en un iPhone el PDF «popurrí» generado: título de etiquetadora y tiras de colores, puntos y notas sobre la pauta, Ahèrs, logo, sello y páginas de continuación.
+
+- Validar «Tornar amont» (botón del pie para volver arriba).

@@ -4,7 +4,6 @@ import { Building2, CalendarClock, CalendarDays, ChevronRight, FileLock2, Handsh
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Ajustes } from '../components/Ajustes'
-import { Creditos } from '../components/Creditos'
 import { MarcaTutoria } from '../components/MarcaTutoria'
 import { useStore } from '../data/store'
 import { citaRealizada, esClaustre, esTarea } from '../data/types'
@@ -198,7 +197,6 @@ export function Inicio() {
           <ChevronRight size={16} className="text-muted" aria-hidden />
         </Link>
       )}
-      <Creditos className="mt-4" />
     </div>
   )
 }

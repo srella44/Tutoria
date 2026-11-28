@@ -6,6 +6,7 @@ import { useStore } from '../data/store'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
 import { QuickCapture } from './QuickCapture'
+import { Creditos } from './Creditos'
 
 export function Layout() {
   const { t } = useI18n()
@@ -58,8 +59,12 @@ export function Layout() {
         {modo === 'demo' && <p className="mt-auto px-2 text-xs text-muted">{t.prototipo}</p>}
       </aside>
 
-      <main className={clsx('min-w-0 flex-1 overflow-y-auto md:pb-8', enInicio ? 'pb-8' : 'pb-28')}>
-        <Outlet context={{ abrirCaptura: (o?: { dia?: string }) => setCaptura(o ?? {}), fixarDiaAgenda }} />
+      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <div className="flex-1 pb-8">
+          <Outlet context={{ abrirCaptura: (o?: { dia?: string }) => setCaptura(o ?? {}), fixarDiaAgenda }} />
+        </div>
+        {/* Pie a todo el ancho en todas las páginas; deja sitio a la barra inferior del móvil. */}
+        <Creditos className={clsx('md:pb-0', !enInicio && 'pb-20')} />
       </main>
 
       {/* iPhone: barra inferior con el + central */}
