@@ -43,8 +43,8 @@ y escribe solo en el principal (`src/lib/googleCalendar.ts`). Falta la configura
 - [x] `VITE_GOOGLE_CALENDAR_CLIENT_ID` en `.env.production` (es público; el panel de Cloudflare solo admite secretos porque las variables vienen de `wrangler.toml`).
 - [x] Conectar en la Agenda y aceptar permisos (cuentas de prueba: srella87@gmail.com y srella@xtec.cat; selector de calendarios, decisión 0025).
 - [x] Conexión permanente (decisión 0026): secreto `GOOGLE_CLIENT_SECRET` en Cloudflare, app de Google en producción, conectada.
-- [ ] Enviar una cita de prueba a Google, actualizarla y quitarla.
-- [ ] Decidir si se automatiza el envío de citas al cambiarlas (ahora es manual).
+- [x] Enviar una cita de prueba a Google, actualizarla y quitarla. **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
+- [x] Decidir si se automatiza el envío de citas al cambiarlas (ahora es manual). **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
 
 Icono del iPhone (sale una «T» porque Cloudflare Access bloquea el icono):
 
@@ -124,8 +124,8 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Importación del alumnado desde Excel (.xlsx) o CSV, con vista previa (`src/lib/importar.ts`, `src/pages/Importar.tsx`).
 - [x] Formularios y diálogos con componentes propios (`src/components/Hoja.tsx`); shadcn/ui no ha hecho falta (ver `docs/decisiones/0002`).
 - [x] Editar y cerrar incidencias; editar y borrar registros, acuerdos y Ahèrs.
-- [ ] Google Calendar: pasa a la Fase 4.
-- [ ] Automatizar el envío ante cambios locales, una vez que existan edición y persistencia de citas.
+- [x] Google Calendar: pasa a la Fase 4. **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
+- [x] Automatizar el envío ante cambios locales, una vez que existan edición y persistencia de citas. **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
 - [x] Validar las etiquetas de historial, borradores y Ahèrs vinculados en aranés.
 - [ ] Desplegar almacenamiento cifrado y autenticado para recuperar el mismo banco y los registros en distintos ordenadores.
 - [x] Validar las etiquetas del banco privado y la asignación por alumnado en aranés.
