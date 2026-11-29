@@ -134,7 +134,7 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Material que pasará Sergio: documentos de evaluación (actuales y de otros cursos) y ejemplos de actas de familias, Claustre y Te escoti, para mejorar los prompts y el banco de expresiones.
 - [ ] Validar los textos de «Importar as fiches»: «Importar as fiches», la ayuda, «En aguest document non se tròbe cap tabla…», «— Sense alumne —», «Contrasenhes», «Importar N ath alumnat», «Fet: N nòtes e N comptes d’ordinador ahijudi enes fiches.», «Compte der ordinador», «Corrèu», «Copiat».
 - [ ] Validar «Familha» y «EAP» (botones cortos de Registre nau).
-- [ ] Validar los textos de la ayuda de IA: «Ajuda IA», «Qué vòs hèr», «Corregir er aranés», «Melhorar entara acta», «Suggeriments», «Barrar», «Redactar er informe», «Resumir», «Çò que s’enviarà ara IA», el aviso de privacidad, «Enviar ara IA», «Pensant…», «Proposta dera IA», «Revisa-la abans d’aplicar-la…», «Aplicar», «Tornar ath tèxte» y los mensajes de error.
+- [ ] Validar los textos de la ayuda de IA: «Ajuda IA», «Qué vòs hèr», «Corregir er aranés», «Melhorar entara acta», «Suggeriments», «Barrar», «Prepausar punts», «Redactar er informe», «Resumir», «Çò que s’enviarà ara IA», el aviso de privacidad, «Enviar ara IA», «Pensant…», «Proposta dera IA», «Revisa-la abans d’aplicar-la…», «Aplicar», «Tornar ath tèxte» y los mensajes de error.
 - [x] Validar las etiquetas de la hoja oficial, las firmas y el guardado del borrador en aranés.
 - [x] Validar los textos de actas y documentos originales en aranés.
 - [x] Validar las etiquetas de estado y de puntos de una cita en aranés.

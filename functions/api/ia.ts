@@ -5,7 +5,7 @@
 
 interface Env { AI?: Ai }
 
-type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar'
+type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts'
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MAX = 6000
 const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), { status, headers: { 'content-type': 'application/json' } })
@@ -29,6 +29,7 @@ const INSTRUCCIONS: Record<Tasca, string> = {
   redactar: `Passa aguestes nòtes preses ath vòl a un tèxte d'acta clar e professionau, en tèrç persona e en passat quan correspon. Mantén toti es punts e es acòrds que i son.\n${MELHORAR}`,
   informe: `Redacta un informe trimestrau entara familha a partir des observacions (es frases de referéncia son sonque inspiracion). Estructura: prumèr es punts fòrts, dempús es aspèctes a melhorar dits en positiu, e enquia 2-3 consells concrets entà casa. To pròche, sense tecnicismes ni etiquetes. Sonque çò que diden es observacions.\n${MELHORAR}`,
   resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
+  punts: `Eth tèxte ei eth registre recent d'un alumne (observacions, incidéncies, comunicacions, avaloracions, amassades anteriores e acòrds pendents). Prepausa entre 4 e 6 punts a tractar ena amassada damb era sua familha. Un punt per linha, numerat, cada un cort (maxim 15 paraules). Comence per un aspècte positiu, inclòu eth seguiment des acòrds pendents e acabe damb un punt de prepauses entara familha. Basa't sonque en registre; non repetisques es punts ja previstos.`,
   revisar: `Non tornes a escríuer eth tèxte. Dona ua lista corta (maxim 6 punts) de suggeriments concrets entà melhorar-lo: informacion que manque (responsables, dates, acòrds), frases subjectives o etiquetes a cambiar e com, interferéncies de lengua, e se i a dades massa sensibles entà un document compartit.`,
 }
 
