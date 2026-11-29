@@ -31,6 +31,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Fijados | Fixadi | Plural masculino en -i. |
 | Ver más | Veir mès | |
 | Volver | Tornar | |
+| Después | Dempús | No usar «après». «Dempús de» + infinitivo. |
 | Por confirmar | Pendent de confirmar | |
 | Sin fecha | Sense data | |
 | Hacer seguimiento | Hèr seguiment | |
