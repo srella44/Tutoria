@@ -39,7 +39,8 @@ export function SincronizacionGoogle() {
         }
         // Enviar o actualizar las que aún no han pasado.
         for (const r of cites) {
-          if (r.google === false || Date.parse(r.fecha) < Date.now() - UN_DIA) continue
+          // Las pasadas no se envían; si ya estaban en Google y cambian (p. ej. se pasan a otra fecha), se actualizan.
+          if (r.google === false || (Date.parse(r.fecha) < Date.now() - UN_DIA && !enviades[r.id])) continue
           const firma = firmaCita(r, titol(r))
           if (enviades[r.id] === firma) continue
           await reflejarCitaGoogle(token, r, titol(r), true)

@@ -14,7 +14,7 @@ import { Card, Empty } from '../components/ui'
 import { useStore } from '../data/store'
 import { citaRealizada, esClaustre } from '../data/types'
 import { descargarCalendario } from '../lib/calendario'
-import { fechaHora, hora } from '../lib/fechas'
+import { diaLocal, fechaHora, hora } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 
 export function Reunion() {
@@ -106,6 +106,19 @@ export function Reunion() {
               </label>
               <EstadoCita cita={r} />
             </div>
+            {/* Fecha y hora editables: sirve para pasar actas de sesiones ya hechas. */}
+            {r.estado !== 'firmado' && (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-sm font-semibold text-muted">{t.fechaYHora}
+                  <input type="date" value={diaLocal(r.fecha)} onChange={(e) => e.target.value && guardarRegistro({ ...r, fecha: new Date(`${e.target.value}T${hora(r.fecha)}`).toISOString() })}
+                    className="mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-base font-normal text-ink" />
+                </label>
+                <label className="text-sm font-semibold text-muted">&nbsp;
+                  <input type="time" value={hora(r.fecha)} onChange={(e) => e.target.value && guardarRegistro({ ...r, fecha: new Date(`${diaLocal(r.fecha)}T${e.target.value}`).toISOString() })}
+                    className="mt-1 h-11 w-full rounded-xl border border-line bg-surface px-3 text-base font-normal text-ink" />
+                </label>
+              </div>
+            )}
             {!protegido && <PuntosCita key={r.id} cita={r} />}
           </>}
           {paso === 0 && <ControlGoogleCalendar cita={r} titulo={interna ? tipo[r.tipo] : t.eventoPrivado} />}
@@ -184,12 +197,12 @@ export function Reunion() {
           >
             {t.anterior}
           </button>
+          {/* En el último paso, «Acabar» cierra la cita (antes el botón quedaba desactivado). */}
           <button
-            disabled={paso === pasos.length - 1}
-            onClick={() => setPaso((p) => p + 1)}
-            className="flex-1 rounded-xl bg-accent py-3 font-semibold text-on-accent disabled:opacity-40"
+            onClick={() => (paso === pasos.length - 1 ? cerrar() : setPaso((p) => p + 1))}
+            className="flex-1 rounded-xl bg-accent py-3 font-semibold text-on-accent"
           >
-            {t.siguiente}
+            {paso === pasos.length - 1 ? t.salirModoFirma : t.siguiente}
           </button>
         </div>
       </footer>
