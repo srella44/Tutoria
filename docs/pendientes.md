@@ -6,7 +6,7 @@
 - [x] 2026-11-27 (2.ª tanda): hoja oficial, borrador, citas, puntos, actas, Ahèrs, historial, Google Calendar, banco privado. Criterios: firma/firmes/firmar/firmat (no «signatura»), mercar, enregistrar (datos), triar, descargar, classa, d’auti; «guarda-la» solo para conservar algo físicamente.
 
 - [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
-- [ ] Pendiente de comprobar: «Desfixar».
+- [x] Pendiente de comprobar: «Desfixar».
 
 Todos los textos en aranés del prototipo son **provisionales** y deben revisarse según la normativa del IEA:
 
@@ -132,9 +132,9 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Ayuda de IA con anonimización y revisión local (decisión 0028).
 - [ ] Probar la ayuda de IA con textos reales y valorar la calidad del aranés; si es floja, probar otro modelo de Workers AI.
 - [ ] Material que pasará Sergio: documentos de evaluación (actuales y de otros cursos) y ejemplos de actas de familias, Claustre y Te escoti, para mejorar los prompts y el banco de expresiones.
-- [ ] Validar los textos de «Importar as fiches»: «Importar as fiches», la ayuda, «En aguest document non se tròbe cap tabla…», «— Sense alumne —», «Contrasenhes», «Importar N ath alumnat», «Fet: N nòtes e N comptes d’ordinador ahijudi enes fiches.», «Compte der ordinador», «Corrèu», «Copiat».
-- [ ] Validar «Familha» y «EAP» (botones cortos de Registre nau).
-- [ ] Validar los textos de la ayuda de IA: «Ajuda IA», «Qué vòs hèr», «Corregir er aranés», «Melhorar entara acta», «Suggeriments», «Barrar», «Prepausar punts», «Tanben s’enviarà (context)», «Redactar er informe», «Resumir», «Çò que s’enviarà ara IA», el aviso de privacidad, «Enviar ara IA», «Pensant…», «Proposta dera IA», «Revisa-la abans d’aplicar-la…», «Aplicar», «Tornar ath tèxte» y los mensajes de error.
+- [x] Validar los textos de «Importar as fiches»: «Importar as fiches», la ayuda, «En aguest document non se tròbe cap tabla…», «— Sense alumne —», «Contrasenhes», «Importar N ath alumnat», «Fet: N nòtes e N comptes d’ordinador ahijudi enes fiches.», «Compte der ordinador», «Corrèu», «Copiat».
+- [x] Validar «Familha» y «EAP» (botones cortos de Registre nau).
+- [x] Validar los textos de la ayuda de IA: «Ajuda IA», «Qué vòs hèr», «Corregir er aranés», «Melhorar entara acta», «Suggeriments», «Barrar», «Prepausar punts», «Tanben s’enviarà (context)», «Redactar er informe», «Resumir», «Çò que s’enviarà ara IA», el aviso de privacidad, «Enviar ara IA», «Pensant…», «Proposta dera IA», «Revisa-la abans d’aplicar-la…», «Aplicar», «Tornar ath tèxte» y los mensajes de error.
 - [x] Validar las etiquetas de la hoja oficial, las firmas y el guardado del borrador en aranés.
 - [x] Validar los textos de actas y documentos originales en aranés.
 - [x] Validar las etiquetas de estado y de puntos de una cita en aranés.
@@ -148,3 +148,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - «Tornar naut» (botón del pie para volver arriba), indicado por Sergio.
 
 - Validar «Calendaris que se veden» y «principau» (selector de calendarios de Google en la Agenda).
+
+> Revisión de Sergio del 29/11/2026 aplicada a todos los textos que estaban por validar (ver `docs/glossari-aranes.md`).

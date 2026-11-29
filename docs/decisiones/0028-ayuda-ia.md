@@ -32,3 +32,4 @@ inventa ni evalúa) y 4 (nada personal sale del dispositivo sin anonimizar), y s
   tipo y sus Ahèrs pendientes). El informe trimestral usa también las evaluaciones e informes anteriores del alumno
   como contexto. El contexto que se envía también se ve y se puede editar antes de enviar.
 - **Te escoti** (Sergio, 29/11/2026): solo «Melhorar» y «Corregir er aranés» en los campos de la hoja, sin proponer puntos ni sugerencias. Anonimizado (también el alumnado de otros cursos) y revisado antes de enviar.
+- **Comprobación de privacidad** (Sergio, 29/11/2026): además de nombres, teléfonos, correos y DNI, las contraseñas y correos del ordenador del alumnado se cambian por `[CONTRASENHA]` aunque aparezcan escritos en el texto, y no se restituyen al volver. Lo único que sale del aparato es el texto y el contexto que el tutor ve en la pantalla de revisión (`demanarIA`: tarea, texto, contexto); el servidor no lee la base de datos.

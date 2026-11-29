@@ -21,10 +21,13 @@ function formes(p: Persona): string[] {
   return [...f].filter((x) => x.length >= 3)
 }
 
-export function anonimizar(text: string, persones: Persona[]): Anonimizat {
+/** `secrets`: contraseñas del ordenador y otros datos que nunca pueden salir; se cambian por [CONTRASENHA]. */
+export function anonimizar(text: string, persones: Persona[], secrets: string[] = []): Anonimizat {
   const mapa: Record<string, string> = {}
   const comptes: Record<string, number> = {}
   let t = text
+  for (const s of [...new Set(secrets.map((x) => x.trim()).filter((x) => x.length >= 3))].sort((a, b) => b.length - a.length)) t = t.split(s).join('[CONTRASENHA]')
+  t = t
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[CORRÈU]')
     .replace(/(?:\+\d{2}\s?)?(?:\d[\s.-]?){9,}/g, '[TELEFÒN]')
     .replace(/\b\d{8}[A-Z]\b|\b[XYZ]\d{7}[A-Z]\b/gi, '[DOCUMENT]')

@@ -41,8 +41,21 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Todo | Tot | |
 | Solamente | Sonque | |
 | Válido / válida | Vàlid / vàlida | Con acento. |
+| Portero | Portèr | Confirmado (posición de fútbol). |
+| Cuenta | Compde | «Compde der ordinador». No «compte». |
+| Contraseña | Contrasenha | |
+| Correo electrónico | Corrèu electronic | «adreça de corrèu electronic». |
+| Tabla | Taula | No «tabla». |
+| Columna | Colomna | |
+| Cabecera | Entèsta | No «capçalera». |
+| Hecho | Hèt | No «fet». |
+| Mañana | Deman | |
+| Desfijar | Deishar de fixar | No «desfixar». |
+| Ayuda de la IA | Ajuda dera IA | |
+| Ideas (botón) | Idees | |
+| Usuario | Usuari | Se mantiene (no «usatgèr») para no tener dos términos. |
+| Poder (tú) | Pòs | «Non te pòs…» (no «pòts»). |
 
 ## Pendiente de comprobar
 
-- «Portèr» con el sentido de portero de fútbol (Mister).
-- «Desfixar» (Tutoria).
+- Nada por ahora (revisión de Sergio del 29/11/2026: «Portèr» confirmado, «Desfixar» → «Deishar de fixar»).

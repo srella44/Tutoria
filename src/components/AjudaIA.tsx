@@ -28,7 +28,7 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
   const [ocupat, setOcupat] = useState(false)
   const [error, setError] = useState('')
   const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts, ordre: t.iaPunts }
-  // «Suggeriments» no cambia el texto: solo se leen.
+  // «Idees» no cambia el texto: solo se leen.
   const nomesLlegir = tasca === 'revisar'
   const errors: Record<string, string> = { 'sense-ia': t.iaSenseServei, limit: t.iaLimit, 'massa-long': t.iaMassaLong, 'dades-personaus': t.iaDadesPersonaus, xarxa: t.iaXarxa }
 
@@ -38,7 +38,9 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
     const persones = personesDe({ alumnos, contactos, profesionales, tutor: curso.tutor, altres })
     // Texto y contexto con las mismas marcas: se anonimizan juntos y se separan después.
     const sep = '\n␞\n'
-    const a = anonimizar(context ? `${text}${sep}${context}` : text, persones)
+    // Las contraseñas y correos del ordenador del alumnado no salen nunca, aunque estén escritos en el texto.
+    const secrets = alumnos.flatMap((x) => [x.contrasenhaEscolar ?? '', x.correuEscolar ?? ''])
+    const a = anonimizar(context ? `${text}${sep}${context}` : text, persones, secrets)
     const [tx, cx = ''] = a.text.split(sep)
     setEnvio(tx); setEnvioContext(cx); setMapa(a.mapa); setResultat(null); setError(''); setObert(true)
   }
