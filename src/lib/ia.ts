@@ -1,5 +1,5 @@
 // Cliente de la ayuda de IA (decisión 0028). Solo envía texto ya anonimizado y revisado.
-export type TascaIA = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts'
+export type TascaIA = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre'
 
 export class ErrorIA extends Error {
   codi: string

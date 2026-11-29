@@ -27,3 +27,8 @@ inventa ni evalúa) y 4 (nada personal sale del dispositivo sin anonimizar), y s
   acuerdos y seguimiento. El informe trimestral: puntos fuertes, aspectos a mejorar en positivo y 2-3 consejos.
 - **Suggeriments:** tarea que no reescribe; da una lista corta de mejoras para que el tutor las aplique.
 - **Prepausar punts:** en Preparar de una amassada con la familia, propone 4-6 puntos a partir de los últimos registros del alumno (no protegidos) y de los acuerdos pendientes; se añaden al final de la lista tras revisarlos.
+- **En todas las citas** (menos Te escoti y lo protegido): «Prepausar punts» con alumnado (sus registros y acuerdos
+  pendientes) y «Prepausar punts» de orden del día en Claustre, Cicle, Mentoria… (las 3 sesiones anteriores del mismo
+  tipo y sus Ahèrs pendientes). El informe trimestral usa también las evaluaciones e informes anteriores del alumno
+  como contexto. El contexto que se envía también se ve y se puede editar antes de enviar.
+

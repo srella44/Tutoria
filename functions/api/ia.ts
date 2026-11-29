@@ -5,7 +5,7 @@
 
 interface Env { AI?: Ai }
 
-type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts'
+type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre'
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MAX = 6000
 const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), { status, headers: { 'content-type': 'application/json' } })
@@ -29,7 +29,8 @@ const INSTRUCCIONS: Record<Tasca, string> = {
   redactar: `Passa aguestes nòtes preses ath vòl a un tèxte d'acta clar e professionau, en tèrç persona e en passat quan correspon. Mantén toti es punts e es acòrds que i son.\n${MELHORAR}`,
   informe: `Redacta un informe trimestrau entara familha a partir des observacions (es frases de referéncia son sonque inspiracion). Estructura: prumèr es punts fòrts, dempús es aspèctes a melhorar dits en positiu, e enquia 2-3 consells concrets entà casa. To pròche, sense tecnicismes ni etiquetes. Sonque çò que diden es observacions.\n${MELHORAR}`,
   resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
-  punts: `Eth tèxte ei eth registre recent d'un alumne (observacions, incidéncies, comunicacions, avaloracions, amassades anteriores e acòrds pendents). Prepausa entre 4 e 6 punts a tractar ena amassada damb era sua familha. Un punt per linha, numerat, cada un cort (maxim 15 paraules). Comence per un aspècte positiu, inclòu eth seguiment des acòrds pendents e acabe damb un punt de prepauses entara familha. Basa't sonque en registre; non repetisques es punts ja previstos.`,
+  punts: `Eth tèxte ei eth registre recent d'un alumne (observacions, incidéncies, comunicacions, avaloracions, amassades anteriores e acòrds pendents). Prepausa entre 4 e 6 punts a tractar ena amassada (damb era familha, er EAP o es professionaus, segons eth tipe deth context). Un punt per linha, numerat, cada un cort (maxim 15 paraules). Comence per un aspècte positiu, inclòu eth seguiment des acòrds pendents e acabe damb un punt d'acòrds e prepauses. Basa't sonque en registre (se ei buit, prepausa ua estructura basica entath tipe d'amassada indicat en context); non repetisques es punts ja previstos.`,
+  ordre: `Prepausa er orde deth dia d'ua session de centre (Claustre, Cicle, Mentoria…) a partir des sessions anteriores e des ahèrs pendents (pòt èster buit: alavetz prepausa ua estructura basica). Entre 5 e 8 punts, numeradi, cada un cort. Comence per «Aprobacion dera acta dera amassada anteriora» se i a sessions anteriores, inclòu eth seguiment des ahèrs pendents e acabe damb «Torn dubèrt de paraules». Non repetisques es punts ja previstos.`,
   revisar: `Non tornes a escríuer eth tèxte. Dona ua lista corta (maxim 6 punts) de suggeriments concrets entà melhorar-lo: informacion que manque (responsables, dates, acòrds), frases subjectives o etiquetes a cambiar e com, interferéncies de lengua, e se i a dades massa sensibles entà un document compartit.`,
 }
 
@@ -39,7 +40,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try { cos = await request.json<typeof cos>() } catch { return json({ error: 'peticion' }, 400) }
   const tasca = cos.tasca && cos.tasca in INSTRUCCIONS ? cos.tasca : null
   const text = (cos.text ?? '').trim()
-  const context = (cos.context ?? '').trim().slice(0, 2000)
+  const context = (cos.context ?? '').trim().slice(0, 5000)
   if (!tasca || !text) return json({ error: 'peticion' }, 400)
   if (text.length > MAX) return json({ error: 'massa-long' }, 413)
   // Segunda barrera: si algo se escapó de la anonimización del dispositivo, no sale hacia el modelo.

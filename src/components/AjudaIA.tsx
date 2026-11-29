@@ -27,7 +27,7 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
   const [resultat, setResultat] = useState<string | null>(null)
   const [ocupat, setOcupat] = useState(false)
   const [error, setError] = useState('')
-  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts }
+  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts, ordre: t.iaPunts }
   // «Suggeriments» no cambia el texto: solo se leen.
   const nomesLlegir = tasca === 'revisar'
   const errors: Record<string, string> = { 'sense-ia': t.iaSenseServei, limit: t.iaLimit, 'massa-long': t.iaMassaLong, 'dades-personaus': t.iaDadesPersonaus, xarxa: t.iaXarxa }
@@ -74,6 +74,11 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
               <label className="block text-sm font-semibold">{t.iaSEnviara}
                 <textarea value={envio} onChange={(e) => setEnvio(e.target.value)} rows={10} className="mt-1 block w-full rounded-xl border border-line bg-bg p-3 font-normal" />
               </label>
+              {envioContext.trim() && (
+                <label className="block text-sm font-semibold">{t.iaContext}
+                  <textarea value={envioContext} onChange={(e) => setEnvioContext(e.target.value)} rows={6} className="mt-1 block w-full rounded-xl border border-line bg-bg p-3 text-sm font-normal" />
+                </label>
+              )}
               <p className="rounded-xl bg-bg p-3 text-xs text-muted">{t.iaPrivacitat}</p>
             </> : <>
               <label className="block text-sm font-semibold">{t.iaResultat}
