@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, FileText, LayoutGrid, List, Plus, Search, SquareCheckBig, Upload, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, FileText, LayoutGrid, List, MoreHorizontal, Plus, Search, SquareCheckBig, Upload, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MarcadoRapido } from '../components/Autorizaciones'
@@ -42,15 +42,7 @@ export function Alumnado() {
         icon={Users}
         right={
           <>
-            <Link to="/importar" aria-label={t.importarTitulo} title={t.importarTitulo} className="rounded-lg p-2 text-muted hover:bg-bg">
-              <Upload size={20} />
-            </Link>
-            <Link to="/importar-fiches" aria-label={t.fichesTitol} title={t.fichesTitol} className="rounded-lg p-2 text-muted hover:bg-bg">
-              <FileText size={20} />
-            </Link>
-            <Link to="/profesionales" aria-label={t.profesionales} title={t.profesionales} className="rounded-lg p-2 text-muted hover:bg-bg">
-              <BriefcaseBusiness size={20} />
-            </Link>
+            <MenuMes />
             {alumnosActivos.length > 1 && (
               <button
                 onClick={() => { setOrdenando((o) => !o); setMarcandoReligion(false); setVerArchivados(false) }}
@@ -190,3 +182,33 @@ export function Alumnado() {
     </>
   )
 }
+
+/** Importar y Professionaus en un solo menú: en el iPhone no caben todos los iconos en la cabecera. */
+function MenuMes() {
+  const { t } = useI18n()
+  const [obert, setObert] = useState(false)
+  const opcions = [
+    { to: '/importar', text: t.importarTitulo, Icona: Upload },
+    { to: '/importar-fiches', text: t.fichesTitol, Icona: FileText },
+    { to: '/profesionales', text: t.profesionales, Icona: BriefcaseBusiness },
+  ]
+  return (
+    <div className="relative">
+      <button onClick={() => setObert((o) => !o)} aria-label={t.mes} title={t.mes} aria-expanded={obert}
+        className={clsx('rounded-lg p-2 hover:bg-bg', obert ? 'bg-accent-soft text-accent' : 'text-muted')}>
+        <MoreHorizontal size={20} />
+      </button>
+      {obert && <>
+        <button aria-hidden tabIndex={-1} className="fixed inset-0 z-30 cursor-default" onClick={() => setObert(false)} />
+        <div role="menu" className="absolute right-0 z-40 mt-1 w-60 rounded-2xl border border-line bg-surface p-1 shadow-lg">
+          {opcions.map(({ to, text, Icona }) => (
+            <Link key={to} to={to} role="menuitem" onClick={() => setObert(false)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold hover:bg-bg">
+              <Icona size={18} className="text-muted" aria-hidden />{text}
+            </Link>
+          ))}
+        </div>
+      </>}
+    </div>
+  )
+}
+
