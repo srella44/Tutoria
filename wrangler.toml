@@ -17,3 +17,7 @@ ACCESS_TEAM_DOMAIN = "dark-limit-b322.cloudflareaccess.com"
 # ID público del cliente OAuth de Google (el secreto va como «Secret» GOOGLE_CLIENT_SECRET en el panel).
 GOOGLE_CLIENT_ID = "925834770078-qmrrblcd9rcn4rldrjisko30ddlp3lmr.apps.googleusercontent.com"
 ACCESS_AUD = "485188b1ac9cbe73e1e141a3ad407188c7ca4fb8078865bfc0506653661af0d9"
+
+# Workers AI (plan gratuito) para la ayuda de IA (decisión 0028). Solo recibe texto anonimizado.
+[ai]
+binding = "AI"

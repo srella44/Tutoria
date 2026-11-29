@@ -1,0 +1,23 @@
+# 0028 · Ayuda de IA con anonimización y revisión
+
+**Estado:** aceptada (29/11/2026)
+
+**Contexto.** Fase 5. El tutor quiere ayuda de IA «para todo lo posible», respetando los principios 2 (la IA no
+inventa ni evalúa) y 4 (nada personal sale del dispositivo sin anonimizar), y sin cuotas.
+
+**Decisión.**
+- **Proveedor:** Workers AI de Cloudflare (plan gratuito, binding `AI` en `wrangler.toml`), modelo
+  `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. `functions/api/ia.ts`, detrás de Cloudflare Access. No guarda nada.
+- **Anonimización en el dispositivo** (`src/lib/anonimizar.ts`): nombres del alumnado (también de otros cursos
+  de la cita), familias, profesionales y del tutor → marcas `[ALUMNE 1]`, `[FAMILHA 1]`, `[PROFESSIONAU 1]`,
+  `[MÈSTRE]`; teléfonos, correos y DNI/NIE se quitan. Las formas largas se cambian antes que las cortas.
+  Al volver, las marcas se cambian por los nombres solo en el dispositivo.
+- **Revisión doble:** el tutor ve y edita el texto exacto que se enviará; después ve la propuesta y decide si
+  la aplica. El servidor rechaza cualquier texto con correo o teléfono (segunda barrera).
+- **Tareas:** corregir el aranés, redactar notas para el acta, resumir, y redactar el informe trimestral a
+  partir de las evidencias elegidas y del banco de frases. El prompt fija el aranés (IEA, glosario común) y
+  prohíbe inventar, evaluar o diagnosticar.
+- **Dónde:** notas de los puntos y notas generales de las amassades y Claustre; campos y notas de la hoja
+  oficial de familias; borrador de evaluación del alumno.
+- **Nunca:** Te escoti, registros protegidos ni actas firmadas.
+- **Límite:** el plan gratuito da unas decenas de peticiones al día con este modelo; al pasarlo, aviso y mañana.

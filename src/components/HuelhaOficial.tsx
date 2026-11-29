@@ -10,6 +10,7 @@ import { FirmaPdf } from './FirmaPdf'
 import { ModoFirma } from './ModoFirma'
 import { aBase64, deBase64, descargarPdf, huella, huellaCorta, LIMITE_SYNC_PDF } from '../lib/actas'
 import { Card } from './ui'
+import { AjudaIA } from './AjudaIA'
 
 export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
   cita: Registro
@@ -24,6 +25,8 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
   const original = useMemo(() => plantillaIncluida(modelo) ?? (guardadaPlantilla ? deBase64(guardadaPlantilla.pdf) : undefined), [modelo, guardadaPlantilla])
   const versiones = actas.filter((a) => a.registroId === cita.id).sort((a, b) => b.version - a.version)
   const bloqueada = cita.estado === 'firmado'
+  // Ayuda de IA solo en la hoja de familias, sin firmar y sin protección (decisión 0028). Nunca en Te escoti.
+  const ia = modelo === 'familia' && !bloqueada && cita.visibilidad !== 'protegido'
   const [modoFirma, setModoFirma] = useState(false)
   // Acuerdos del acta → Ahèrs al generar el acta definitiva (se pueden desmarcar; revisión a un mes por defecto).
   const [descartados, setDescartados] = useState<number[]>([])
@@ -93,6 +96,7 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
         {etiquetas[id]}
         {filas ? <textarea rows={filas} readOnly={bloqueada} value={valores[id] ?? ''} onChange={(e) => cambiar(e.target.value)} className={estilo} /> :
           <input readOnly={bloqueada} value={valores[id] ?? ''} onChange={(e) => cambiar(e.target.value)} className={estilo} />}
+        {filas && ia && <AjudaIA text={valores[id] ?? ''} tasques={['redactar', 'corregir']} context={etiquetas[id]} onAplicar={cambiar} />}
       </label>
     )
   }
@@ -240,6 +244,8 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
                             <textarea rows={4} readOnly={bloqueada} value={punto.notas ?? ''}
                               onChange={(e) => { setNotaPuntoCita(cita.id, punto.id, e.target.value); invalidar() }}
                               className="mt-1 block w-full rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink" />
+                            {ia && <AjudaIA text={punto.notas ?? ''} tasques={['redactar', 'corregir']} context={`Punt: ${punto.texto}`}
+                              onAplicar={(x) => { setNotaPuntoCita(cita.id, punto.id, x); invalidar() }} />}
                           </label>
                         </details>
                       ))}
