@@ -138,3 +138,4 @@ Cualquier cita puede llevar un título propio (al crearla o en Preparar). Es obl
 En Claustre y Amassades, las citas hechas se agrupan en carpetas automáticas por tipo (Claustre, Cicle, Mentoria…; Familha, EAP…), plegables y con contador; dentro, cada cita con su título propio (p. ej. «Seteme»).
 
 Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea o numerados) se convierten en Ahèrs con fecha de revisión (un mes por defecto); se pueden desmarcar antes. La ficha del alumno tiene la pestaña «Documents» con las actas en PDF de sus citas y cada versión para descargar. Icono `apple-touch-icon` de 180×180 para la pantalla de inicio del iPhone.
+- Google Calendar: con la conexión activa, las amassades y Claustre futuros se envían solos al calendario principal (título genérico) y se actualizan o se quitan al cambiarlos o eliminarlos. La casilla «Enviar a Google Calendar» de cada cita permite excluirla (decisión 0027).

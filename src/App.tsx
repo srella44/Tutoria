@@ -1,5 +1,6 @@
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { SincronizacionGoogle } from './components/SincronizacionGoogle'
 import { AvisVersion } from './components/AvisVersion'
 import { Cerradura } from './components/Cerradura'
 import { StoreProvider } from './data/store'
@@ -31,6 +32,7 @@ export default function App() {
       <GoogleCalendarProvider>
         <Cerradura>
       <StoreProvider>
+          <SincronizacionGoogle />
           <Router>
             <Routes>
               <Route element={<Layout />}>

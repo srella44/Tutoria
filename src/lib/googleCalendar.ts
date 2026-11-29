@@ -247,3 +247,19 @@ export async function reflejarCitaGoogle(token: string, r: Registro, titulo: str
     body,
   })
 }
+
+/*
+ * Citas ya enviadas desde este dispositivo (decisión 0027): id de la cita → firma (fecha + título del evento).
+ * Los ids son aleatorios y el título es genérico («Amassada de Tutoria», «Claustre»…): no hay datos personales.
+ */
+const CLAU_ENVIADES = 'tutoria.google.enviades'
+export function citesEnviades(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem(CLAU_ENVIADES) ?? '{}') as Record<string, string> } catch { return {} }
+}
+export function marcarEnviada(id: string, firma: string | null) {
+  const m = citesEnviades()
+  if (firma) m[id] = firma
+  else delete m[id]
+  try { localStorage.setItem(CLAU_ENVIADES, JSON.stringify(m)) } catch { /* sin almacenamiento: se reintenta */ }
+}
+export const firmaCita = (r: Pick<Registro, 'fecha'>, titulo: string) => `${r.fecha}|${titulo}`

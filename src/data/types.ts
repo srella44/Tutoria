@@ -95,6 +95,8 @@ export interface Registro {
   programada?: boolean // reunión futura
   /** Fijado arriba en Agenda › Apunts. */
   fixat?: boolean
+  /** Google Calendar (decisión 0027): sin valor, las citas se envían solas; `false`, el tutor la ha quitado. */
+  google?: boolean
 }
 
 export type EstadoAcuerdo = 'pendiente' | 'seguimiento' | 'completado'
