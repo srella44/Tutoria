@@ -2,10 +2,11 @@
 // Objetivo: 5 segundos. Recuerda el último tipo; desde la ficha entra en Observacion con el alumno marcado
 // y desde la Agenda trae el día que se está mirando (decisión 0021).
 import clsx from 'clsx'
-import { AlertTriangle, ChevronDown, ChevronLeft, Eye, Flag, ListChecks, MessageSquare, Search, StickyNote, X } from 'lucide-react'
+import { AlertTriangle, Building2, ChevronDown, ChevronLeft, Ear, Eye, Flag, GraduationCap, Handshake, Layers, ListChecks, MessageSquare, Search, StickyNote, Users, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useStore } from '../data/store'
-import type { TipoRegistro } from '../data/types'
+import { tiposAmassada, tiposClaustre, type TipoRegistro } from '../data/types'
+import { NuevaReunion } from '../pages/Reuniones'
 import { diaLocal } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 import { BotoTreureHora } from './Hoja'
@@ -14,6 +15,13 @@ type TipusCaptura = 'observacion' | 'incidencia' | 'comunicacion' | 'nota' | 'ah
 const ALUMNAT: TipusCaptura[] = ['observacion', 'incidencia', 'comunicacion']
 const AGENDA: TipusCaptura[] = ['nota', 'aher', 'data']
 const ICONES = { observacion: Eye, incidencia: AlertTriangle, comunicacion: MessageSquare, nota: StickyNote, aher: ListChecks, data: Flag }
+// Citas que se crean desde aquí (abren el alta de Amassades o Claustre con el tipo ya elegido).
+const AMASSADES: { tipo: TipoRegistro; icona: typeof Eye }[] = [
+  { tipo: 'reunionFamilia', icona: Handshake }, { tipo: 'teEscoti', icona: Ear }, { tipo: 'reunionEap', icona: Users },
+]
+const CLAUSTRE: { tipo: TipoRegistro; icona: typeof Eye }[] = [
+  { tipo: 'claustro', icona: Building2 }, { tipo: 'ciclo', icona: Layers }, { tipo: 'mentoria', icona: GraduationCap },
+]
 // Preferencia de uso, sin datos personales.
 const CLAU_DARRER = 'tutoria-darrer-tipus'
 
@@ -41,6 +49,7 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
   const [seguiment, setSeguiment] = useState(false)
   const [dataSeg, setDataSeg] = useState('')
   const esAlumnat = tipus !== null && ALUMNAT.includes(tipus)
+  const [cita, setCita] = useState<TipoRegistro | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -84,6 +93,14 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
 
   const nom = (id: string) => alumnos.find((a) => a.id === id)
 
+  if (cita) {
+    const claustre = tiposClaustre.some((x) => x === cita)
+    const tipos: readonly TipoRegistro[] = claustre ? tiposClaustre : cita === 'teEscoti' ? ['teEscoti'] : tiposAmassada.filter((x) => x !== 'teEscoti')
+    return <NuevaReunion claustre={claustre} tiposReunion={tipos} tipoInicial={cita} diaInicial={dia}
+      tituloNueva={claustre ? t.nuevaSesion : t.nuevaReunion} onClose={onClose} />
+  }
+  const curt: Partial<Record<TipoRegistro, string>> = { reunionFamilia: t.capFamilha, reunionEap: t.capEap }
+
   return (
     <div className="pt-safe fixed inset-0 z-40 flex flex-col bg-surface">
       <div role="dialog" aria-modal="true" aria-label={t.nuevoRegistro} className="pb-safe min-h-0 w-full flex-1 overflow-y-auto overscroll-contain bg-surface">
@@ -113,6 +130,18 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
                       </button>
                     )
                   })}
+                </div>
+              </section>
+            ))}
+            {([[t.reuniones, AMASSADES, 'text-[#7b4f9e]'], [t.claustre, CLAUSTRE, 'text-[#2f6fd0]']] as const).map(([titol, llista, color]) => (
+              <section key={titol}>
+                <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{titol}</h2>
+                <div className="grid grid-cols-3 gap-2">
+                  {llista.map(({ tipo: k, icona: Icona }) => (
+                    <button key={k} onClick={() => setCita(k)} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface px-1 text-center text-sm font-semibold hover:bg-bg">
+                      <Icona size={26} className={color} aria-hidden />{curt[k] ?? tipoLabel[k]}
+                    </button>
+                  ))}
                 </div>
               </section>
             ))}
