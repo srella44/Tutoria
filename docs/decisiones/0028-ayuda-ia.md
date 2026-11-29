@@ -19,7 +19,7 @@ inventa ni evalúa) y 4 (nada personal sale del dispositivo sin anonimizar), y s
   prohíbe inventar, evaluar o diagnosticar.
 - **Dónde:** notas de los puntos y notas generales de las amassades y Claustre; campos y notas de la hoja
   oficial de familias; borrador de evaluación del alumno.
-- **Nunca:** Te escoti, registros protegidos ni actas firmadas.
+- **Nunca:** registros protegidos (salvo Te escoti, ver abajo) ni actas firmadas.
 - **Límite:** el plan gratuito da unas decenas de peticiones al día con este modelo; al pasarlo, aviso y mañana.
 - **Mejorar, no copiar** (Sergio, 29/11/2026): la IA no imita el estilo de sus documentos, los deja mejor:
   quita interferencias de catalán/castellano y siglas sin explicar, cambia juicios y etiquetas por hechos
@@ -31,4 +31,4 @@ inventa ni evalúa) y 4 (nada personal sale del dispositivo sin anonimizar), y s
   pendientes) y «Prepausar punts» de orden del día en Claustre, Cicle, Mentoria… (las 3 sesiones anteriores del mismo
   tipo y sus Ahèrs pendientes). El informe trimestral usa también las evaluaciones e informes anteriores del alumno
   como contexto. El contexto que se envía también se ve y se puede editar antes de enviar.
-
+- **Te escoti** (Sergio, 29/11/2026): solo «Melhorar» y «Corregir er aranés» en los campos de la hoja, sin proponer puntos ni sugerencias. Anonimizado (también el alumnado de otros cursos) y revisado antes de enviar.

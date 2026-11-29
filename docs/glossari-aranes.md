@@ -29,7 +29,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Nota | Nòta | Plural «nòtes». |
 | Fijar | Fixar | |
 | Fijados | Fixadi | Plural masculino en -i. |
-| Ver más | Veir mès | |
+| Ver | Véder | Infinitivo «véder» (no «veir»); futuro «veiràs», «veirà». «Véder mès». |
 | Volver | Tornar | |
 | Después | Dempús | No usar «après». «Dempús de» + infinitivo. |
 | Por confirmar | Pendent de confirmar | |
