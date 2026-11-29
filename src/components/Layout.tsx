@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Building2, CalendarClock, CalendarDays, Handshake, House, Plus, Users } from 'lucide-react'
+import { Building2, CalendarClock, CalendarDays, Handshake, House, Plus, Settings, Users } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useStore } from '../data/store'
@@ -56,7 +56,21 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        {modo === 'demo' && <p className="mt-auto px-2 text-xs text-muted">{t.prototipo}</p>}
+        {/* Configuración abajo del todo, como en Mister. */}
+        <div className="mt-auto border-t border-line pt-3">
+          <NavLink
+            to="/ajustes"
+            className={({ isActive }) =>
+              clsx(
+                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px]',
+                isActive ? 'lateral-activo bg-accent-soft font-semibold text-accent' : 'text-ink hover:bg-bg',
+              )
+            }
+          >
+            <Settings size={18} /> {t.ajustes}
+          </NavLink>
+          {modo === 'demo' && <p className="mt-2 px-2 text-xs text-muted">{t.prototipo}</p>}
+        </div>
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
