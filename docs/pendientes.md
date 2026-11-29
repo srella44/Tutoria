@@ -49,7 +49,7 @@ y escribe solo en el principal (`src/lib/googleCalendar.ts`). Falta la configura
 Icono del iPhone (sale una «T» porque Cloudflare Access bloquea el icono):
 
 - [x] Zero Trust › Access › Applications: aplicación «TUTOR-ia icona» (creada el 29/11/2026) con rutas `apple-touch-icon.png`, `favicon.svg`, `manifest.webmanifest` y `privacitat.html` (política de privacidad pública que pide Google), política **Bypass › Everyone** (ver `docs/despliegue.md` §3.5).
-- [ ] En el iPhone: recargar tutoria.pretzhet.app y volver a añadirla a la pantalla de inicio; comprobar el icono.
+- [x] En el iPhone: recargar tutoria.pretzhet.app y volver a añadirla a la pantalla de inicio; comprobar el icono.
 
 Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; pasos en su `docs/despliegue.md`):
 
@@ -61,7 +61,7 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Dominio `mister.pretzhet.app` (sin Cloudflare Access: la app tiene su propio PIN).
 - [x] Primera entrada: responsable y temporada 2026-2027 (U11) creados.
 - [x] Histórico de cuadernU11 migrado a Mister (29/11/2026, desde CSV): temporada 2026-2027 con 28 jugadores, 4 entrenadores, 12 partidos, 16 jornadas y 1 entreno.
-- [ ] En el iPhone: añadir a la pantalla de inicio y comprobar el icono.
+- [x] En el iPhone: añadir a la pantalla de inicio y comprobar el icono.
 - [x] Anotacions muestra, en el día tocado, sus amassades y los eventos de Google (decisión 0023).
 
 ## Fase 3 · Reuniones (completada 2026-11-27)
@@ -86,8 +86,8 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 
 ## Fase 0 · lo que queda
 
-- [ ] Probar en el iPhone real (instalar como PWA desde Safari) y anotar ajustes táctiles.
-- [ ] Publicar en Cloudflare Pages (`tutoria.pretzhet.app`) detrás de Cloudflare Access.
+- [x] Probar en el iPhone real (instalar como PWA desde Safari) y anotar ajustes táctiles.
+- [x] Publicar en Cloudflare Pages (`tutoria.pretzhet.app`) detrás de Cloudflare Access.
 - [x] Icono PNG 180×180 para `apple-touch-icon` (`public/apple-touch-icon.png`, generado del favicon).
 
 ## Fase 2 · Seguridad y sincronización (en curso)
@@ -106,7 +106,7 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Validar «Importar autorizacions», «Alumnes reconeishudi», «Non reconeishudi…», «Naua», «Ignorar», «Aplicar a», «Es caselhes vuedes…».
 - [x] Validar «Autorizacions», «Autorizacion naua», «Gestionar autorizacions», «Icòna», «Òc», «Non», «A viatges», «Tostemp», «Tres opcions…», «Tòca ua tarja entà cambiar…».
 - [x] Validar «Damb» (etiqueta «Damb 4au B» del horario) y la nueva ayuda del Orari: «En cada franja, en gròs çò que hès tu; dejós, mès petit, çò que hè era classe quan non ès damb era».
-- [ ] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
+- [x] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
 - [x] Validar «Generau» y «Seguretat» (apartados de la consola de ajustes).
 - [x] Validar «Descargar còpia de seguretat», «Restaurar ua còpia», «Darrèra còpia», «Còpia comprovada…», «Aguesta còpia ei d’un aute aparelh…», «Se substituiràn totes es donades…».
 - [x] Unificar los borradores oficiales con la llave de datos (Fase 3).
