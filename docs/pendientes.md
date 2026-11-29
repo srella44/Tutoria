@@ -52,12 +52,12 @@ Icono del iPhone (sale una «T» porque Cloudflare Access bloquea el icono):
 
 Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; pasos en su `docs/despliegue.md`):
 
-- [ ] Poner el repositorio CONVOCATOR-ia en privado antes de meter datos reales.
-- [ ] Cloudflare › D1: crear la base `convocatoria` y ejecutar `migrations/0001_inicial.sql`, `0002_entrenos.sql` y `0003_camps.sql`.
-- [ ] Pegar el id de la base en `wrangler.toml` (descomentar el bloque `[[d1_databases]]`) y subirlo.
-- [ ] Workers & Pages: proyecto desde GitHub, rama `main`, build `npm run build`, salida `dist`; vínculo D1 `DB`.
-- [ ] Secreto `CLAU_INICI` (frase solo del responsable) y volver a desplegar.
-- [ ] Dominio `mister.pretzhet.app` (sin Cloudflare Access: la app tiene su propio PIN).
+- [x] Poner el repositorio CONVOCATOR-ia en privado antes de meter datos reales.
+- [x] Cloudflare › D1: crear la base `convocatoria` y ejecutar `migrations/0001_inicial.sql`, `0002_entrenos.sql` y `0003_camps.sql`.
+- [x] Pegar el id de la base en `wrangler.toml` (descomentar el bloque `[[d1_databases]]`) y subirlo.
+- [x] Workers & Pages: proyecto desde GitHub, rama `main`, build `npm run build`, salida `dist`; vínculo D1 `DB`.
+- [x] Secreto `CLAU_INICI` (frase solo del responsable) y volver a desplegar.
+- [x] Dominio `mister.pretzhet.app` (sin Cloudflare Access: la app tiene su propio PIN).
 - [ ] Primera entrada: crear el responsable, la temporada 2026-2027 (U11) y los entrenadores.
 - [ ] Migrar el histórico de cuadernU11: reconectar Zite con la cuenta del club o exportar las tablas a CSV.
 - [ ] En el iPhone: añadir a la pantalla de inicio y comprobar el icono.
