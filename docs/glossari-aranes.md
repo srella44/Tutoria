@@ -14,6 +14,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Borrador | Brolhon | No usar «borrolhon» ni «borrador». |
 | Hoy | Aué | No usar «uei». |
 | Salir | Gésser | Futuro: «gesserà». No usar «eixir». |
+| Festivo (día sin actividad) | Hèsta | No usar «festiu». Plural «hèstes». |
 | Entrenamiento | Entrenament | No usar «entreno» en textos visibles. |
 | Dorsal | Dorsau | Plural «dorsaus». |
 | Cartel | Cartèu | |
