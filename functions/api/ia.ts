@@ -27,7 +27,7 @@ const INSTRUCCIONS: Record<Tasca, string> = {
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.AI) return json({ error: 'sense-ia' }, 503)
   let cos: { tasca?: Tasca; text?: string; context?: string }
-  try { cos = await request.json() } catch { return json({ error: 'peticion' }, 400) }
+  try { cos = await request.json<typeof cos>() } catch { return json({ error: 'peticion' }, 400) }
   const tasca = cos.tasca && cos.tasca in INSTRUCCIONS ? cos.tasca : null
   const text = (cos.text ?? '').trim()
   const context = (cos.context ?? '').trim().slice(0, 2000)

@@ -2,7 +2,8 @@
 export type TascaIA = 'corregir' | 'redactar' | 'informe' | 'resumir'
 
 export class ErrorIA extends Error {
-  constructor(public codi: string) { super(codi) }
+  codi: string
+  constructor(codi: string) { super(codi); this.codi = codi }
 }
 
 export async function demanarIA(tasca: TascaIA, text: string, context = ''): Promise<string> {
