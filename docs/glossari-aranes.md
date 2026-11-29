@@ -9,7 +9,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Copiar | Copiar | |
 | Eliminar | Eliminar | Borrar un registro para siempre. No usar «escafar». |
 | Quitar | Trèir | Retirar algo sin eliminarlo (de un partido, una hora…). Con acento. |
-| Añadir | Apondre | |
+| Añadir | Ahíger | No usar «apondre». Imperativo «ahig», participio «ahijut / ahijuda». |
 | Guardar | Enregistrar | |
 | Borrador | Brolhon | No usar «borrolhon» ni «borrador». |
 | Hoy | Aué | No usar «uei». |
