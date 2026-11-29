@@ -49,7 +49,7 @@ export function BorradorEvaluacion({ nombre, registros }: { nombre: string; regi
         <>
           <textarea aria-label={t.dadesAval} value={texto} onChange={(e) => setTexto(e.target.value)}
             rows={9} className="block w-full rounded-xl border border-line bg-bg p-3" />
-          <AjudaIA text={texto} tasques={['informe', 'corregir']} onAplicar={setTexto}
+          <AjudaIA text={texto} tasques={['informe', 'revisar', 'corregir']} onAplicar={setTexto}
             context={frases.length ? `Frases de referéncia deth mèstre:\n${frases.slice(0, 40).map((f) => `- ${f.texto}`).join('\n')}` : ''} />
           <button type="button" className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold text-accent"
             onClick={() => {

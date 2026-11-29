@@ -27,7 +27,9 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
   const [resultat, setResultat] = useState<string | null>(null)
   const [ocupat, setOcupat] = useState(false)
   const [error, setError] = useState('')
-  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir }
+  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar }
+  // «Suggeriments» no cambia el texto: solo se leen.
+  const nomesLlegir = tasca === 'revisar'
   const errors: Record<string, string> = { 'sense-ia': t.iaSenseServei, limit: t.iaLimit, 'massa-long': t.iaMassaLong, 'dades-personaus': t.iaDadesPersonaus, xarxa: t.iaXarxa }
 
   if (!text.trim()) return null
@@ -56,8 +58,8 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
       </button>
       {obert && (
         <Hoja titulo={t.iaAjuda} onClose={() => setObert(false)} puedeGuardar={!ocupat && (resultat !== null || envio.trim().length > 0)}
-          textoGuardar={resultat === null ? (ocupat ? t.iaPensant : t.iaEnviar) : t.iaAplicar}
-          onGuardar={() => { if (resultat === null) void enviar(); else { onAplicar(resultat); setObert(false) } }}
+          textoGuardar={resultat === null ? (ocupat ? t.iaPensant : t.iaEnviar) : nomesLlegir ? t.iaTancar : t.iaAplicar}
+          onGuardar={() => { if (resultat === null) void enviar(); else { if (!nomesLlegir) onAplicar(resultat); setObert(false) } }}
           pie={resultat !== null && <button type="button" onClick={() => setResultat(null)} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-bg">{t.iaTornar}</button>}>
           <div className="space-y-4">
             {resultat === null ? <>
@@ -75,9 +77,9 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
               <p className="rounded-xl bg-bg p-3 text-xs text-muted">{t.iaPrivacitat}</p>
             </> : <>
               <label className="block text-sm font-semibold">{t.iaResultat}
-                <textarea value={resultat} onChange={(e) => setResultat(e.target.value)} rows={12} className="mt-1 block w-full rounded-xl border border-line bg-bg p-3 font-normal" />
+                <textarea value={resultat} readOnly={nomesLlegir} onChange={(e) => setResultat(e.target.value)} rows={12} className="mt-1 block w-full rounded-xl border border-line bg-bg p-3 font-normal" />
               </label>
-              <p className="rounded-xl bg-warn-soft p-3 text-xs font-semibold text-warn">{t.iaRevisa}</p>
+              {!nomesLlegir && <p className="rounded-xl bg-warn-soft p-3 text-xs font-semibold text-warn">{t.iaRevisa}</p>}
             </>}
             {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
           </div>

@@ -5,7 +5,7 @@
 
 interface Env { AI?: Ai }
 
-type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir'
+type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar'
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MAX = 6000
 const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), { status, headers: { 'content-type': 'application/json' } })
@@ -14,14 +14,22 @@ const ARANES = `Escriu sempre en aranés dera Val d'Aran (normativa der Institut
 Formes de referéncia: eth/era/es (articles), deth/dera/des, ath/ara/as, damb, aguest/aguesta, sonque, entà, dempús, aué, ahíger, trèir, enregistrar, brolhon, amassada, familha, alumne/alumna, mèstre/mèstra.
 Es marques entre claudàtors ([ALUMNE 1], [FAMILHA 1], [PROFESSIONAU 1], [MÈSTRE], [TELEFÒN], [CORRÈU]) son noms amagats: copia-les exactament, sense cambiar-les ni traduir-les.`
 
-const LIMITS = `Regles: non inventes fets, dates, noms ni acòrds que non i sigan en tèxte. Non evalues ni diagnostiques ni metes nòtes. Se quauquarren non ei clar, deisha-lo coma ei.
+const LIMITS = `Regles: non inventes fets, dates, noms ni acòrds que non i sigan en tèxte. Non evalues ni diagnostiques ni metes nòtes. Se manque ua informacion importanta, non l'inventes: marca-la damb [PENDENT: ...].
 Respon sonque damb eth tèxte resultant, sense introduccions ni comentaris.`
 
+// Objectiu (Sergio): era IA non a de copiar eth sòn estil, a d'ajudar a hèr es documents MELHORS.
+const MELHORAR = `Objectiu: deishar eth document melhor qu'eth originau, non sonque mès net:
+- Lengua: trèi es interferéncies de catalan e castelhan (p. ex. «treball», «mestre», «dyslexia», «Mates» → trabalh, mèstre, dislexia, Matematiques) e es abreviatures e sigles sense explicar.
+- To objectiu e descriptiu: cambia es jutjaments e etiquetes («vago», «molt dolent», «0 comprenença») per fets observables («li còste acabar es ahèrs», «a dificultats de comprenença lectora»).
+- Acòrds utils: cada acòrd damb qui eth hè e quan se revise; se non i ei, ahíg [PENDENT: responsable] o [PENDENT: data de seguiment].
+- Ordre clar: fets tractadi, acòrds, seguiment. Frases cortes.`
+
 const INSTRUCCIONS: Record<Tasca, string> = {
-  corregir: `Corregís era ortografia, era gramatica e eth vocabulari deth tèxte en aranés. Mantén eth sens, er orde e era longitud; non ahíges arren.`,
-  redactar: `Passa aguestes nòtes preses ath vòl a un tèxte clar e formau entà ua acta d'amassada: frases completes, en tèrç persona e en passat quan correspon. Mantén toti es punts e es acòrds que i son, en madeish orde.`,
-  informe: `Redacta un paragraf d'informe trimestrau entara familha a partir des observacions e des frases de referéncia. To positiu e respectuós, concret. Sonque çò que diden es observacions: non ahíges capacitats, dificultats ni nòtes que non i sigan.`,
-  resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds e es causes de seguiment.`,
+  corregir: `Corregís era ortografia, era gramatica e eth vocabulari deth tèxte en aranés, e trèi es interferéncies d'autes lengües. Mantén eth sens, er orde e era longitud; non ahíges arren.`,
+  redactar: `Passa aguestes nòtes preses ath vòl a un tèxte d'acta clar e professionau, en tèrç persona e en passat quan correspon. Mantén toti es punts e es acòrds que i son.\n${MELHORAR}`,
+  informe: `Redacta un informe trimestrau entara familha a partir des observacions (es frases de referéncia son sonque inspiracion). Estructura: prumèr es punts fòrts, dempús es aspèctes a melhorar dits en positiu, e enquia 2-3 consells concrets entà casa. To pròche, sense tecnicismes ni etiquetes. Sonque çò que diden es observacions.\n${MELHORAR}`,
+  resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
+  revisar: `Non tornes a escríuer eth tèxte. Dona ua lista corta (maxim 6 punts) de suggeriments concrets entà melhorar-lo: informacion que manque (responsables, dates, acòrds), frases subjectives o etiquetes a cambiar e com, interferéncies de lengua, e se i a dades massa sensibles entà un document compartit.`,
 }
 
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {

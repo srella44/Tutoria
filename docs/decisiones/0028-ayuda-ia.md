@@ -21,3 +21,9 @@ inventa ni evalúa) y 4 (nada personal sale del dispositivo sin anonimizar), y s
   oficial de familias; borrador de evaluación del alumno.
 - **Nunca:** Te escoti, registros protegidos ni actas firmadas.
 - **Límite:** el plan gratuito da unas decenas de peticiones al día con este modelo; al pasarlo, aviso y mañana.
+- **Mejorar, no copiar** (Sergio, 29/11/2026): la IA no imita el estilo de sus documentos, los deja mejor:
+  quita interferencias de catalán/castellano y siglas sin explicar, cambia juicios y etiquetas por hechos
+  observables, pide responsable y fecha en cada acuerdo (marca `[PENDENT: …]` si faltan) y ordena hechos,
+  acuerdos y seguimiento. El informe trimestral: puntos fuertes, aspectos a mejorar en positivo y 2-3 consejos.
+- **Suggeriments:** tarea que no reescribe; da una lista corta de mejoras para que el tutor las aplique.
+

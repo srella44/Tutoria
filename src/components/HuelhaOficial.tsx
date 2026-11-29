@@ -96,7 +96,7 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
         {etiquetas[id]}
         {filas ? <textarea rows={filas} readOnly={bloqueada} value={valores[id] ?? ''} onChange={(e) => cambiar(e.target.value)} className={estilo} /> :
           <input readOnly={bloqueada} value={valores[id] ?? ''} onChange={(e) => cambiar(e.target.value)} className={estilo} />}
-        {filas && ia && <AjudaIA text={valores[id] ?? ''} tasques={['redactar', 'corregir']} context={etiquetas[id]} onAplicar={cambiar} />}
+        {filas && ia && <AjudaIA text={valores[id] ?? ''} tasques={['redactar', 'revisar', 'corregir']} context={etiquetas[id]} onAplicar={cambiar} />}
       </label>
     )
   }
@@ -244,7 +244,7 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
                             <textarea rows={4} readOnly={bloqueada} value={punto.notas ?? ''}
                               onChange={(e) => { setNotaPuntoCita(cita.id, punto.id, e.target.value); invalidar() }}
                               className="mt-1 block w-full rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink" />
-                            {ia && <AjudaIA text={punto.notas ?? ''} tasques={['redactar', 'corregir']} context={`Punt: ${punto.texto}`}
+                            {ia && <AjudaIA text={punto.notas ?? ''} tasques={['redactar', 'revisar', 'corregir']} context={`Punt: ${punto.texto}`}
                               onAplicar={(x) => { setNotaPuntoCita(cita.id, punto.id, x); invalidar() }} />}
                           </label>
                         </details>
