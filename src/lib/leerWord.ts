@@ -41,3 +41,22 @@ export async function leerTablasWord(archivo: File): Promise<{ hoja: string; fil
     }),
   }))
 }
+
+/** Párrafos del cuerpo del documento (fuera de tablas), en orden. Todo se lee en el dispositivo. */
+export async function leerParrafosWord(archivo: File): Promise<string[]> {
+  const { unzipSync, strFromU8 } = await import('fflate')
+  const zip = unzipSync(new Uint8Array(await archivo.arrayBuffer()), { filter: (f) => f.name === 'word/document.xml' })
+  const xml = zip['word/document.xml']
+  if (!xml) throw new Error('no-docx')
+  const doc = new DOMParser().parseFromString(strFromU8(xml), 'application/xml')
+  return [...doc.getElementsByTagNameNS(W, 'p')]
+    .filter((p) => ![...ancestros(p)].some((a) => a.localName === 'tc'))
+    .map((p) => [...p.getElementsByTagNameNS(W, '*')]
+      .map((x) => (x.localName === 't' ? x.textContent ?? '' : x.localName === 'br' ? '\n' : x.localName === 'tab' ? ' ' : ''))
+      .join('').trim())
+    .filter(Boolean)
+}
+
+function* ancestros(el: Element) {
+  for (let p = el.parentElement; p; p = p.parentElement) yield p
+}

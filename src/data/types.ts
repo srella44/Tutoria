@@ -35,6 +35,9 @@ export interface Alumno {
   /** Posición elegida por el tutor en las listas (menor primero). */
   orden?: number
   estado: 'activo' | 'archivado'
+  /** Cuenta del ordenador de la escuela (decisión 0029). Cifrada como el resto de la ficha. */
+  correuEscolar?: string
+  contrasenhaEscolar?: string
 }
 
 export interface ContactoFamiliar {

@@ -19,6 +19,7 @@ import { Cursos } from './pages/Cursos'
 import { Frases } from './pages/Frases'
 import { Horario } from './pages/Horario'
 import { Importar } from './pages/Importar'
+import { ImportarFiches } from './pages/ImportarFiches'
 import { Profesionales } from './pages/Profesionales'
 import { Reuniones } from './pages/Reuniones'
 
@@ -43,6 +44,7 @@ export default function App() {
                 <Route path="alumnado/:id" element={<FichaConLista />} />
                 <Route path="profesionales" element={<Profesionales />} />
                 <Route path="importar" element={<Importar />} />
+                <Route path="importar-fiches" element={<ImportarFiches />} />
                 <Route path="cursos" element={<Cursos />} />
                 <Route path="frases" element={<Frases />} />
                 <Route path="ajustes" element={<PaginaAjustes />} />

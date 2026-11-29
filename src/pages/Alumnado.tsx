@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, LayoutGrid, List, Plus, Search, SquareCheckBig, Upload, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, FileText, LayoutGrid, List, Plus, Search, SquareCheckBig, Upload, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MarcadoRapido } from '../components/Autorizaciones'
@@ -44,6 +44,9 @@ export function Alumnado() {
           <>
             <Link to="/importar" aria-label={t.importarTitulo} title={t.importarTitulo} className="rounded-lg p-2 text-muted hover:bg-bg">
               <Upload size={20} />
+            </Link>
+            <Link to="/importar-fiches" aria-label={t.fichesTitol} title={t.fichesTitol} className="rounded-lg p-2 text-muted hover:bg-bg">
+              <FileText size={20} />
             </Link>
             <Link to="/profesionales" aria-label={t.profesionales} title={t.profesionales} className="rounded-lg p-2 text-muted hover:bg-bg">
               <BriefcaseBusiness size={20} />
