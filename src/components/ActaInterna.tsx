@@ -90,7 +90,7 @@ export function ActaInterna({ cita, titulo, etiquetas, detalle }: { cita: Regist
           </ul>
         </>
       )}
-      <p className="acta-pie">Tutoria</p>
+      <p className="acta-pie">TUTOR-ia · Prètzhèt Digitau</p>
     </article>
   )
 }

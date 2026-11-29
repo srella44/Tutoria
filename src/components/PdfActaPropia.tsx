@@ -34,7 +34,7 @@ export function PdfActaPropia({ cita, titulo, etiquetas, lineas }: { cita: Regis
         })) },
         logo: curso.logo,
         sello: citaRealizada(cita),
-        pie: 'Tutoria',
+        pie: 'TUTOR-ia · Prètzhèt Digitau',
       })
       const version = (versiones[0]?.version ?? 0) + 1
       const ahora = new Date()
