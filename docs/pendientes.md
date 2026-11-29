@@ -58,8 +58,8 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Workers & Pages: proyecto desde GitHub, rama `main`, build `npm run build`, salida `dist`; vínculo D1 `DB`.
 - [x] Secreto `CLAU_INICI` (frase solo del responsable) y volver a desplegar.
 - [x] Dominio `mister.pretzhet.app` (sin Cloudflare Access: la app tiene su propio PIN).
-- [ ] Primera entrada: crear el responsable, la temporada 2026-2027 (U11) y los entrenadores.
-- [ ] Migrar el histórico de cuadernU11: reconectar Zite con la cuenta del club o exportar las tablas a CSV.
+- [x] Primera entrada: responsable y temporada 2026-2027 (U11) creados.
+- [x] Histórico de cuadernU11 migrado a Mister (29/11/2026, desde CSV): temporada 2026-2027 con 28 jugadores, 4 entrenadores, 12 partidos, 16 jornadas y 1 entreno.
 - [ ] En el iPhone: añadir a la pantalla de inicio y comprobar el icono.
 - [x] Anotacions muestra, en el día tocado, sus amassades y los eventos de Google (decisión 0023).
 
