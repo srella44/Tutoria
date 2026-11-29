@@ -8,6 +8,7 @@
 **Decisión.**
 - Con Google conectado y datos propios (nunca los de ejemplo), `SincronizacionGoogle` envía cada amassada o
   Claustre que no haya pasado (desde ayer) al calendario principal, y la actualiza si cambian la fecha o el tipo.
+- Color «Salvia» (colorId 2) en todas las citas de Tutoria.
 - Título genérico como hasta ahora: «Amassada de Tutoria» para las amassades; el tipo para Claustre. Sin nombres.
 - Si se elimina la cita, se quita el evento. Si el tutor desmarca la casilla, la cita guarda `google: false` y
   ya no se vuelve a enviar; al marcarla de nuevo, vuelve.

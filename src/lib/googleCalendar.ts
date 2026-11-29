@@ -222,6 +222,9 @@ export async function estaEnGoogle(token: string, id: string, signal: AbortSigna
   return (await eventosDeCita(token, id, signal)).length > 0
 }
 
+/** Color «Salvia» de Google Calendar para todas las citas de Tutoria. */
+const COLOR_SALVIA = '2'
+
 export async function reflejarCitaGoogle(token: string, r: Registro, titulo: string, incluir: boolean) {
   const existentes = await eventosDeCita(token, r.id)
   if (!incluir) {
@@ -240,6 +243,7 @@ export async function reflejarCitaGoogle(token: string, r: Registro, titulo: str
     start: { dateTime: new Date(r.fecha).toISOString() },
     end: { dateTime: new Date(Date.parse(r.fecha) + 30 * 60_000).toISOString() },
     visibility: 'private',
+    colorId: COLOR_SALVIA,
     extendedProperties: { private: { tutoriaRegistro: r.id } },
   })
   await consultar(token, evento ? `${base}/${encodeURIComponent(evento.id)}` : base, {
@@ -262,4 +266,4 @@ export function marcarEnviada(id: string, firma: string | null) {
   else delete m[id]
   try { localStorage.setItem(CLAU_ENVIADES, JSON.stringify(m)) } catch { /* sin almacenamiento: se reintenta */ }
 }
-export const firmaCita = (r: Pick<Registro, 'fecha'>, titulo: string) => `${r.fecha}|${titulo}`
+export const firmaCita = (r: Pick<Registro, 'fecha'>, titulo: string) => `${r.fecha}|${titulo}|c${COLOR_SALVIA}`
