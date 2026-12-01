@@ -16,3 +16,4 @@ El tutor quiere la barra siempre a mano y usar Inici para recordatorios muy visu
   (`completado`) y se editan o eliminan tocándolos. Se ven 6 y «Veir toti» muestra el resto.
 - Privacidad: en Inici, del alumno vinculado solo se muestran las iniciales.
 - Pendiente: pòst-its protegidos (texto oculto) cuando exista el desbloqueo extra de los registros protegidos.
+- El «+» se abre siempre en la pantalla de elegir tipo (ya no recuerda el último usado), para ver todas las opciones, también Amassades y Claustre. Excepciones: desde la ficha de un alumno (Observacion) y desde el hueco vacío de pòst-its (Pòst-it).

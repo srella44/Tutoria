@@ -1,5 +1,5 @@
 // Registre nau: todo lo que se apunta entra por aquí. Primero el tipo (alumnado o agenda) y el formulario se adapta.
-// Objetivo: 5 segundos. Recuerda el último tipo; desde la ficha entra en Observacion con el alumno marcado
+// Objetivo: 5 segundos. Se abre siempre en la pantalla de elegir tipo (decisión 0030); desde la ficha entra en Observacion con el alumno marcado
 // y desde la Agenda trae el día que se está mirando (decisión 0021).
 import clsx from 'clsx'
 import { AlertTriangle, Building2, ChevronDown, ChevronLeft, Ear, Eye, Flag, GraduationCap, Handshake, Layers, ListChecks, MessageSquare, Pin, Search, StickyNote, Users, X } from 'lucide-react'
@@ -22,15 +22,6 @@ const AMASSADES: { tipo: TipoRegistro; icona: typeof Eye }[] = [
 const CLAUSTRE: { tipo: TipoRegistro; icona: typeof Eye }[] = [
   { tipo: 'claustro', icona: Building2 }, { tipo: 'ciclo', icona: Layers }, { tipo: 'mentoria', icona: GraduationCap },
 ]
-// Preferencia de uso, sin datos personales.
-const CLAU_DARRER = 'tutoria-darrer-tipus'
-
-const llegirDarrer = (): TipusCaptura | null => {
-  try {
-    const v = localStorage.getItem(CLAU_DARRER)
-    return v && ['postit', ...ALUMNAT, ...AGENDA].includes(v as TipusCaptura) ? (v as TipusCaptura) : null
-  } catch { return null }
-}
 const ara = () => { const d = new Date(); return { dia: diaLocal(d), hora: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` } }
 
 export function QuickCapture({ onClose, preset, dia: diaTriat, tipoInicial }: { onClose: () => void; preset?: string[]; dia?: string; tipoInicial?: TipusCaptura }) {
@@ -38,13 +29,13 @@ export function QuickCapture({ onClose, preset, dia: diaTriat, tipoInicial }: { 
   const dia = diaTriat && diaTriat !== ara().dia ? diaTriat : undefined
   const { t, tipo: tipoLabel } = useI18n()
   const { alumnosActivos: alumnos, frases, addRegistro, addAher } = useStore()
-  const [tipus, setTipus] = useState<TipusCaptura | null>(() => (preset?.length ? 'observacion' : tipoInicial ?? llegirDarrer()))
+  const [tipus, setTipus] = useState<TipusCaptura | null>(() => (preset?.length ? 'observacion' : tipoInicial ?? null))
   const [sel, setSel] = useState<string[]>(preset ?? [])
   const [texto, setTexto] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [moment] = useState(ara)
   // Un post-it nace sin fecha (salvo que venga un día de la Agenda).
-  const postitInicial = !preset?.length && (tipoInicial ?? llegirDarrer()) === 'postit'
+  const postitInicial = !preset?.length && tipoInicial === 'postit'
   const [data, setData] = useState(dia ?? (postitInicial ? '' : moment.dia))
   const [hora, setHora] = useState(dia || postitInicial ? '' : moment.hora)
   const [color, setColor] = useState<ColorPostit>('miel')
@@ -64,7 +55,6 @@ export function QuickCapture({ onClose, preset, dia: diaTriat, tipoInicial }: { 
   const etiqueta = (k: TipusCaptura) => (k === 'postit' ? t.postit : k === 'nota' ? t.notaAgenda : k === 'aher' ? t.aherUn : k === 'data' ? t.dataCors : tipoLabel[k as TipoRegistro])
   const triar = (k: TipusCaptura) => {
     setTipus(k)
-    try { localStorage.setItem(CLAU_DARRER, k) } catch { /* sin almacenamiento */ }
     // Para alumnado, «ara» por defecto; para la agenda, el día (y la hora solo si se pone).
     if (ALUMNAT.includes(k)) { if (!data) setData(dia ?? moment.dia); if (!hora) setHora(dia ? '' : moment.hora) } else if (!dia) setHora('')
     // Post-it: sin fecha por defecto y como mucho un alumno.
