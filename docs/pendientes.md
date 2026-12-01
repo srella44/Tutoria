@@ -107,6 +107,9 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Validar «Autorizacions», «Autorizacion naua», «Gestionar autorizacions», «Icòna», «Òc», «Non», «A viatges», «Tostemp», «Tres opcions…», «Tòca ua tarja entà cambiar…».
 - [x] Validar «Damb» (etiqueta «Damb 4au B» del horario) y la nueva ayuda del Orari: «En cada franja, en gròs çò que hès tu; dejós, mès petit, çò que hè era classe quan non ès damb era».
 - [x] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
+- [ ] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
+- [ ] Validar «Pòst-it», «Pòst-its», «Pòst-it nau», «Tòca + entà apegar un pòst-it a Inici.», «Alumne (opcionau)», «Data (opcionau)», «Cap», «Véder toti», «Véder mens».
+- [ ] Pòst-its protegidos (texto oculto en Inici) cuando exista el desbloqueo extra de registros protegidos.
 - [x] Validar «Generau» y «Seguretat» (apartados de la consola de ajustes).
 - [x] Validar «Descargar còpia de seguretat», «Restaurar ua còpia», «Darrèra còpia», «Còpia comprovada…», «Aguesta còpia ei d’un aute aparelh…», «Se substituiràn totes es donades…».
 - [x] Unificar los borradores oficiales con la llave de datos (Fase 3).

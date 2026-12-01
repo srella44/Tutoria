@@ -139,11 +139,19 @@ export interface Aher {
   completado: boolean
   responsable?: string
   origen?: { citaId: Id; puntoId: Id }
-  /** En la Agenda: sin valor es una tarea; «nota» es una anotación del día y «data» una fecha del curso (decisión 0020). */
-  clase?: 'nota' | 'data'
+  /** En la Agenda: sin valor es una tarea; «nota» es una anotación del día y «data» una fecha del curso (decisión 0020).
+   * «postit»: recordatorio visual de Inici (decisión 0030); no aparece en la Agenda. */
+  clase?: 'nota' | 'data' | 'postit'
+  /** Solo post-its: color del papel y alumno vinculado (opcional). */
+  color?: ColorPostit
+  alumnoId?: Id
   /** Fijado arriba en Agenda › Apunts. */
   fixat?: boolean
 }
+
+export const COLORES_POSTIT = ['miel', 'coral', 'menta', 'azul', 'lila'] as const
+export type ColorPostit = (typeof COLORES_POSTIT)[number]
+export const esPostit = (a: Aher) => a.clase === 'postit'
 
 /** Tareas de verdad: las anotaciones y fechas del curso de la Agenda no cuentan como Ahèrs. */
 export const esTarea = (a: Aher) => !a.clase

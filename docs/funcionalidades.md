@@ -143,3 +143,8 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - «Registre nau» (+): además de Alumnat y Agenda, botones para crear una amassada (Familha, T’escoti, EAP) o una sesión de Claustre (Claustre, Cicle, Mentoria); abren el alta con el tipo elegido y, desde la Agenda, con el día que se mira.
 - En una cita, Preparar permite cambiar la fecha y la hora (mientras no esté firmada), para pasar actas de sesiones ya hechas; en el último paso, «Acabar» cierra la cita.
 - **Importar as fiches** (Alumnat, decisión 0029): actas de evaluación, traspaso de información y correos/contraseñas del ordenador desde Word; revisión alumno por alumno antes de importar. La cuenta del ordenador sale en la cabecera de la ficha (contraseña oculta, copiar con un toque).
+
+## Inici y navegación (decisión 0030)
+
+- Barra inferior permanente en el móvil: Alumnat · Amassades · + · Claustre · Agenda. El logo de la cabecera lleva a Inici.
+- Inici: horario (Ara / Dempús), pòst-its y lo de hoy. Pòst-its con color, alumno (solo iniciales) y fecha opcionales; se crean con el «+», se quitan con la marca de hecho y se editan tocándolos. Se ven 6; «Véder toti» muestra el resto.
