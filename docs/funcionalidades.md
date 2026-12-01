@@ -138,3 +138,8 @@ Cualquier cita puede llevar un título propio (al crearla o en Preparar). Es obl
 En Claustre y Amassades, las citas hechas se agrupan en carpetas automáticas por tipo (Claustre, Cicle, Mentoria…; Familha, EAP…), plegables y con contador; dentro, cada cita con su título propio (p. ej. «Seteme»).
 
 Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea o numerados) se convierten en Ahèrs con fecha de revisión (un mes por defecto); se pueden desmarcar antes. La ficha del alumno tiene la pestaña «Documents» con las actas en PDF de sus citas y cada versión para descargar. Icono `apple-touch-icon` de 180×180 para la pantalla de inicio del iPhone.
+
+## Inici y navegación (decisión 0027)
+
+- Barra inferior permanente en el móvil: Alumnat · Amassades · + · Claustre · Agenda. El logo de la cabecera lleva a Inici.
+- Inici: horario (Ara / Dempús), pòst-its y lo de hoy. Pòst-its con color, alumno (solo iniciales) y fecha opcionales; se crean con el «+», se quitan con la marca de hecho y se editan tocándolos. Se ven 6; «Veir toti» muestra el resto.

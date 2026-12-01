@@ -2,45 +2,49 @@
 // Objetivo: 5 segundos. Recuerda el último tipo; desde la ficha entra en Observacion con el alumno marcado
 // y desde la Agenda trae el día que se está mirando (decisión 0021).
 import clsx from 'clsx'
-import { AlertTriangle, ChevronDown, ChevronLeft, Eye, Flag, ListChecks, MessageSquare, Search, StickyNote, X } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronLeft, Eye, Flag, ListChecks, MessageSquare, Pin, Search, StickyNote, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useStore } from '../data/store'
-import type { TipoRegistro } from '../data/types'
+import { COLORES_POSTIT, type ColorPostit, type TipoRegistro } from '../data/types'
 import { diaLocal } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 import { BotoTreureHora } from './Hoja'
 
-type TipusCaptura = 'observacion' | 'incidencia' | 'comunicacion' | 'nota' | 'aher' | 'data'
+export type TipusCaptura = 'postit' | 'observacion' | 'incidencia' | 'comunicacion' | 'nota' | 'aher' | 'data'
 const ALUMNAT: TipusCaptura[] = ['observacion', 'incidencia', 'comunicacion']
 const AGENDA: TipusCaptura[] = ['nota', 'aher', 'data']
-const ICONES = { observacion: Eye, incidencia: AlertTriangle, comunicacion: MessageSquare, nota: StickyNote, aher: ListChecks, data: Flag }
+const ICONES = { postit: Pin, observacion: Eye, incidencia: AlertTriangle, comunicacion: MessageSquare, nota: StickyNote, aher: ListChecks, data: Flag }
 // Preferencia de uso, sin datos personales.
 const CLAU_DARRER = 'tutoria-darrer-tipus'
 
 const llegirDarrer = (): TipusCaptura | null => {
   try {
     const v = localStorage.getItem(CLAU_DARRER)
-    return v && [...ALUMNAT, ...AGENDA].includes(v as TipusCaptura) ? (v as TipusCaptura) : null
+    return v && ['postit', ...ALUMNAT, ...AGENDA].includes(v as TipusCaptura) ? (v as TipusCaptura) : null
   } catch { return null }
 }
 const ara = () => { const d = new Date(); return { dia: diaLocal(d), hora: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` } }
 
-export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () => void; preset?: string[]; dia?: string }) {
+export function QuickCapture({ onClose, preset, dia: diaTriat, tipoInicial }: { onClose: () => void; preset?: string[]; dia?: string; tipoInicial?: TipusCaptura }) {
   // Si el día que llega es hoy, se comporta como sin día: fecha y hora de ahora.
   const dia = diaTriat && diaTriat !== ara().dia ? diaTriat : undefined
   const { t, tipo: tipoLabel } = useI18n()
   const { alumnosActivos: alumnos, frases, addRegistro, addAher } = useStore()
-  const [tipus, setTipus] = useState<TipusCaptura | null>(() => (preset?.length ? 'observacion' : llegirDarrer()))
+  const [tipus, setTipus] = useState<TipusCaptura | null>(() => (preset?.length ? 'observacion' : tipoInicial ?? llegirDarrer()))
   const [sel, setSel] = useState<string[]>(preset ?? [])
   const [texto, setTexto] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [moment] = useState(ara)
-  const [data, setData] = useState(dia ?? moment.dia)
-  const [hora, setHora] = useState(dia ? '' : moment.hora)
+  // Un post-it nace sin fecha (salvo que venga un día de la Agenda).
+  const postitInicial = !preset?.length && (tipoInicial ?? llegirDarrer()) === 'postit'
+  const [data, setData] = useState(dia ?? (postitInicial ? '' : moment.dia))
+  const [hora, setHora] = useState(dia || postitInicial ? '' : moment.hora)
+  const [color, setColor] = useState<ColorPostit>('miel')
   // Incidencias: solo van a Pendents si hace falta seguimiento; con fecha, además, un Ahèr ese día.
   const [seguiment, setSeguiment] = useState(false)
   const [dataSeg, setDataSeg] = useState('')
   const esAlumnat = tipus !== null && ALUMNAT.includes(tipus)
+  const esPostit = tipus === 'postit'
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -48,23 +52,27 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const etiqueta = (k: TipusCaptura) => (k === 'nota' ? t.notaAgenda : k === 'aher' ? t.aherUn : k === 'data' ? t.dataCors : tipoLabel[k as TipoRegistro])
+  const etiqueta = (k: TipusCaptura) => (k === 'postit' ? t.postit : k === 'nota' ? t.notaAgenda : k === 'aher' ? t.aherUn : k === 'data' ? t.dataCors : tipoLabel[k as TipoRegistro])
   const triar = (k: TipusCaptura) => {
     setTipus(k)
     try { localStorage.setItem(CLAU_DARRER, k) } catch { /* sin almacenamiento */ }
     // Para alumnado, «ara» por defecto; para la agenda, el día (y la hora solo si se pone).
-    if (ALUMNAT.includes(k)) { if (!hora) setHora(dia ? '' : moment.hora) } else if (!dia) setHora('')
+    if (ALUMNAT.includes(k)) { if (!data) setData(dia ?? moment.dia); if (!hora) setHora(dia ? '' : moment.hora) } else if (!dia) setHora('')
+    // Post-it: sin fecha por defecto y como mucho un alumno.
+    if (k === 'postit') { if (!dia) setData(''); setSel((xs) => xs.slice(0, 1)) } else if (!data && k !== 'aher') setData(dia ?? moment.dia)
   }
 
   const consulta = busqueda.trim().toLocaleLowerCase()
   const ordenats = [...alumnos].sort((a, b) => (a.numeroLista ?? 999) - (b.numeroLista ?? 999) || a.nombre.localeCompare(b.nombre))
   const visibles = ordenats.filter((a) => !consulta || `${a.nombre} ${a.apellidos}`.toLocaleLowerCase().includes(consulta) || String(a.numeroLista ?? '') === consulta)
-  const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
-  const puedeGuardar = tipus !== null && texto.trim().length > 0 && (esAlumnat ? sel.length > 0 && data !== '' : tipus === 'aher' || data !== '')
+  const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : esPostit ? [id] : [...s, id]))
+  const puedeGuardar = tipus !== null && texto.trim().length > 0 && (esAlumnat ? sel.length > 0 && data !== '' : esPostit || tipus === 'aher' || data !== '')
 
   const guardar = () => {
     if (!puedeGuardar || !tipus) return
-    if (esAlumnat) {
+    if (esPostit) {
+      addAher(texto.trim(), data || undefined, { clase: 'postit', color, ...(sel[0] ? { alumnoId: sel[0] } : {}) })
+    } else if (esAlumnat) {
       const fecha = new Date(`${data}T${hora || '12:00'}`).toISOString()
       addRegistro({
         tipo: tipus as TipoRegistro,
@@ -101,6 +109,10 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
 
         {tipus === null ? (
           <div className="space-y-5 p-4">
+            <button onClick={() => triar('postit')} data-color="miel" className="flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 text-left text-lg font-bold"
+              style={{ background: 'var(--seccion-fondo)', color: 'var(--seccion-tinta)' }}>
+              <Pin size={26} aria-hidden />{t.postit}
+            </button>
             {([[t.alumnado, ALUMNAT, 'text-accent'], [t.agenda, AGENDA, 'text-warn']] as const).map(([titol, llista, color]) => (
               <section key={titol}>
                 <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{titol}</h2>
@@ -120,24 +132,24 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
         ) : (
           <div className="space-y-5 p-4">
             {/* Cambio rápido de tipo: las mismas seis teclas, en pequeño, para no empujar la lista del alumnado. */}
-            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={t.cambiarTipo}>
-              {[...ALUMNAT, ...AGENDA].map((k) => {
+            <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={t.cambiarTipo}>
+              {(['postit', ...ALUMNAT, ...AGENDA] as TipusCaptura[]).map((k) => {
                 const Icona = ICONES[k]
                 const on = tipus === k
                 return (
                   <button key={k} onClick={() => triar(k)} aria-pressed={on}
                     className={clsx('flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-1.5 text-[13px] leading-tight',
                       on ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-ink')}>
-                    <Icona size={16} className={clsx('shrink-0', ALUMNAT.includes(k) ? 'text-accent' : 'text-warn')} aria-hidden />
+                    <Icona size={16} className={clsx('shrink-0', k === 'postit' ? 'text-coral-accion' : ALUMNAT.includes(k) ? 'text-accent' : 'text-warn')} aria-hidden />
                     <span className="truncate">{etiqueta(k)}</span>
                   </button>
                 )
               })}
             </div>
 
-            {esAlumnat && (
+            {(esAlumnat || esPostit) && (
               <fieldset>
-                <legend className="mb-2 text-xs font-semibold uppercase text-muted">{t.elegirAlumnos}{sel.length > 0 && ` · ${sel.length}`}</legend>
+                <legend className="mb-2 text-xs font-semibold uppercase text-muted">{esPostit ? t.alumneOpcional : <>{t.elegirAlumnos}{sel.length > 0 && ` · ${sel.length}`}</>}</legend>
                 {sel.length > 0 && (
                   <div className="mb-2 flex flex-wrap gap-1.5">
                     {sel.map((id) => (
@@ -170,12 +182,25 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
 
             <label className="block">
               <span className="mb-2 block text-xs font-semibold uppercase text-muted">{t.texto}</span>
-              <textarea autoFocus={!esAlumnat} value={texto} onChange={(e) => setTexto(e.target.value)} rows={3}
+              <textarea autoFocus={!esAlumnat && !esPostit} value={texto} onChange={(e) => setTexto(e.target.value)} rows={3}
                 className="w-full rounded-2xl border border-line bg-bg p-3 text-base focus:border-accent focus:outline-2 focus:outline-accent" />
             </label>
 
+            {esPostit && (
+              <div role="radiogroup" aria-label={t.colorPostit}>
+                <span className="mb-2 block text-xs font-semibold uppercase text-muted">{t.colorPostit}</span>
+                <div className="flex gap-3">
+                  {COLORES_POSTIT.map((c) => (
+                    <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={c} data-color={c} onClick={() => setColor(c)}
+                      className={clsx('size-11 rounded-full border-2', color === c ? 'border-ink' : 'border-transparent')}
+                      style={{ background: 'var(--seccion-fondo)' }} />
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div>
-              <span className="mb-2 block text-xs font-semibold uppercase text-muted">{esAlumnat ? t.quan : tipus === 'aher' ? t.fechaTarea : t.dataAgenda}</span>
+              <span className="mb-2 block text-xs font-semibold uppercase text-muted">{esPostit ? t.dataOpcional : esAlumnat ? t.quan : tipus === 'aher' ? t.fechaTarea : t.dataAgenda}</span>
               <div className="grid grid-cols-2 gap-2">
                 <input type="date" value={data} onChange={(e) => setData(e.target.value)} aria-label={t.dataAgenda} className="h-11 w-full min-w-0 rounded-xl border border-line bg-bg px-3 text-base" />
                 <div className="flex min-w-0 gap-1">
@@ -183,7 +208,7 @@ export function QuickCapture({ onClose, preset, dia: diaTriat }: { onClose: () =
                   {hora && <BotoTreureHora onTreure={() => setHora('')} />}
                 </div>
               </div>
-              {tipus === 'aher' && data && <button type="button" onClick={() => { setData(''); setHora('') }} className="mt-2 text-sm font-semibold text-accent">{t.sensaData}</button>}
+              {(tipus === 'aher' || esPostit) && data && <button type="button" onClick={() => { setData(''); setHora('') }} className="mt-2 text-sm font-semibold text-accent">{t.sensaData}</button>}
             </div>
 
             {tipus === 'incidencia' && (

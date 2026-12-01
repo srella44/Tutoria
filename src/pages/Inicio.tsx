@@ -1,12 +1,15 @@
-// «Inici»: qué tengo hoy (Aué) y adónde voy (cuatro botones). Sin barra inferior en el móvil.
+// «Inici»: lo de ahora (horario), los post-its y lo de hoy (Aué). Las secciones están en la barra inferior,
+// siempre visible (decisión 0027).
 import clsx from 'clsx'
-import { Building2, CalendarClock, CalendarDays, ChevronRight, FileLock2, Handshake, Plus, Users } from 'lucide-react'
+import { CalendarClock, ChevronRight, FileLock2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Ajustes } from '../components/Ajustes'
 import { MarcaTutoria } from '../components/MarcaTutoria'
+import { Postits } from '../components/Postits'
+import type { TipusCaptura } from '../components/QuickCapture'
 import { useStore } from '../data/store'
-import { citaRealizada, esClaustre, esTarea } from '../data/types'
+import { citaRealizada, esTarea } from '../data/types'
 import { ocurreEnDia } from '../lib/calendario'
 import { diaLocal, diasDesdeHoy, fechaCorta, hora } from '../lib/fechas'
 import { listarMesGoogle, type EventoGoogle } from '../lib/googleCalendar'
@@ -25,8 +28,8 @@ interface ItemDia {
 
 export function Inicio() {
   const { t, lang, tipo } = useI18n()
-  const { abrirCaptura } = useOutletContext<{ abrirCaptura: () => void }>()
-  const { registros, ahers, alumnos, alumnosActivos, curso, horario } = useStore()
+  const { abrirCaptura } = useOutletContext<{ abrirCaptura: (o?: { tipo?: TipusCaptura }) => void }>()
+  const { registros, ahers, alumnos, curso, horario } = useStore()
   const { conexion, revisarError } = useGoogleCalendar()
   const [ahora] = useState(() => new Date())
   const hoy = diaLocal(ahora)
@@ -45,8 +48,7 @@ export function Inicio() {
   const nombre = (id: string) => alumnos.find((a) => a.id === id)?.nombre ?? '?'
   const citasHoy = registros.filter((r) => r.programada && !citaRealizada(r) && diasDesdeHoy(r.fecha) === 0)
   const misAhers = ahers.filter((a) => esTarea(a) && !a.completado && !a.responsable)
-  const anotacionsHoy = ahers.filter((a) => a.clase && !a.responsable && a.fecha && diasDesdeHoy(a.fecha) === 0)
-  const vencidos = misAhers.filter((a) => a.fecha && diasDesdeHoy(a.fecha) < 0).length
+  const anotacionsHoy = ahers.filter((a) => a.clase && a.clase !== 'postit' && !a.responsable && a.fecha && diasDesdeHoy(a.fecha) === 0)
 
   const items: ItemDia[] = [
     ...citasHoy.map((r) => ({
@@ -73,9 +75,6 @@ export function Inicio() {
   ]
   items.sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''))
 
-  const proximas = registros.filter((r) => r.programada && !citaRealizada(r) && !esClaustre(r.tipo) && diasDesdeHoy(r.fecha) >= 0).length
-  const claustreProximo = registros.filter((r) => esClaustre(r.tipo) && !citaRealizada(r) && diasDesdeHoy(r.fecha) >= 0).length
-
   const clase = ahoraYDespues(horario, ahora)
   const resumen = (xs: typeof clase.ahora) => [...xs]
     .sort((a, b) => (a.quien === 'mia' ? -1 : 0) - (b.quien === 'mia' ? -1 : 0))
@@ -86,19 +85,6 @@ export function Inicio() {
     : clase.despues.length
       ? `${t.despues}: ${resumen(clase.despues)} · ${clase.despues[0].inicio}`
       : clase.hayClase || !horario.length ? '' : t.sinClasesHoy
-
-  const botones = [
-    { to: '/alumnado', icon: Users, label: t.alumnado, detalle: [String(alumnosActivos.length), ...curso.grupos].join(' · ') },
-    { to: '/reuniones', icon: Handshake, label: t.reuniones, detalle: `${t.proximasN} · ${proximas}` },
-    { to: '/claustre', icon: Building2, label: t.claustre, detalle: `${t.proximasN} · ${claustreProximo}` },
-    {
-      to: '/agenda',
-      icon: CalendarDays,
-      label: t.agenda,
-      detalle: vencidos > 0 ? `${t.revisionVencida} · ${vencidos}` : `${t.acuerdosAbiertosN} · ${misAhers.length}`,
-      aviso: vencidos > 0,
-    },
-  ]
 
   return (
     <div className="pt-safe mx-auto max-w-3xl px-4">
@@ -111,8 +97,19 @@ export function Inicio() {
       </p>
       <h1 className="text-3xl leading-tight font-bold tracking-tight">{t.bonDia}</h1>
 
+      <Link to="/horario" className="mt-4 flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 hover:border-accent">
+        <CalendarClock size={20} className="shrink-0 text-accent" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{t.horario}</span>
+          {lineaHorario && <span className="block truncate text-sm text-muted">{lineaHorario}</span>}
+        </span>
+        <ChevronRight size={16} className="text-muted" aria-hidden />
+      </Link>
+
+      <Postits onNuevo={() => abrirCaptura({ tipo: 'postit' })} />
+
       {/* Aué: lo de hoy, de Tutoria y de Google Calendar */}
-      <section className="mt-4 rounded-2xl border border-line bg-surface">
+      <section className="mt-5 rounded-2xl border border-line bg-surface">
         {/* Solo informa de hoy: a la Agenda se entra por su botón, para no tener dos entradas iguales. */}
         <h2 className="px-4 pt-3 pb-2 text-sm font-semibold uppercase tracking-wide text-muted">{t.hoy}</h2>
         {items.length === 0 ? (
@@ -152,43 +149,6 @@ export function Inicio() {
           </ul>
         )}
       </section>
-
-      <Link to="/horario" className="mt-3 flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 hover:border-accent">
-        <CalendarClock size={20} className="shrink-0 text-accent" aria-hidden />
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{t.horario}</span>
-          {lineaHorario && <span className="block truncate text-sm text-muted">{lineaHorario}</span>}
-        </span>
-        <ChevronRight size={16} className="text-muted" aria-hidden />
-      </Link>
-
-      <button
-        onClick={() => abrirCaptura()}
-        className="accion-coral mt-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold shadow-sm active:scale-[0.99]"
-      >
-        <Plus size={24} aria-hidden /> {t.nuevoRegistro}
-      </button>
-
-      <nav className="mt-4 grid grid-cols-2 gap-3">
-        {botones.map(({ to, icon: Icon, label, detalle, aviso }) => (
-          <Link
-            key={to}
-            to={to}
-            className="flex min-h-32 flex-col justify-between rounded-2xl border border-line bg-surface p-4 hover:border-accent active:scale-[0.98]"
-          >
-            <span className="flex items-start justify-between">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <Icon size={24} aria-hidden />
-              </span>
-              {aviso && <span className="mt-1 h-2.5 w-2.5 rounded-full bg-danger" aria-hidden />}
-            </span>
-            <span>
-              <span className="block text-lg font-bold">{label}</span>
-              <span className={clsx('block text-sm', aviso ? 'font-medium text-danger' : 'text-muted')}>{detalle}</span>
-            </span>
-          </Link>
-        ))}
-      </nav>
 
       {import.meta.env.VITE_SINGLEFILE && (
         <Link to="/informes" className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">

@@ -65,7 +65,7 @@ export function Agenda() {
   // Lo de cada día, en un solo sitio: lo usan las marcas del calendario 
   const delDia = (fecha: string) => {
     const regs = registros.filter((r) => diaLocal(r.fecha) === fecha)
-    const meus = ahers.filter((a) => a.fecha === fecha && !a.responsable)
+    const meus = ahers.filter((a) => a.fecha === fecha && !a.responsable && a.clase !== 'postit')
     return {
       citas: regs.filter(esCita),
       notas: regs.filter((r) => !esCita(r)),

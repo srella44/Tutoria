@@ -30,3 +30,15 @@ export function MarcaTutoria({ className, firma = false }: { className?: string;
     </svg>
   )
 }
+
+/** El reloj coral del logotipo, solo: botón de Inici en la cabecera del móvil. */
+export function IconoTutoria({ className }: { className?: string }) {
+  return (
+    <svg viewBox="211 0 100 100" className={className} aria-hidden>
+      <circle cx="261" cy="50" r="43" fill="none" stroke="#f0603f" strokeWidth="14"/>
+      <path d="M261 50V23" stroke="#f0603f" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M261 50L278.0 60.0" stroke="#f0603f" strokeWidth="9" strokeLinecap="round"/>
+      <circle cx="261" cy="50" r="7" fill="#f0603f"/>
+    </svg>
+  )
+}
