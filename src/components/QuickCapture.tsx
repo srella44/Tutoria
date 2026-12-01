@@ -160,17 +160,20 @@ export function QuickCapture({ onClose, preset, dia: diaTriat, tipoInicial }: { 
           </div>
         ) : (
           <div className="space-y-5 p-4">
-            {/* Cambio rápido de tipo: las mismas seis teclas, en pequeño, para no empujar la lista del alumnado. */}
-            <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={t.cambiarTipo}>
+            {/* Cambio rápido de tipo, ordenado como la pantalla de elegir: el post-it a lo ancho y debajo,
+                en dos filas de tres, Alumnat y Agenda. Icono encima y nombre debajo, sin cortar. */}
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={t.cambiarTipo}>
               {(['postit', ...ALUMNAT, ...AGENDA] as TipusCaptura[]).map((k) => {
                 const Icona = ICONES[k]
                 const on = tipus === k
+                const ample = k === 'postit'
                 return (
                   <button key={k} onClick={() => triar(k)} aria-pressed={on}
-                    className={clsx('flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-1.5 text-[13px] leading-tight',
+                    className={clsx('flex min-w-0 items-center justify-center rounded-xl border px-1 text-xs leading-tight',
+                      ample ? 'col-span-3 min-h-11 gap-2 text-sm' : 'min-h-14 flex-col gap-1 text-center',
                       on ? 'border-accent bg-accent-soft font-semibold text-accent' : 'border-line text-ink')}>
-                    <Icona size={16} className={clsx('shrink-0', k === 'postit' ? 'text-coral-accion' : ALUMNAT.includes(k) ? 'text-accent' : 'text-warn')} aria-hidden />
-                    <span className="truncate">{etiqueta(k)}</span>
+                    <Icona size={ample ? 18 : 20} className={clsx('shrink-0', k === 'postit' ? 'text-coral-accion' : ALUMNAT.includes(k) ? 'text-accent' : 'text-warn')} aria-hidden />
+                    <span>{etiqueta(k)}</span>
                   </button>
                 )
               })}
