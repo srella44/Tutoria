@@ -1,11 +1,12 @@
-// Ayuda de IA (Fase 5, decisión 0028) con Workers AI de Cloudflare (plan gratuito, sin cuotas).
+// Ayuda de IA (Fase 5, decisiones 0028 y 0033). Primero Google Gemini (plan gratuito de AI Studio, si hay
+// GEMINI_API_KEY) y, si no responde, Workers AI de Cloudflare (plan gratuito). Nunca de pago (decisión 0033).
 // Solo recibe texto ya anonimizado y revisado por el tutor en el dispositivo. No guarda nada.
 // La IA ordena y redacta lo escrito: no inventa, no evalúa, no diagnostica (principio 2).
 // Protegida por Cloudflare Access como el resto de /api.
 
-interface Env { AI?: Ai; IA_MODEL?: string }
+interface Env { AI?: Ai; IA_MODEL?: string; GEMINI_API_KEY?: string; GEMINI_MODEL?: string }
 
-type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre'
+export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre'
 // Modelo por defecto (decisión 0032: se mantiene tras compararlo; el mejor aranés probado). IA_MODEL permite probar,
 // SIN tocar código, otro modelo de la asignación gratuita; solo de esta lista, para no gastar neuronas de más por error.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
@@ -17,10 +18,11 @@ const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos
 
 const ARANES = `Escriu sempre en aranés dera Val d'Aran (normativa der Institut d'Estudis Aranesi), non en catalan, castelhan ni occitan generau.
 Formes de referéncia (glossari de Prètzhèt Digitau): eth/era/es (articles), deth/dera/des, ath/ara/as, damb, aguest/aguesta, sonque, entà, dempús, aué, deman, veir, gésser (ges, gesserà), ahíger, trèir, eliminar, enregistrar, brolhon, hèsta, hèt, compde, taula, colomna, capçalera, contrasenha, corrèu electronic, amassada, familha, alumne/alumna, mèstre/mèstra. Non: apondre, escafar, après, festiu, surt, eixir, fet, tabla, entèsta, compte, véder.
+Evita aguesti catalanismes e castelhanismes: «Ath delà» (en sòn lòc: «A mès»), «Atau meteis» («Tanben»), «Encoratjatz» («Animatz»), «Cordialament» (arren), «fet» o «fèt» («hèt»), «véder» («veir»), «pantalla» («pantalha»), «descarregar» («baishar»).
 Es marques entre claudàtors ([ALUMNE 1], [FAMILHA 1], [PROFESSIONAU 1], [MÈSTRE], [TELEFÒN], [CORRÈU]) son noms amagats: copia-les exactament, sense cambiar-les ni traduir-les.`
 
 const LIMITS = `Regles: non inventes fets, dates, noms ni acòrds que non i sigan en tèxte. Non evalues ni diagnostiques ni metes nòtes. Se manque ua informacion importanta, non l'inventes: marca-la damb [PENDENT: ...].
-Respon sonque damb eth tèxte resultant, sense introduccions ni comentaris.`
+Respon sonque damb eth tèxte resultant, sense introduccions, salutacions, formules de comiat ni comentaris.`
 
 // Objectiu (Sergio): era IA non a de copiar eth sòn estil, a d'ajudar a hèr es documents MELHORS.
 const MELHORAR = `Objectiu: deishar eth document melhor qu'eth originau, non sonque mès net:
@@ -47,8 +49,111 @@ Sortida: «[ALUMNE 1] a participat damb ganes en escenari dera hèsta deth vilat
   revisar: `Non tornes a escríuer eth tèxte. Dona ua lista corta (maxim 6 punts) de suggeriments concrets entà melhorar-lo: informacion que manque (responsables, dates, acòrds), frases subjectives o etiquetes a cambiar e com, interferéncies de lengua, e se i a dades massa sensibles entà un document compartit.`,
 }
 
+// ── Proveedores (decisión 0033) ───────────────────────────────────────────────────────────────────────────────
+// Gemini por su punto compatible con OpenAI. Solo modelos con cuota gratuita (probados el 04/12/2026); GEMINI_MODEL
+// permite elegir otro de esta lista sin tocar código. El proyecto de Google NUNCA debe tener facturación.
+export const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+export const GEMINI_MODEL = 'gemini-4-hydrogen'
+export const GEMINI_RESERVA = 'gemini-3.5-flash'
+const GEMINI_PERMESI = new Set([GEMINI_MODEL, GEMINI_RESERVA, 'gemini-3.8-flash'])
+// Son modelos «que piensan»: max_tokens cuenta también el razonamiento, así que se da margen (gratis) sobre el tope
+// visible de cada tarea y se pide razonamiento bajo. Sin margen, la respuesta visible llegaba cortada.
+const RAONAMENT = 7000
+// Límites de tiempo: una llamada como mucho 60 s y Gemini en total 90 s, para que siempre quede turno a Workers AI.
+export const GEMINI_TEMPS = 60_000
+export const GEMINI_PRESSUPOST = 90_000
+const TEMPS_MINIM = 15_000
+
+/** Por qué no ha respondido un modelo de Gemini. */
+export type Fallada = 'quota' | 'servidor' | 'temps' | 'buida' | 'tallada' | 'model'
+type Resultat = { text: string } | { fallada: Fallada }
+
+export function modelsGemini(env: Pick<Env, 'GEMINI_MODEL'>): string[] {
+  const triat = env.GEMINI_MODEL && GEMINI_PERMESI.has(env.GEMINI_MODEL) ? env.GEMINI_MODEL : GEMINI_MODEL
+  return [...new Set([triat, GEMINI_RESERVA])]
+}
+
+/** Lee la respuesta (formato OpenAI) de Gemini: vacía o cortada por el tope cuentan como fallo. */
+export function llegirGemini(d: unknown): Resultat {
+  const c = (d as { choices?: { message?: { content?: unknown }; finish_reason?: string }[] })?.choices?.[0]
+  if (c?.finish_reason === 'length') return { fallada: 'tallada' }
+  const text = typeof c?.message?.content === 'string' ? c.message.content.trim() : ''
+  if (!text || (c?.finish_reason && c.finish_reason !== 'stop')) return { fallada: 'buida' }
+  return { text }
+}
+
+export function falladaHttp(status: number): Fallada {
+  return status === 429 ? 'quota' : status >= 500 ? 'servidor' : 'model'
+}
+
+export interface Peticio { sistema: string; usuari: string; maxTokens: number; temperatura: number }
+
+async function cridarGemini(model: string, clau: string, p: Peticio, temps: number, fer: typeof fetch): Promise<Resultat> {
+  try {
+    const r = await fer(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${clau}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'system', content: p.sistema }, { role: 'user', content: p.usuari }],
+        max_tokens: p.maxTokens + RAONAMENT,
+        temperature: p.temperatura,
+        reasoning_effort: 'low',
+      }),
+      signal: AbortSignal.timeout(temps),
+    })
+    if (!r.ok) return { fallada: falladaHttp(r.status) }
+    return llegirGemini(await r.json().catch(() => null))
+  } catch {
+    return { fallada: 'temps' }
+  }
+}
+
+/** Qué ha respondido: lo ve el tutor como una nota discreta («Gemini», «Cloudflare (Gemini sense quòta aué)»). */
+export interface Font { proveidor: 'gemini' | 'cloudflare'; model: string; /** Solo si Gemini estaba configurado y no respondió. */ gemini?: 'quota' | 'error' }
+export type Resposta = { text: string; font: Font } | { error: string; status: number }
+
+/**
+ * Cadena de proveedores: cada modelo de Gemini (si hay clave) y, al final, Workers AI.
+ * «limit» (la cola espera a mañana) solo cuando TODO está agotado: Gemini sin cuota (o sin clave) y Workers AI en su
+ * límite. Si Gemini falló por otro motivo, «ocupada» (se puede reintentar enseguida).
+ */
+export async function demanar(env: Env, p: Peticio, o: { fer?: typeof fetch; ara?: () => number } = {}): Promise<Resposta> {
+  const fer = o.fer ?? fetch
+  const ara = o.ara ?? Date.now
+  const fallades: Fallada[] = []
+  if (env.GEMINI_API_KEY) {
+    const fi = ara() + GEMINI_PRESSUPOST
+    for (const model of modelsGemini(env)) {
+      const queda = fi - ara()
+      if (queda < TEMPS_MINIM) break
+      const r = await cridarGemini(model, env.GEMINI_API_KEY, p, Math.min(GEMINI_TEMPS, queda), fer)
+      if ('text' in r) return { text: r.text, font: { proveidor: 'gemini', model } }
+      fallades.push(r.fallada)
+    }
+  }
+  const geminiAgotat = fallades.every((f) => f === 'quota')
+  const gemini: Font['gemini'] = env.GEMINI_API_KEY ? (fallades.length && geminiAgotat ? 'quota' : 'error') : undefined
+  if (!env.AI) return env.GEMINI_API_KEY ? { error: geminiAgotat ? 'limit' : 'ocupada', status: 502 } : { error: 'sense-ia', status: 503 }
+  const model = env.IA_MODEL && MODELS_PERMESI.has(env.IA_MODEL) ? env.IA_MODEL : MODEL
+  try {
+    const r = await env.AI.run(model as Parameters<Ai['run']>[0], {
+      messages: [{ role: 'system', content: p.sistema }, { role: 'user', content: p.usuari }],
+      max_tokens: p.maxTokens,
+      temperature: p.temperatura,
+    }) as unknown as { response?: string }
+    const text = (r?.response ?? '').trim()
+    if (!text) return { error: 'buida', status: 502 }
+    return { text, font: { proveidor: 'cloudflare', model, ...(gemini ? { gemini } : {}) } }
+  } catch (e) {
+    const missatge = e instanceof Error ? e.message : ''
+    if (!/limit|quota|neuron|429/i.test(missatge)) return { error: 'ia', status: 502 }
+    return { error: geminiAgotat ? 'limit' : 'ocupada', status: 502 }
+  }
+}
+
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
-  if (!env.AI) return json({ error: 'sense-ia' }, 503)
+  if (!env.AI && !env.GEMINI_API_KEY) return json({ error: 'sense-ia' }, 503)
   let cos: { tasca?: Tasca; text?: string; context?: string }
   try { cos = await request.json<typeof cos>() } catch { return json({ error: 'peticion' }, 400) }
   const tasca = cos.tasca && cos.tasca in INSTRUCCIONS ? cos.tasca : null
@@ -56,22 +161,18 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const context = (cos.context ?? '').trim().slice(0, 5000)
   if (!tasca || !text) return json({ error: 'peticion' }, 400)
   if (text.length > MAX) return json({ error: 'massa-long' }, 413)
-  // Segunda barrera: si algo se escapó de la anonimización del dispositivo, no sale hacia el modelo.
+  // Segunda barrera: si algo se escapó de la anonimización del dispositivo, no sale hacia ningún modelo.
   if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(text + context) || /(?:\d[\s.-]?){9,}/.test(text + context)) return json({ error: 'dades-personaus' }, 422)
-  const sistema = [ARANES, INSTRUCCIONS[tasca], LIMITS].join('\n\n')
-  const usuari = context ? `Context:\n${context}\n\nTèxte:\n${text}` : text
-  try {
-    const model = env.IA_MODEL && MODELS_PERMESI.has(env.IA_MODEL) ? env.IA_MODEL : MODEL
-    const r = await env.AI.run(model as Parameters<Ai['run']>[0], {
-      messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuari }],
-      max_tokens: MAX_TOKENS[tasca] ?? 1500,
-      temperature: tasca === 'corregir' ? 0.1 : 0.3,
-    }) as unknown as { response?: string }
-    const resposta = (r.response ?? '').trim()
-    if (!resposta) return json({ error: 'buida' }, 502)
-    return json({ text: resposta })
-  } catch (e) {
-    const missatge = e instanceof Error ? e.message : ''
-    return json({ error: /limit|quota|neuron|429/i.test(missatge) ? 'limit' : 'ia' }, 502)
+  const r = await demanar(env, peticio(tasca, text, context))
+  return 'text' in r ? json(r) : json({ error: r.error }, r.status)
+}
+
+/** Mensajes y topes de una tarea (el mismo prompt para Gemini y Workers AI). */
+export function peticio(tasca: Tasca, text: string, context = ''): Peticio {
+  return {
+    sistema: [ARANES, INSTRUCCIONS[tasca], LIMITS].join('\n\n'),
+    usuari: context ? `Context:\n${context}\n\nTèxte:\n${text}` : text,
+    maxTokens: MAX_TOKENS[tasca] ?? 1500,
+    temperatura: tasca === 'corregir' ? 0.1 : 0.3,
   }
 }

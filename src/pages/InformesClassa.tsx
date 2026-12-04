@@ -205,9 +205,9 @@ function Revisio({ lot, treballant, darrerFi }: { lot: LotInformes; treballant: 
           <div className="h-full bg-accent transition-all" style={{ width: `${c.total ? (100 * c.preparats) / c.total : 0}%` }} />
         </div>
         {pausa && c.pendents > 0 && <p className="rounded-xl bg-warn-soft p-3 text-sm font-semibold text-warn">{t.limitPausa}</p>}
-        {!treballant && darrerFi === 'xarxa' && c.pendents > 0 && <p className="text-sm font-semibold text-danger">{t.iaXarxa}</p>}
+        {!treballant && (darrerFi === 'xarxa' || darrerFi === 'ocupada') && c.pendents > 0 && <p className="text-sm font-semibold text-danger">{darrerFi === 'xarxa' ? t.iaXarxa : t.iaOcupada}</p>}
         <div className="flex flex-wrap gap-2">
-          {c.pendents > 0 && !treballant && (pausa || darrerFi === 'xarxa' || darrerFi === 'limit') && (
+          {c.pendents > 0 && !treballant && (pausa || darrerFi === 'xarxa' || darrerFi === 'ocupada' || darrerFi === 'limit') && (
             <button type="button" onClick={() => void executarCua(true)} className="accion-coral min-h-11 rounded-xl px-4 font-semibold">{t.contunhar}</button>
           )}
           <button type="button" onClick={() => setDescartant(true)} className="min-h-11 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-bg">{t.descartarCua}</button>

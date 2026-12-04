@@ -43,6 +43,12 @@ describe('cola de informes', () => {
     expect(b.lot!.elements.map((e) => e.estat)).toEqual(['preparat', 'error', 'preparat'])
     expect(b.lot!.elements[1].error).toBe('dades-personaus')
   })
+  it('IA ocupada (no agotada): se para sin pausa y el alumno sigue pendiente', async () => {
+    const { b, ...io } = banc(nou())
+    expect(await processar({ ...io, demanar: async () => { throw error('ocupada') }, ara: () => ara })).toBe('ocupada')
+    expect(b.lot!.pausaFins).toBeUndefined()
+    expect(b.lot!.elements.every((e) => e.estat === 'pendent')).toBe(true)
+  })
   it('no pisa lo que hace el tutor mientras tanto (omitir) y para si se descarta el lote', async () => {
     const { b, ...io } = banc(nou())
     const demanar = async (e: { alumnoId: string }) => { if (e.alumnoId === 'a1') b.lot = ometre(b.lot!, 1); return 'ok' }

@@ -1,8 +1,9 @@
 // Cola de borradores de informe de toda la clase (decisión 0032). Pura e inyectable (se prueba sin red ni IndexedDB):
 // la guarda cifrada el store (colección local `lotsInformes`, no se sincroniza) después de CADA borrador, así que
 // cerrar la app, un límite de la IA o una recarga nunca pierden lo ya preparado.
-// El plan gratuito de Workers AI tiene un límite diario: al llegar, la cola se para limpiamente hasta el día siguiente
-// (medianoche local) o hasta que el tutor toque «Contunhar».
+// Los planes gratuitos (Gemini y, de reserva, Workers AI; decisión 0033) tienen límite diario: cuando el servidor dice
+// «limit» (TODOS agotados), la cola se para limpiamente hasta el día siguiente (medianoche local) o hasta que el tutor
+// toque «Contunhar». Si solo están ocupados («ocupada»), se para sin pausa y se puede seguir enseguida.
 
 export type EstatElement = 'pendent' | 'preparat' | 'acceptat' | 'omes' | 'error'
 
@@ -63,13 +64,14 @@ export const regenerar = (lot: LotInformes, i: number) => posar(lot, i, { estat:
 /** Texto final de un elemento: el editado por el tutor o la propuesta. */
 export const textFinal = (e: ElementCua) => e.editat ?? e.resultat ?? ''
 
-export type FiProces = 'acabat' | 'limit' | 'xarxa' | 'aturat' | 'pausa'
+export type FiProces = 'acabat' | 'limit' | 'xarxa' | 'ocupada' | 'aturat' | 'pausa'
 
 /**
  * Prepara en orden los pendientes. Lee siempre el lote actual (`llegir`) y lo cambia con `actualitzar` (que lo guarda
  * cifrado) tras CADA respuesta: lo que el tutor hace mientras tanto (aceptar, omitir, editar otro) no se pisa, y una
  * propuesta solo se pone si ese alumno sigue pendiente.
- * - `limit` (cuota diaria): pausa hasta mañana; el elemento sigue pendiente; se para.
+ * - `limit` (todos los proveedores sin cuota diaria): pausa hasta mañana; el elemento sigue pendiente; se para.
+ * - `ocupada` (Gemini caído y Workers AI en su límite): se para sin pausa; el elemento sigue pendiente.
  * - `xarxa`/`sense-ia`: se para sin pausa (se reintenta al volver); el elemento sigue pendiente.
  * - otro error (p. ej. «dades-personaus», «massa-long»): ese elemento queda en «error» y se sigue con el resto.
  * `forcar` ignora la pausa (botón «Contunhar»). `aturar()` = true para antes de la siguiente petición.
@@ -108,6 +110,7 @@ export async function processar(o: {
         return 'limit'
       }
       if (c === 'xarxa' || c === 'sense-ia') return 'xarxa'
+      if (c === 'ocupada') return 'ocupada'
       await canviar(e.alumnoId, { estat: 'error', error: c })
     }
   }

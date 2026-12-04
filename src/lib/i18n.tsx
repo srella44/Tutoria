@@ -562,6 +562,9 @@ const oc = {
   iaMassaLong: 'Eth tèxte ei massa long. Envia’n ua part.',
   iaDadesPersonaus: 'I a un numèro de telefon o ua adreça de corrèu electronic en tèxte. Elimina aguesta informacion abans d’enviar-lo.',
   iaXarxa: 'Sense connexion.',
+  iaOcupada: 'Era IA ei ocupada ara. Torna-i dempús.',
+  iaFontQuota: 'Gemini sense quòta aué',
+  iaFontError: 'Gemini non a pogut respóner',
   // Enlace con Scenaris e informes de la clase (decisión 0032)
   scenaris: 'Scenaris',
   enllacScenaris: 'Enllaç damb Scenaris',
@@ -1187,6 +1190,9 @@ const es: Dict = {
   iaMassaLong: 'El texto es demasiado largo. Envía una parte.',
   iaDadesPersonaus: 'Hay un teléfono o un correo en el texto. Quítalo antes de enviar.',
   iaXarxa: 'Sin conexión.',
+  iaOcupada: 'La IA está ocupada ahora. Inténtalo después.',
+  iaFontQuota: 'Gemini sin cuota hoy',
+  iaFontError: 'Gemini no ha respondido',
   // Enlace con Scenaris e informes de la clase (decisión 0032)
   scenaris: 'Scenaris',
   enllacScenaris: 'Enlace con Scenaris',
