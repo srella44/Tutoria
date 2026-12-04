@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { campsDe, campsDeColumna, clauCaixa, clauNivell, clauQualitativa, fusionar, progres } from './model'
+import { SECCIONS_QUALITATIU } from './seccions'
+import { campsDe, totsElsCamps, campsDeColumna, clauCaixa, clauNivell, clauSeccio, fusionar, progres } from './model'
 import type { Abast, Aportacio, ValorsAlumne } from './tipus'
 
 const especialista: Pick<Abast, 'mode' | 'grops' | 'parts' | 'alumnes'> = { mode: 'escala', grops: ['mestres'], parts: ['musica'], alumnes: [{ id: 'a1', nom: 'A' }, { id: 'a2', nom: 'B' }] }
@@ -16,13 +17,19 @@ describe('abast de cada enlace', () => {
     expect(familha).toHaveLength(38 - 6)
     expect(familha.some((c) => c.clau === clauNivell('unMadeish.1', 'familhes', null))).toBe(false)
   })
-  it('modo cualitativo: un texto por bloque y materia', () => {
-    const c = campsDe('qualitatiu', ['mestres'], ['catalan'])
-    expect(c.map((x) => x.clau)).toEqual([
-      clauQualitativa('escotar', 'mestres', 'catalan'), clauQualitativa('parlar', 'mestres', 'catalan'), clauCaixa('p5.satisfaccion.mestres'), clauCaixa('p5.milhora.mestres'),
-      clauQualitativa('lieger', 'mestres', 'catalan'), clauCaixa('p6.satisfaccion.mestres'), clauCaixa('p6.milhora.mestres'),
-      clauQualitativa('escriuer', 'mestres', 'catalan'), clauCaixa('p7.satisfaccion.mestres'), clauCaixa('p7.milhora.mestres'),
-    ])
+  it('modo cualitativo: secciones con texto, cada una de su responsable', () => {
+    const tot = totsElsCamps('qualitatiu')
+    expect(tot).toHaveLength(SECCIONS_QUALITATIU.filter((s) => s.text).length)
+    expect(campsDe('qualitatiu', ['mestres'], ['musica']).map((c) => c.tipus === 'text' && c.seccio?.titol)).toEqual(['MUSICA'])
+    expect(campsDe('qualitatiu', ['alumnat'], 'tot').map((c) => c.tipus === 'text' && c.seccio?.titol)).toEqual(['COMA SÒ'])
+    // Las del tutor no entran en ningún enlace de especialista.
+    const especialistes = campsDe('qualitatiu', ['mestres'], ['transversal', 'aranes', 'catalan', 'castelhan', 'frances', 'angles', 'entorn', 'matematiques', 'musica', 'plastica', 'fisica'])
+    expect(especialistes.every((c) => c.tipus === 'text' && c.seccio?.propietari !== 'tutor')).toBe(true)
+    expect(campsDeColumna('qualitatiu', 'tutor', []).length).toBeGreaterThan(5)
+  })
+  it('secciones propias (renombradas o nuevas) definen sus campos', () => {
+    const seccions = [{ id: 'x1', titol: 'TEATRE', nivell: 2 as const, text: true, propietari: 'musica' as const }]
+    expect(campsDe('qualitatiu', ['mestres'], ['musica'], seccions).map((c) => c.clau)).toEqual([clauSeccio('x1')])
   })
 })
 
@@ -57,6 +64,14 @@ describe('fusión de aportaciones', () => {
     const actuals = { a1: { [musica1]: { v: 2 as const, t: 1, de: 'e' } } }
     const r = fusionar(actuals, { v: 1, alumnes: { a1: { [musica1]: [null, 5], [caixa]: ['x'.repeat(5000), 5] } } }, especialista, 'e', 10)
     expect(r.canvis.a1[musica1].v).toBeNull()
+    expect(r.rebutjats).toBe(1)
+  })
+
+  it('modo cualitativo: un alumno solo puede escribir «Coma sò»', () => {
+    const abast = { mode: 'qualitatiu' as const, grops: ['alumnat' as const], parts: [], alumnes: [{ id: 'a1', nom: 'A' }], seccions: SECCIONS_QUALITATIU }
+    const coma = clauSeccio(SECCIONS_QUALITATIU[0].id)
+    const r = fusionar({}, { v: 1, alumnes: { a1: { [coma]: ['SÒ CURIÓS', 5], [clauSeccio(SECCIONS_QUALITATIU[1].id)]: ['intrús', 5] } } }, abast, 'e', 10)
+    expect(Object.keys(r.canvis.a1)).toEqual([coma])
     expect(r.rebutjats).toBe(1)
   })
 

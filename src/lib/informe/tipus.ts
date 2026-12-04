@@ -1,5 +1,6 @@
 // Tipos del «Informe trimestrau» de Primaria (decisión 0034). Lógica pura: la usan la app, la página de
 // aportaciones (/aportar) y las pruebas.
+import type { SeccioInforme } from './seccions'
 
 export type Grop = 'alumnat' | 'mestres' | 'familhes'
 export const GROPS: Grop[] = ['alumnat', 'mestres', 'familhes']
@@ -15,7 +16,7 @@ export const PARTS: PartId[] = ['transversal', 'aranes', 'catalan', 'castelhan',
 export type Nivell = 0 | 1 | 2 | 3
 export const NIVELLS: Nivell[] = [0, 1, 2, 3]
 
-/** Escala (T1 de la plantilla) o cualitativo (solo textos por área, p. ej. T2). Configurable por trimestre. */
+/** Escala (rúbrica sobre la plantilla, p. ej. T1) o cualitativo (secciones de texto, p. ej. T2). Configurable por trimestre. */
 export type ModeInforme = 'escala' | 'qualitatiu'
 
 /** [y0, y1] de la fila en coordenadas PDF; un tercer valor 1 = celda gris (no se aplica). */
@@ -80,6 +81,8 @@ export interface Abast {
   grops: Grop[]
   parts: PartId[]
   alumnes: { id: string; nom: string }[]
+  /** Modo cualitativo: secciones del trimestre (título, nivel, responsable…). */
+  seccions?: SeccioInforme[]
   /** Clave pública ECDH (P-256) del tutor: las respuestas se cifran para ella. */
   publica: JsonWebKey
   expira: number

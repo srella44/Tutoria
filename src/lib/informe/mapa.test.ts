@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { MAPA } from './mapa'
 import { campsDe, partsDeCaixa, totsElsCamps } from './model'
-import { celda, zonaQualitativa } from './pdf'
+import { celda } from './pdf'
 import type { Grop } from './tipus'
 
 const dins = (x: number, a: number, b: number) => x >= a && x <= b
@@ -100,14 +100,11 @@ describe('mapa de la plantilla', () => {
     expect(MAPA.portada.nom[0]).toBeLessThan(x0)
   })
 
-  it('campos por modo: escala (niveles + cajas) y cualitativo (texto por bloque, grupo y materia + cajas)', () => {
+  it('campos del modo escala: niveles (sin las celdas grises) y cajas', () => {
     const escala = totsElsCamps('escala')
     const niv = escala.filter((c) => c.tipus === 'nivell')
     expect(niv).toHaveLength(38 * 3 - 7 + 30 * 6 + 21 * 4 + 29 * 2 + 7 * 4 + 12 * 2)
     expect(escala.filter((c) => c.tipus === 'text')).toHaveLength(44)
-    const qual = totsElsCamps('qualitatiu')
-    expect(qual.filter((c) => c.tipus === 'text' && c.bloc)).toHaveLength(5 * 3 + 4 * 6 + 4 * 4 + 2 + 2 + 2 * 4 + 2)
-    expect(new Set(qual.map((c) => c.clau)).size).toBe(qual.length)
     expect(new Set(escala.map((c) => c.clau)).size).toBe(escala.length)
   })
 
@@ -116,13 +113,5 @@ describe('mapa de la plantilla', () => {
     expect(camps.every((c) => c.grop === 'mestres' && c.materia === 'musica')).toBe(true)
     expect(camps.filter((c) => c.tipus === 'nivell')).toHaveLength(7)
     expect(camps.filter((c) => c.tipus === 'text').map((c) => c.clau)).toEqual(['c|p11.satisfaccion.mestres.musica', 'c|p11.milhora.mestres.musica'])
-  })
-
-  it('zona cualitativa: las 4 columnas de la materia en todo el bloque', () => {
-    const b = MAPA.blocs.find((x) => x.id === 'escotar')!
-    const [x0, y0, x1, y1] = zonaQualitativa(b, 'mestres', 'catalan')
-    expect(x0).toBe(b.grops.mestres![4])
-    expect(x1).toBe(b.grops.mestres![8])
-    expect(y1 - y0).toBeGreaterThan(100)
   })
 })

@@ -5,7 +5,8 @@ import { separarPuntos } from '../lib/puntos'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
-import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris } from './types'
+import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type FotoInforme, type EnllacInforme, type TrosPlantillaInforme } from './types'
+import type { ValorsAlumne } from '../lib/informe/tipus'
 
 interface Store {
   /** 'guardado': en IndexedDB · 'memoria': el navegador no deja guardar */
@@ -98,6 +99,21 @@ interface Store {
   assignacionsScenaris: AssignacioScenaris[]
   /** Guarda asignaciones (sustituye las del mismo alumno de Scenaris). */
   assignarScenaris: (a: AssignacioScenaris[]) => void
+  /** Informe trimestrau (decisión 0034). */
+  informes: InformeTrimestral[]
+  guardarInforme: (i: InformeTrimestral) => void
+  informesAlumnes: InformeAlumne[]
+  /** Fusiona valores nuevos (por alumno) en el informe; crea la fila si falta. */
+  guardarValorsInforme: (informeId: string, canvis: Record<string, ValorsAlumne>) => void
+  setPortadaInforme: (informeId: string, alumnoId: string, portada: 'foto' | 'neutra') => void
+  fotosInforme: FotoInforme[]
+  guardarFotoInforme: (id: string, jpeg: string | null) => void
+  enllacosInforme: EnllacInforme[]
+  guardarEnllacosInforme: (e: EnllacInforme[]) => void
+  borrarEnllacInforme: (id: string) => void
+  plantillesInforme: TrosPlantillaInforme[]
+  /** Sustituye la plantilla (todos sus trozos). */
+  guardarPlantillaInforme: (trossos: TrosPlantillaInforme[]) => void
 }
 
 function originalesIncluidos(): File[] {
@@ -559,6 +575,38 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   const guardarEnllacScenaris = (e: EnllacScenaris | null) => setEnllacos(e ? [e] : [])
   const guardarDadesScenaris = (d: DadesScenaris | null) => setDadesScenaris(d ? [d] : [])
   const assignarScenaris = (nous: AssignacioScenaris[]) => setAssignacionsScenaris((items) => nous.reduce(upsert, items))
+  // Informe trimestrau (decisión 0034): cifrado y sincronizado como el resto.
+  const [informes, setInformes] = useState<InformeTrimestral[]>(() => datos.informes ?? [])
+  usePersistir('informes', informes, guardar)
+  const [informesAlumnes, setInformesAlumnes] = useState<InformeAlumne[]>(() => datos.informesAlumnes ?? [])
+  usePersistir('informesAlumnes', informesAlumnes, guardar)
+  const [fotosInforme, setFotosInforme] = useState<FotoInforme[]>(() => datos.fotosInforme ?? [])
+  usePersistir('fotosInforme', fotosInforme, guardar)
+  const [enllacosInforme, setEnllacosInforme] = useState<EnllacInforme[]>(() => datos.enllacosInforme ?? [])
+  usePersistir('enllacosInforme', enllacosInforme, guardar)
+  const [plantillesInforme, setPlantillesInforme] = useState<TrosPlantillaInforme[]>(() => datos.plantillesInforme ?? [])
+  usePersistir('plantillesInforme', plantillesInforme, guardar)
+  const guardarInforme = (i: InformeTrimestral) => setInformes((items) => upsert(items, i))
+  const guardarValorsInforme = (informeId: string, canvis: Record<string, ValorsAlumne>) => setInformesAlumnes((items) => {
+    let nous = items
+    for (const [alumnoId, valors] of Object.entries(canvis)) {
+      const id = `${informeId}|${alumnoId}`
+      const actual = nous.find((x) => x.id === id)
+      nous = upsert(nous, actual ? { ...actual, valors: { ...actual.valors, ...valors } } : { id, informeId, alumnoId, valors })
+    }
+    return nous
+  })
+  const setPortadaInforme = (informeId: string, alumnoId: string, portada: 'foto' | 'neutra') => setInformesAlumnes((items) => {
+    const id = `${informeId}|${alumnoId}`
+    const actual = items.find((x) => x.id === id)
+    return upsert(items, actual ? { ...actual, portada } : { id, informeId, alumnoId, valors: {}, portada })
+  })
+  const guardarFotoInforme = (id: string, jpeg: string | null) =>
+    setFotosInforme((items) => (jpeg ? upsert(items, { id, jpeg }) : items.filter((f) => f.id !== id)))
+  const guardarEnllacosInforme = (nous: EnllacInforme[]) => setEnllacosInforme((items) => nous.reduce(upsert, items))
+  const borrarEnllacInforme = (id: string) => setEnllacosInforme((items) => items.filter((e) => e.id !== id))
+  const guardarPlantillaInforme = (trossos: TrosPlantillaInforme[]) => setPlantillesInforme((items) => [
+    ...items.filter((x) => !trossos.some((t) => t.plantillaId === x.plantillaId)), ...trossos])
   return (
     <StoreCtx.Provider
       value={{
@@ -635,6 +683,18 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         guardarDadesScenaris,
         assignacionsScenaris,
         assignarScenaris,
+        informes,
+        guardarInforme,
+        informesAlumnes,
+        guardarValorsInforme,
+        setPortadaInforme,
+        fotosInforme,
+        guardarFotoInforme,
+        enllacosInforme,
+        guardarEnllacosInforme,
+        borrarEnllacInforme,
+        plantillesInforme,
+        guardarPlantillaInforme,
       }}
     >
       {children}

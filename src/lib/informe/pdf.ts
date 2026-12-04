@@ -1,18 +1,17 @@
-// PDF del informe trimestral (decisión 0034): marcas «X», textos, nombre y foto sobre la plantilla original del
+// PDF del informe trimestral en modo escala (decisión 0034): marcas «X», textos, nombre y foto sobre la plantilla original del
 // centro, conservando su diseño y sus 12 páginas. Se genera en el aparelh con pdf-lib.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { MAPA } from './mapa'
-import { clauCaixa, clauNivell, clauQualitativa } from './model'
-import type { BlocMapa, Grop, MapaPlantilla, Materia, ModeInforme, ValorsAlumne } from './tipus'
+import { clauCaixa, clauNivell } from './model'
+import type { BlocMapa, Grop, MapaPlantilla, Materia, ValorsAlumne } from './tipus'
 
-const TINTA = rgb(0.11, 0.11, 0.13)
-const MARRO = rgb(0.4039, 0.2706, 0.2471)
-const CREMA = rgb(0.93, 0.89, 0.87)
+export const TINTA = rgb(0.11, 0.11, 0.13)
+export const MARRO = rgb(0.4039, 0.2706, 0.2471)
+export const CREMA = rgb(0.93, 0.89, 0.87)
 
 export interface DadesPdf {
   plantilla: Uint8Array
   nom: string
-  mode: ModeInforme
   valors: ValorsAlumne
   /** JPEG ya recortado a la proporción del marco, o portada neutra. */
   portada: { tipus: 'foto'; jpeg: Uint8Array } | { tipus: 'neutra' }
@@ -43,7 +42,7 @@ export function netejar(text: string, font: PDFFont) {
   return out
 }
 
-function linies(text: string, font: PDFFont, mida: number, ample: number) {
+export function linies(text: string, font: PDFFont, mida: number, ample: number) {
   const out: string[] = []
   for (const paragraf of text.split('\n')) {
     let linia = ''
@@ -95,14 +94,6 @@ export function celda(bloc: BlocMapa, grop: Grop, materia: Materia | null, indic
   return [xs[i], fila[0], xs[i + 1], fila[1]]
 }
 
-/** Zona del texto cualitativo de un bloque: las 4 columnas de la materia en todas las filas del bloque. */
-export function zonaQualitativa(bloc: BlocMapa, grop: Grop, materia: Materia | null): [number, number, number, number] {
-  const xs = bloc.grops[grop]!
-  const k = materia ? bloc.materies.indexOf(materia) : 0
-  const files = bloc.indicadors.map((i) => i.files[grop]).filter((f) => f !== undefined)
-  return [xs[k * 4], Math.min(...files.map((f) => f[0])), xs[k * 4 + 4], Math.max(...files.map((f) => f[1]))]
-}
-
 function marcar(pagina: PDFPage, [x0, y0, x1, y1]: [number, number, number, number], font: PDFFont) {
   const mida = Math.min(12, (y1 - y0) * 0.7, (x1 - x0) * 0.85)
   const ample = font.widthOfTextAtSize('X', mida)
@@ -110,7 +101,7 @@ function marcar(pagina: PDFPage, [x0, y0, x1, y1]: [number, number, number, numb
   pagina.drawText('X', { x: (x0 + x1) / 2 - ample / 2, y: (y0 + y1) / 2 - alt / 2, size: mida, font, color: TINTA })
 }
 
-function portadaNeutra(pagina: PDFPage, [x0, y0, x1, y1]: [number, number, number, number]) {
+export function portadaNeutra(pagina: PDFPage, [x0, y0, x1, y1]: [number, number, number, number]) {
   pagina.drawRectangle({ x: x0, y: y0, width: x1 - x0, height: y1 - y0, color: CREMA })
   const cx = (x0 + x1) / 2
   const cy = (y0 + y1) / 2
@@ -153,14 +144,6 @@ export async function generarInforme(d: DadesPdf, mapa: MapaPlantilla = MAPA): P
     const pagina = pagines[bloc.pagina - 1]
     for (const grop of Object.keys(bloc.grops) as Grop[]) {
       for (const materia of bloc.materies.length ? bloc.materies : [null]) {
-        if (d.mode === 'qualitatiu') {
-          const text = d.valors[clauQualitativa(bloc.id, grop, materia)]?.v
-          if (typeof text !== 'string' || !text.trim()) continue
-          const [x0, y0, x1, y1] = zonaQualitativa(bloc, grop, materia)
-          pagina.drawRectangle({ x: x0 + 0.8, y: y0 + 0.8, width: x1 - x0 - 1.6, height: y1 - y0 - 1.6, color: rgb(1, 1, 1) })
-          escriureEnCaixa(pagina, text, normal, [x0 + 1, y0 + 1, x1 - 1, y1 - 1], 8, 4)
-          continue
-        }
         for (const ind of bloc.indicadors) {
           const fila = ind.files[grop]
           if (!fila || fila[2]) continue

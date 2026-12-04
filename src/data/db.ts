@@ -5,7 +5,7 @@ import { cifrar, descifrar, generarLlaveDispositivo, type AccesoPin, type Candad
 import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
 import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
-import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris } from './types'
+import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, FotoInforme, EnllacInforme, TrosPlantillaInforme } from './types'
 import type { LotInformes } from '../lib/colaInformes'
 
 export interface Datos {
@@ -28,6 +28,12 @@ export interface Datos {
   assignacionsScenaris: AssignacioScenaris[]
   /** Cola de borradores de informe de la clase: cifrada pero SOLO en este aparelh (no se sincroniza). */
   lotsInformes: LotInformes[]
+  /** Informe trimestrau (decisión 0034): configuración, valores por alumno, fotos de portada, enlaces y plantilla. */
+  informes: InformeTrimestral[]
+  informesAlumnes: InformeAlumne[]
+  fotosInforme: FotoInforme[]
+  enllacosInforme: EnllacInforme[]
+  plantillesInforme: TrosPlantillaInforme[]
 }
 
 export type Coleccion = keyof Datos
@@ -50,6 +56,11 @@ class TutoriaDB extends Dexie {
   scenaris!: Table<DadesScenaris, string>
   assignacionsScenaris!: Table<AssignacioScenaris, string>
   lotsInformes!: Table<LotInformes, string>
+  informes!: Table<InformeTrimestral, string>
+  informesAlumnes!: Table<InformeAlumne, string>
+  fotosInforme!: Table<FotoInforme, string>
+  enllacosInforme!: Table<EnllacInforme, string>
+  plantillesInforme!: Table<TrosPlantillaInforme, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
   cola!: Table<Pendiente, string>
@@ -72,6 +83,7 @@ class TutoriaDB extends Dexie {
     this.version(4).stores({ horario: 'id' })
     this.version(5).stores({ borradores: 'id', plantillas: 'id', actas: 'id' })
     this.version(6).stores({ enllacos: 'id', scenaris: 'id', assignacionsScenaris: 'id', lotsInformes: 'id' })
+    this.version(7).stores({ informes: 'id', informesAlumnes: 'id', fotosInforme: 'id', enllacosInforme: 'id', plantillesInforme: 'id' })
   }
 }
 
@@ -87,7 +99,7 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'fotosInforme', 'enllacosInforme', 'plantillesInforme']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
@@ -125,6 +137,11 @@ export function datosDemo(): Datos {
     scenaris: [],
     assignacionsScenaris: [],
     lotsInformes: [],
+    informes: [],
+    informesAlumnes: [],
+    fotosInforme: [],
+    enllacosInforme: [],
+    plantillesInforme: [],
   }
 }
 
@@ -142,7 +159,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], fotosInforme: [], enllacosInforme: [], plantillesInforme: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────

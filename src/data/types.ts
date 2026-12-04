@@ -1,6 +1,7 @@
 // Modelo de datos de Tutoria. Ver docs/funcionalidades.md, sección «Modelo de datos».
 // Todo lo que ocurre con un alumno es un Registro con tipo.
 
+import type { ModeInforme, PartId, TipusEnllac, ValorsAlumne } from '../lib/informe/tipus'
 export type Id = string
 export type IsoDate = string // YYYY-MM-DD o ISO completo con hora
 
@@ -243,4 +244,71 @@ export interface DadesScenaris {
 export interface AssignacioScenaris {
   id: string
   alumnoId: string | null
+}
+
+// ── Informe trimestrau (decisión 0034) ───────────────────────────────────────────────────────────────────────
+
+/** Configuración del informe de un trimestre del curso (id «cursoId:trimestre»). */
+export interface InformeTrimestral {
+  id: string
+  cursoId: Id
+  trimestre: 1 | 2 | 3
+  /** Escala (Pòc…Tostemp + textos) o cualitativo (solo textos por área). Configurable por trimestre. */
+  mode: ModeInforme
+  /** Especialista de cada área (nombre); sin valor = el tutor. */
+  assignacions: Partial<Record<PartId, string>>
+  /** Áreas que el alumnado se autoevalúa (por defecto, todas). */
+  partsAlumnat: PartId[]
+  /** Clave ECDH del tutor para abrir las aportaciones (cifrada como el resto de datos). */
+  publica: JsonWebKey
+  privada: JsonWebKey
+  /** Plantilla PDF cargada para este trimestre. */
+  plantillaId?: string
+  /** Última respuesta recogida del servidor (momento de llegada). */
+  recollida?: number
+}
+
+/** Lo rellenado de un alumno en un informe (id «informeId|alumnoId»). */
+export interface InformeAlumne {
+  id: string
+  informeId: string
+  alumnoId: Id
+  valors: ValorsAlumne
+  /** Portada: foto (si la autorización de imagen lo permite) o neutra. */
+  portada?: 'foto' | 'neutra'
+}
+
+/** Foto de portada de un alumno, ya recortada (JPEG en data URL). Mismo id que su InformeAlumne. */
+export interface FotoInforme {
+  id: string
+  jpeg: string
+}
+
+/** Enlace privado de aportación (decisión 0034). El token y la clave solo están aquí (cifrados) y en la URL. */
+export interface EnllacInforme {
+  id: string
+  informeId: string
+  tipus: TipusEnllac
+  parts: PartId[]
+  alumnoIds: Id[]
+  /** Para quién es (especialista, alumno o familia). */
+  nom: string
+  token: string
+  clau: string
+  hash: string
+  creat: number
+  expira: number
+  revocat?: boolean
+  /** El servidor ya lo conoce. */
+  registrat?: boolean
+}
+
+/** Trozo de la plantilla del informe (PDF en base64 partido para que cada fila quepa en la sincronización). */
+export interface TrosPlantillaInforme {
+  id: string
+  plantillaId: string
+  i: number
+  n: number
+  nom: string
+  b64: string
 }

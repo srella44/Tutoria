@@ -28,7 +28,7 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
   const [ocupat, setOcupat] = useState(false)
   const [font, setFont] = useState('')
   const [error, setError] = useState('')
-  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts, ordre: t.iaPunts }
+  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts, ordre: t.iaPunts, seccio: t.iaSeccio }
   // «Idees» no cambia el texto: solo se leen.
   const nomesLlegir = tasca === 'revisar'
   const errors: Record<string, string> = { 'sense-ia': t.iaSenseServei, limit: t.iaLimit, 'massa-long': t.iaMassaLong, 'dades-personaus': t.iaDadesPersonaus, xarxa: t.iaXarxa, ocupada: t.iaOcupada }

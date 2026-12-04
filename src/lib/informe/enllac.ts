@@ -70,8 +70,8 @@ export const desxifrarEsborrany = async <T>(clau: string, x: Xifrat) => desxifra
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' } as const
 
 export async function novaParellaClaus(): Promise<{ publica: JsonWebKey; privada: JsonWebKey }> {
-  const p = await crypto.subtle.generateKey(ECDH, true, ['deriveBits'])
-  return { publica: await crypto.subtle.exportKey('jwk', p.publicKey), privada: await crypto.subtle.exportKey('jwk', p.privateKey) }
+  const p = await crypto.subtle.generateKey(ECDH, true, ['deriveBits']) as CryptoKeyPair
+  return { publica: await crypto.subtle.exportKey('jwk', p.publicKey) as JsonWebKey, privada: await crypto.subtle.exportKey('jwk', p.privateKey) as JsonWebKey }
 }
 
 export interface Segell extends Xifrat { epk: JsonWebKey }
@@ -80,17 +80,19 @@ export interface Segell extends Xifrat { epk: JsonWebKey }
 export const contexteSegell = (hash: string, client: string) => `tutoria-aportacio-v1|${hash}|${client}`
 
 async function llaveCompartida(privada: CryptoKey, publica: CryptoKey, context: string) {
-  const bits = await crypto.subtle.deriveBits({ name: 'ECDH', public: publica }, privada, 256)
+  // (Los tipos de Workers llaman `$public` a `public`: se pasa como parámetro genérico.)
+  const params = { name: 'ECDH', public: publica } as unknown as Parameters<typeof crypto.subtle.deriveBits>[0]
+  const bits = await crypto.subtle.deriveBits(params, privada, 256)
   const base = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey'])
   return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode(context) },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
 }
 
 export async function segellar(publicaTutor: JsonWebKey, context: string, aportacio: Aportacio): Promise<Segell> {
-  const efimera = await crypto.subtle.generateKey(ECDH, true, ['deriveBits'])
+  const efimera = await crypto.subtle.generateKey(ECDH, true, ['deriveBits']) as CryptoKeyPair
   const publica = await crypto.subtle.importKey('jwk', publicaTutor, ECDH, false, [])
   const llave = await llaveCompartida(efimera.privateKey, publica, context)
-  return { epk: await crypto.subtle.exportKey('jwk', efimera.publicKey), ...(await xifrarAmb(llave, context, aportacio)) }
+  return { epk: await crypto.subtle.exportKey('jwk', efimera.publicKey) as JsonWebKey, ...(await xifrarAmb(llave, context, aportacio)) }
 }
 
 export async function obrirSegell(privadaTutor: JsonWebKey, context: string, s: Segell): Promise<Aportacio> {

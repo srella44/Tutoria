@@ -6,13 +6,13 @@
 
 interface Env { AI?: Ai; IA_MODEL?: string; GEMINI_API_KEY?: string; GEMINI_MODEL?: string }
 
-export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre'
+export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio'
 // Modelo por defecto (decisión 0032: se mantiene tras compararlo; el mejor aranés probado). IA_MODEL permite probar,
 // SIN tocar código, otro modelo de la asignación gratuita; solo de esta lista, para no gastar neuronas de más por error.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MODELS_PERMESI = new Set([MODEL, '@cf/google/gemma-3-12b-it', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/openai/gpt-oss-20b'])
 // Tope de salida por tarea: la salida es lo que más neuronas gasta (decisión 0032).
-const MAX_TOKENS: Record<string, number> = { informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600 }
+const MAX_TOKENS: Record<string, number> = { seccio: 500, informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600 }
 const MAX = 6000
 const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), { status, headers: { 'content-type': 'application/json' } })
 
@@ -43,6 +43,7 @@ Entrada: «• Scenaris (Prumèr trimestre): Era hèsta deth vilatge (torn 1).
 - Autonomia: a trabalhar: organizar eth sòn trabalh.»
 Sortida: «[ALUMNE 1] a participat damb ganes en escenari dera hèsta deth vilatge. Exprimís es sues idèes damb claretat. Aguest trimestre seguiram trabalhant entà qu'organize eth sòn trabalh de forma mès autonòma. A casa podetz ajudar-lo a preparar eth material deth dia de dempús.»
 \n${MELHORAR}`,
+  seccio: `Redacta era seccion indicada en contèxte d'un informe trimestrau qualitatiu, a partir des nòtes deth tèxte (eth material de supòrt e es exemples d'estil son sonque ajuda). Respècta era persona e eth format indicadi en contèxte. To pròche e positiu, sense tecnicismes, sense nivèus numerics ni etiquetes. Sonque çò que diden es nòtes e eth material: non inventes fets.\n${MELHORAR}`,
   resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
   punts: `Eth tèxte ei eth registre recent d'un alumne (observacions, incidéncies, comunicacions, avaloracions, amassades anteriores e acòrds pendents). Prepausa entre 4 e 6 punts a tractar ena amassada (damb era familha, er EAP o es professionaus, segons eth tipe deth context). Un punt per linha, numerat, cada un cort (maxim 15 paraules). Comence per un aspècte positiu, inclòu eth seguiment des acòrds pendents e acabe damb un punt d'acòrds e prepauses. Basa't sonque en registre (se ei buit, prepausa ua estructura basica entath tipe d'amassada indicat en context); non repetisques es punts ja previstos.`,
   ordre: `Prepausa er orde deth dia d'ua session de centre (Claustre, Cicle, Mentoria…) a partir des sessions anteriores e des ahèrs pendents (pòt èster buit: alavetz prepausa ua estructura basica). Entre 5 e 8 punts, numeradi, cada un cort. Comence per «Aprobacion dera acta dera amassada anteriora» se i a sessions anteriores, inclòu eth seguiment des ahèrs pendents e acabe damb «Torn dubèrt de paraules». Non repetisques es punts ja previstos.`,

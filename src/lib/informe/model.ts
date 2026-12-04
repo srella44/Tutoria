@@ -1,5 +1,6 @@
 // Campos del informe, quién rellena qué, progreso y fusión de aportaciones (decisión 0034). Lógica pura.
 import { MAPA } from './mapa'
+import { SECCIONS_QUALITATIU, type SeccioInforme } from './seccions'
 import type { Abast, Aportacio, BlocMapa, CaixaMapa, Grop, IndicadorMapa, MapaPlantilla, Materia, ModeInforme, Nivell, PartId, ValorInforme, ValorsAlumne } from './tipus'
 
 export interface CampNivell {
@@ -16,8 +17,8 @@ export interface CampText {
   clau: string
   /** Caja Satisfaccion/Milhora de la plantilla. */
   caixa?: CaixaMapa
-  /** Texto cualitativo de un bloque (modo cualitativo). */
-  bloc?: BlocMapa
+  /** Sección del informe cualitativo. */
+  seccio?: SeccioInforme
   grop: Grop
   materia: Materia | null
   parts: PartId[]
@@ -28,7 +29,15 @@ export const MAX_TEXT = 1500
 
 export const clauNivell = (indicador: string, grop: Grop, materia: Materia | null) => `n|${indicador}|${grop}|${materia ?? '-'}`
 export const clauCaixa = (caixa: string) => `c|${caixa}`
-export const clauQualitativa = (bloc: string, grop: Grop, materia: Materia | null) => `q|${bloc}|${grop}|${materia ?? '-'}`
+export const clauSeccio = (seccio: string) => `s|${seccio}`
+
+/** Grupo y partes de una sección cualitativa según su responsable (las del tutor no tienen parte: solo el tutor). */
+export function grupDeSeccio(s: SeccioInforme): { grop: Grop; parts: PartId[] } {
+  if (s.propietari === 'alumnat') return { grop: 'alumnat', parts: ['transversal'] }
+  if (s.propietari === 'familhes') return { grop: 'familhes', parts: ['transversal'] }
+  if (s.propietari === 'tutor') return { grop: 'mestres', parts: [] }
+  return { grop: 'mestres', parts: [s.propietari] }
+}
 
 /** Parte (área asignable) de una columna: la materia o, si el bloque tiene una sola, su sección. */
 export function partDe(bloc: BlocMapa, materia: Materia | null): PartId {
@@ -46,18 +55,20 @@ export function partsDeCaixa(caixa: CaixaMapa, mapa: MapaPlantilla = MAPA): Part
 
 const materiesDe = (b: BlocMapa): (Materia | null)[] => (b.materies.length ? b.materies : [null])
 
-/** Todos los campos de la plantilla en un modo, en el orden del PDF. */
-export function totsElsCamps(mode: ModeInforme, mapa: MapaPlantilla = MAPA): Camp[] {
+/**
+ * Todos los campos de un modo, en el orden del documento. Escala: niveles de la plantilla y cajas Satisfaccion/Milhora.
+ * Cualitativo: un texto por sección con texto propio.
+ */
+export function totsElsCamps(mode: ModeInforme, mapa: MapaPlantilla = MAPA, seccions: SeccioInforme[] = SECCIONS_QUALITATIU): Camp[] {
+  if (mode === 'qualitatiu') {
+    return seccions.filter((s) => s.text).map((seccio) => ({ tipus: 'text' as const, clau: clauSeccio(seccio.id), seccio, materia: null, ...grupDeSeccio(seccio) }))
+  }
   const camps: Camp[] = []
   for (let pagina = 1; pagina <= mapa.pagines; pagina++) {
     for (const bloc of mapa.blocs.filter((b) => b.pagina === pagina)) {
       for (const grop of Object.keys(bloc.grops) as Grop[]) {
         for (const materia of materiesDe(bloc)) {
           const part = partDe(bloc, materia)
-          if (mode === 'qualitatiu') {
-            camps.push({ tipus: 'text', clau: clauQualitativa(bloc.id, grop, materia), bloc, grop, materia, parts: [part] })
-            continue
-          }
           for (const indicador of bloc.indicadors) {
             const fila = indicador.files[grop]
             if (!fila || fila[2]) continue
@@ -75,9 +86,9 @@ export function totsElsCamps(mode: ModeInforme, mapa: MapaPlantilla = MAPA): Cam
 
 const partsDeCamp = (c: Camp) => (c.tipus === 'nivell' ? [c.part] : c.parts)
 
-/** Campos que puede rellenar un enlace (o el tutor, con todos los grupos y partes). */
-export function campsDe(mode: ModeInforme, grops: Grop[], parts: PartId[], mapa: MapaPlantilla = MAPA): Camp[] {
-  return totsElsCamps(mode, mapa).filter((c) => grops.includes(c.grop) && partsDeCamp(c).some((p) => parts.includes(p)))
+/** Campos que puede rellenar un enlace; el tutor (`'tot'`) puede rellenarlos todos. */
+export function campsDe(mode: ModeInforme, grops: Grop[], parts: PartId[] | 'tot', seccions?: SeccioInforme[], mapa: MapaPlantilla = MAPA): Camp[] {
+  return totsElsCamps(mode, mapa, seccions).filter((c) => grops.includes(c.grop) && (parts === 'tot' || partsDeCamp(c).some((p) => parts.includes(p))))
 }
 
 /** ¿Este valor es válido para este campo? */
@@ -93,10 +104,11 @@ const ple = (v: ValorInforme | undefined) => v !== undefined && v.v !== null && 
 export type ColumnaProgres = 'alumnat' | 'familhes' | PartId
 export const COLUMNES_PROGRES: ColumnaProgres[] = ['alumnat', 'familhes', ...(['transversal', 'aranes', 'catalan', 'castelhan', 'frances', 'angles', 'entorn', 'matematiques', 'musica', 'plastica', 'fisica'] as PartId[])]
 
-export function campsDeColumna(mode: ModeInforme, col: ColumnaProgres, partsAlumnat: PartId[], mapa: MapaPlantilla = MAPA): Camp[] {
-  if (col === 'alumnat') return campsDe(mode, ['alumnat'], partsAlumnat, mapa)
-  if (col === 'familhes') return campsDe(mode, ['familhes'], ['transversal'], mapa)
-  return campsDe(mode, ['mestres'], [col], mapa)
+export function campsDeColumna(mode: ModeInforme, col: ColumnaProgres | 'tutor', partsAlumnat: PartId[], seccions?: SeccioInforme[], mapa: MapaPlantilla = MAPA): Camp[] {
+  if (col === 'alumnat') return campsDe(mode, ['alumnat'], mode === 'qualitatiu' ? 'tot' : partsAlumnat, seccions, mapa)
+  if (col === 'familhes') return campsDe(mode, ['familhes'], 'tot', seccions, mapa)
+  if (col === 'tutor') return campsDe(mode, ['mestres'], 'tot', seccions, mapa).filter((c) => c.tipus === 'text' && c.seccio?.propietari === 'tutor')
+  return campsDe(mode, ['mestres'], [col], seccions, mapa)
 }
 
 export interface Progres { fets: number; total: number }
@@ -105,8 +117,10 @@ export function progres(camps: Camp[], valors: ValorsAlumne | undefined): Progre
 }
 
 /** Abast → claves permitidas (para validar lo que llega de un enlace). */
-export function clausPermeses(abast: Pick<Abast, 'mode' | 'grops' | 'parts'>, mapa: MapaPlantilla = MAPA): Map<string, Camp> {
-  return new Map(campsDe(abast.mode, abast.grops, abast.parts, mapa).map((c) => [c.clau, c]))
+export function clausPermeses(abast: Pick<Abast, 'mode' | 'grops' | 'parts' | 'seccions'>, mapa: MapaPlantilla = MAPA): Map<string, Camp> {
+  // Alumnado y familias en modo cualitativo: todas las secciones de su grupo.
+  const parts = abast.mode === 'qualitatiu' && !abast.grops.includes('mestres') ? 'tot' : abast.parts
+  return new Map(campsDe(abast.mode, abast.grops, parts, abast.seccions, mapa).map((c) => [c.clau, c]))
 }
 
 export interface ResultatFusio {
@@ -124,7 +138,7 @@ export interface ResultatFusio {
 export function fusionar(
   actuals: Record<string, ValorsAlumne | undefined>,
   aportacio: Aportacio,
-  abast: Pick<Abast, 'mode' | 'grops' | 'parts' | 'alumnes'>,
+  abast: Pick<Abast, 'mode' | 'grops' | 'parts' | 'alumnes' | 'seccions'>,
   de: string,
   rebut: number,
   mapa: MapaPlantilla = MAPA,
