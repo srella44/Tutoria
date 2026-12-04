@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
 import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris } from './types'
+import type { RubricaImportada } from '../lib/rubriquesWord'
 
 interface Store {
   /** 'guardado': en IndexedDB · 'memoria': el navegador no deja guardar */
@@ -98,6 +99,11 @@ interface Store {
   assignacionsScenaris: AssignacioScenaris[]
   /** Guarda asignaciones (sustituye las del mismo alumno de Scenaris). */
   assignarScenaris: (a: AssignacioScenaris[]) => void
+  /** Rúbricas de Scenaris importadas de Word o escenarios a mano (decisión 0034): un trimestre por alumno. */
+  rubriquesScenaris: RubricaImportada[]
+  /** Guarda (sustituye las del mismo id `alumno:trimestre`). */
+  guardarRubriques: (r: RubricaImportada[]) => void
+  borrarRubrica: (id: string) => void
 }
 
 function originalesIncluidos(): File[] {
@@ -559,6 +565,11 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   const guardarEnllacScenaris = (e: EnllacScenaris | null) => setEnllacos(e ? [e] : [])
   const guardarDadesScenaris = (d: DadesScenaris | null) => setDadesScenaris(d ? [d] : [])
   const assignarScenaris = (nous: AssignacioScenaris[]) => setAssignacionsScenaris((items) => nous.reduce(upsert, items))
+  // Rúbricas importadas de Word (decisión 0034): colección propia, cifrada y sincronizada; el enlace nunca la toca.
+  const [rubriquesScenaris, setRubriques] = useState<RubricaImportada[]>(() => datos.rubriquesScenaris ?? [])
+  usePersistir('rubriquesScenaris', rubriquesScenaris, guardar)
+  const guardarRubriques = (nous: RubricaImportada[]) => setRubriques((items) => nous.reduce(upsert, items))
+  const borrarRubrica = (id: string) => setRubriques((items) => items.filter((x) => x.id !== id))
   return (
     <StoreCtx.Provider
       value={{
@@ -635,6 +646,9 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         guardarDadesScenaris,
         assignacionsScenaris,
         assignarScenaris,
+        rubriquesScenaris,
+        guardarRubriques,
+        borrarRubrica,
       }}
     >
       {children}

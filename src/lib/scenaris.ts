@@ -66,7 +66,7 @@ export function grupCompatible(grupo: string, c: ExportScenaris['classes'][numbe
 }
 
 /** Mismo nombre de pila y el resto como iniciales o palabras («Arnau P.» ~ «Arnau Prova Fictícia»): solo sugerencia. */
-function semblant(a: string, b: string) {
+export function semblant(a: string, b: string) {
   const x = normalizar(a).split(' '), y = normalizar(b).split(' ')
   if (!x[0] || x[0] !== y[0]) return false
   const [curt, llarg] = x.length <= y.length ? [x, y] : [y, x]

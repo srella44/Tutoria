@@ -162,3 +162,9 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - **Ficha › Scenaris**: por trimestre, escenarios por turno, rúbrica por bloque (punts fòrts 3–4, a trabalhar 1–2) e informe de Scenaris.
 - **Avaloracion › Ajuda IA**: las evidencias de Scenaris del trimestre, seleccionables como las observaciones, anonimizadas igual.
 - **Preparar es informes de tota era classa** (menú de Alumnat): revisión de todo lo que se enviará (anonimizado y editable), una confirmación, cola cifrada que para en el límite gratuito («N de M preparats · era rèsta deman») y sigue mañana o con «Contunhar», y revisión uno a uno (Anterior, Següent, Acceptar, editar, Tornar a generar, Ometre). Nada se aplica sin aceptar.
+
+## Rúbricas de Scenaris importadas de Word (decisión 0034)
+
+- **Importar rubriques de Scenaris (Word)** (menú de Alumnat y pestaña Scenaris de la ficha): varios .docx o el .zip de Google Drive con una carpeta por alumno; se leen en el dispositivo. Revisión antes de guardar: alumno (automático solo si es único), trimestre (1 por defecto), escenarios por turno normalizados y número de marcas; avisos de escenario sin marcas («sense rubrica»), marcas sin escenario (omitidas salvo que se escriba el nombre), dos «x» en un indicador y trimestre ya importado (Remplaçar / Ometre).
+- Se guardan cifradas y sincronizadas en su propia colección; el enlace con Scenaris nunca las cambia ni las borra. Si el enlace tiene ese trimestre con escenarios, se muestra el enlace.
+- **Ficha › Scenaris**: el trimestre importado se ve como el del enlace, con la etiqueta «Importat»; resumen y evidencias del informe iguales. «Ahíger scenaris a man», editar los escenarios de cada turno (sin rúbrica) y eliminar un trimestre importado.

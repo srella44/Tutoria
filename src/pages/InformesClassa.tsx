@@ -17,7 +17,7 @@ import { anonimizarEnviament, contextInforme, textBorrador } from '../lib/borrad
 import { acabat, acceptar, crearLot, editar, enPausa, ometre, recompte, regenerar, textFinal, type ElementCua, type LotInformes } from '../lib/colaInformes'
 import { fechaCorta } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
-import { darrerTrimestreAmbDades, evidenciesScenaris } from '../lib/scenaris'
+import { evidenciesScenaris } from '../lib/scenaris'
 
 const fa90dies = () => new Date(Date.now() - 90 * 86_400_000).toISOString().slice(0, 10)
 
@@ -40,10 +40,10 @@ type Entrada = Pick<ElementCua, 'alumnoId' | 'envio' | 'context' | 'mapa'>
 function Preparacio() {
   const { t, lang } = useI18n()
   const { alumnosActivos, alumnos, contactos, profesionales, curso, registros, frases } = useStore()
-  const { exp, dalumne } = useScenaris()
-  const trimestres = exp?.trimestres ?? []
+  // Trimestres del enlace y de las rúbricas importadas de Word (decisión 0034).
+  const { dalumne, trimestres, darrerAmbDades } = useScenaris()
   const [triat, setTrimId] = useState('')
-  const trimId = triat || (exp ? darrerTrimestreAmbDades(exp)?.id ?? '' : '')
+  const trimId = triat || (trimestres.length ? darrerAmbDades()?.id ?? '' : '')
   const [trimNom, setTrimNom] = useState('')
   const [desde, setDesde] = useState(fa90dies)
   const [ambScenaris, setAmbScenaris] = useState(true)

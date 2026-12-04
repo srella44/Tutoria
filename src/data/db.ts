@@ -7,6 +7,7 @@ import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
 import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris } from './types'
 import type { LotInformes } from '../lib/colaInformes'
+import type { RubricaImportada } from '../lib/rubriquesWord'
 
 export interface Datos {
   cursos: CursoEscolar[]
@@ -26,6 +27,8 @@ export interface Datos {
   enllacos: EnllacScenaris[]
   scenaris: DadesScenaris[]
   assignacionsScenaris: AssignacioScenaris[]
+  /** Rúbricas de Scenaris importadas de Word o escenarios añadidos a mano (decisión 0034). Aparte del enlace: su lectura nunca las toca. */
+  rubriquesScenaris: RubricaImportada[]
   /** Cola de borradores de informe de la clase: cifrada pero SOLO en este aparelh (no se sincroniza). */
   lotsInformes: LotInformes[]
 }
@@ -50,6 +53,7 @@ class TutoriaDB extends Dexie {
   scenaris!: Table<DadesScenaris, string>
   assignacionsScenaris!: Table<AssignacioScenaris, string>
   lotsInformes!: Table<LotInformes, string>
+  rubriquesScenaris!: Table<RubricaImportada, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
   cola!: Table<Pendiente, string>
@@ -72,6 +76,7 @@ class TutoriaDB extends Dexie {
     this.version(4).stores({ horario: 'id' })
     this.version(5).stores({ borradores: 'id', plantillas: 'id', actas: 'id' })
     this.version(6).stores({ enllacos: 'id', scenaris: 'id', assignacionsScenaris: 'id', lotsInformes: 'id' })
+    this.version(7).stores({ rubriquesScenaris: 'id' })
   }
 }
 
@@ -87,7 +92,7 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'rubriquesScenaris']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
@@ -125,6 +130,7 @@ export function datosDemo(): Datos {
     scenaris: [],
     assignacionsScenaris: [],
     lotsInformes: [],
+    rubriquesScenaris: [],
   }
 }
 
@@ -142,7 +148,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], rubriquesScenaris: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────
