@@ -2,6 +2,7 @@
 // Todo lo que ocurre con un alumno es un Registro con tipo.
 
 import type { ModeInforme, PartId, TipusEnllac, ValorsAlumne } from '../lib/informe/tipus'
+import type { SeccioInforme } from '../lib/informe/seccions'
 export type Id = string
 export type IsoDate = string // YYYY-MM-DD o ISO completo con hora
 
@@ -257,6 +258,8 @@ export interface InformeTrimestral {
   mode: ModeInforme
   /** Especialista de cada área (nombre); sin valor = el tutor. */
   assignacions: Partial<Record<PartId, string>>
+  /** Modo cualitativo: secciones (títulos, orden y responsable), editables. */
+  seccions?: SeccioInforme[]
   /** Áreas que el alumnado se autoevalúa (por defecto, todas). */
   partsAlumnat: PartId[]
   /** Clave ECDH del tutor para abrir las aportaciones (cifrada como el resto de datos). */
