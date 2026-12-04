@@ -1,7 +1,8 @@
 // Formularios a pantalla completa (iPhone, iPad y ordenador).
 import { X } from 'lucide-react'
-import { useEffect, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useRetencion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
 
 export function Hoja({ titulo, onClose, onGuardar, puedeGuardar = true, children, pie, textoGuardar }: {
@@ -16,6 +17,10 @@ export function Hoja({ titulo, onClose, onGuardar, puedeGuardar = true, children
   textoGuardar?: string
 }) {
   const { t } = useI18n()
+  // Con algo escrito y sin enregistrar, la pantalla de actualización espera a que se cierre (decisión 0031).
+  const [conCambios, setConCambios] = useState(false)
+  const id = useId()
+  useRetencion(`hoja-${id}`, conCambios)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -33,6 +38,8 @@ export function Hoja({ titulo, onClose, onGuardar, puedeGuardar = true, children
       aria-modal="true"
       aria-label={titulo}
       onSubmit={enviar}
+      onInput={() => setConCambios(true)}
+      onChange={() => setConCambios(true)}
       className="fixed inset-0 z-40 flex flex-col bg-surface"
     >
       <div className="pt-safe shrink-0 border-b border-line bg-surface">

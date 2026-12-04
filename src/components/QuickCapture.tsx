@@ -8,6 +8,7 @@ import { useStore } from '../data/store'
 import { COLORES_POSTIT, tiposAmassada, tiposClaustre, type ColorPostit, type TipoRegistro } from '../data/types'
 import { NuevaReunion } from '../pages/Reuniones'
 import { diaLocal } from '../lib/fechas'
+import { useRetencion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
 import { BotoTreureHora } from './Hoja'
 
@@ -45,6 +46,8 @@ export function QuickCapture({ onClose, preset, dia: diaTriat, tipoInicial }: { 
   const esAlumnat = tipus !== null && ALUMNAT.includes(tipus)
   const [cita, setCita] = useState<TipoRegistro | null>(null)
   const esPostit = tipus === 'postit'
+  // Con texto escrito y sin enregistrar, la pantalla de actualización espera (decisión 0031).
+  useRetencion('captura', texto.trim() !== '')
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

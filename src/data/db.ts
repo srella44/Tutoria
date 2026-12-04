@@ -2,6 +2,8 @@
 // En la Fase 2 el contenido se cifrará (AES-GCM) antes de guardarse. Ver docs/decisiones/0008.
 import Dexie, { type Table } from 'dexie'
 import { cifrar, descifrar, generarLlaveDispositivo, type AccesoPin, type Candado, type Cifrado, type Sesion } from '../lib/cripto'
+import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
+import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
 import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada } from './types'
 
@@ -257,7 +259,21 @@ export async function reiniciarDatos(modo: 'demo' | 'propio') {
 }
 
 /** Guarda los cambios de una colección: escribe lo nuevo o modificado y borra lo que ya no está. */
-export async function sincronizar<T extends { id: string }>(coleccion: Coleccion, antes: T[], ahora: T[]) {
+// Escrituras en curso: antes de recargar para actualizar se espera a que acaben (decisión 0031).
+const escriturasEnCurso = new Set<Promise<unknown>>()
+export async function esperarEscrituras() {
+  await new Promise((r) => setTimeout(r, 0)) // los efectos que acaban de guardar ya han lanzado su escritura
+  while (escriturasEnCurso.size) await Promise.allSettled([...escriturasEnCurso])
+}
+
+export function sincronizar<T extends { id: string }>(coleccion: Coleccion, antes: T[], ahora: T[]) {
+  const p = escribirCambios(coleccion, antes, ahora)
+  escriturasEnCurso.add(p)
+  void p.finally(() => escriturasEnCurso.delete(p)).catch(() => {})
+  return p
+}
+
+async function escribirCambios<T extends { id: string }>(coleccion: Coleccion, antes: T[], ahora: T[]) {
   const previos = new Map(antes.map((x) => [x.id, x]))
   const ids = new Set(ahora.map((x) => x.id))
   const cambiados = ahora.filter((x) => previos.get(x.id) !== x)
@@ -385,6 +401,15 @@ export async function prepararDispositivoUnido() {
   await guardarEstadoSync({ activa: true, version: 0 })
 }
 
+/** 409 VERSION: esta app es de una versión anterior a la publicada. La cola se queda en el aparelh. */
+async function comprobarVersion(r: Response) {
+  if (r.status !== 409) return
+  const d = (await r.clone().json().catch(() => null)) as { error?: string; versio?: string } | null
+  if (d?.error !== CODIGO_VERSION) return
+  actualizador.avisar(d.versio)
+  throw new Error('version')
+}
+
 let enCurso: Promise<boolean> | null = null
 /** Sube lo pendiente y baja lo nuevo. Devuelve true si llegaron cambios de otro dispositivo. */
 export function sincronizarAhora(): Promise<boolean> {
@@ -398,9 +423,10 @@ export function sincronizarAhora(): Promise<boolean> {
         if (!lote.length) break
         const r = await fetch('/api/sync', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', ...cabecerasVersion() },
           body: JSON.stringify({ filas: lote.map(({ tabla, id, iv, c, t, borrado }) => ({ tabla, id, iv, c, t, borrado })) }),
         })
+        await comprobarVersion(r)
         if (!r.ok) throw new Error(`sync POST ${r.status}`)
         // Solo se quita de la cola si no ha cambiado mientras se subía.
         await db.transaction('rw', db.cola, async () => {
@@ -414,7 +440,8 @@ export function sincronizarAhora(): Promise<boolean> {
       let version = estado.version
       let cambios = false
       for (;;) {
-        const r = await fetch(`/api/sync?desde=${version}`)
+        const r = await fetch(`/api/sync?desde=${version}`, { headers: cabecerasVersion() })
+        await comprobarVersion(r)
         if (!r.ok) throw new Error(`sync GET ${r.status}`)
         const { filas, mas } = (await r.json()) as { filas: (Omit<Pendiente, 'clave'> & { version: number })[]; mas: boolean }
         for (const f of filas) {

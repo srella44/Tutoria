@@ -86,13 +86,14 @@ Para activar la función, habilita Google Calendar API en un proyecto de Google 
 
 ## Otros
 
-- Aviso de versión nueva (desde 2026-11-28): al volver a la app (o cada 30 minutos) comprueba si hay una versión publicada y muestra arriba «Actualizar»; no recarga sola para no cortar una reunión.
+- **Actualización obligatoria** (decisión 0031, sustituye al aviso discreto del 2026-11-28): cada publicación tiene un id único (`__BUILD_ID__`, `/version.json`). La app lo mira al abrir, al volver a ella y cada 5 minutos; el service worker nuevo y la API (409 VERSION en `/api/sync`) también avisan. Con otra versión, pantalla completa «Ia ua version naua dera aplicacion» y un solo botón, «Actualizar ara» (sin cerrar). Se aplaza mientras el Mòde firma está abierto, en una amassada (`/reunion/:id`), con un formulario (`Hoja`) o la captura rápida con algo escrito, con el foco en un campo de texto o si se ha escrito hace menos de 90 s; sale sola en cuanto se llega a un punto seguro. Antes de recargar espera a que acaben las escrituras cifradas en IndexedDB (la cola de sincronización queda en el aparelh) y activa el service worker nuevo. Sin bucles si la CDN aún sirve la versión vieja (reintento con espera creciente).
+- **Aviso «Installa TUTOR-ia»** (decisión 0031): al abrir en el navegador de un iPhone, iPad (también el que se presenta como Mac táctil) o Android, sin estar instalada, una tarjeta explica cómo añadirla a la pantalla de inicio: en iPhone/iPad, botón Compartir de Safari (dibujado) → «Añadir a pantalla de inicio» → «Añadir»; en Android, botón «Installar» si el navegador lo ofrece y si no, menú ⋮ → «Instalar aplicación». «Ara non» (hasta la próxima apertura) y «Non tornar a mostrar» (recordado en el navegador). Sale también sobre la pantalla del PIN, nunca en el ordenador, dentro de la app instalada, con el Mòde firma ni con la pantalla de actualización.
 
 - Exportación de citas a calendarios compatibles con `.ics` desde las listas o desde una cita. Incluye hora y un título genérico para las amassades del alumnado, sin nombres ni notas.
 - Cambio de idioma aranés ⇄ castellano desde Ajustes. Se recuerda en el navegador.
 - Vista previa de una sola página: `npm run build:artifact` genera `dist-preview/index.html`.
 - Registros protegidos: el texto se oculta (••••••) a la espera del desbloqueo extra de la Fase 2.
-- PWA instalable con service worker (actualización automática).
+- PWA instalable con service worker (actualización obligatoria, ver arriba).
 - Siempre tema claro, aunque el sistema esté en modo oscuro.
 - Ajustes › Donades: indica si los datos se guardan en el dispositivo y permite borrar los datos de este dispositivo. En la app publicada no hay nada del ejemplo: si quedara alumnado de ejemplo (ids fijos «a1», «r1»…), se borra solo al abrir, también del servidor y de los demás dispositivos. Cargar o quitar el ejemplo solo existe en desarrollo y en la vista previa.
 

@@ -6,6 +6,7 @@ import { ArrowRight, Check, ChevronLeft, Clock, FileText, Lock, PenLine, RotateC
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { avanzarFirma, etapaFirma, fechaYHoraFirma, PASO_INICIAL, rellenar, type AccionFirma, type PasoFirma } from '../lib/ceremoniaFirma'
+import { useRetencion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
 import { useCerradura } from './Cerradura'
 import { DocumentoActa, type DatosActa, type Firmante } from './DocumentoActa'
@@ -30,6 +31,8 @@ export function ModoFirma({ titulo, documento, firmantes, firmas, onFirma, pdf, 
   const [verPdf, setVerPdf] = useState(false)
   const movil = useMovil()
   const total = firmantes.length
+  // Una versión nueva nunca interrumpe la firma: la pantalla de actualización espera a que se acabe (decisión 0031).
+  useRetencion('firma')
 
   // Mientras dura, el botón «atrás» del navegador no saca del modo firma.
   useEffect(() => {
