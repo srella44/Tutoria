@@ -1,4 +1,4 @@
-// Secciones del informe cualitativo (decisión 0034): una lista de datos por trimestre que el tutor puede renombrar,
+// Secciones del informe cualitativo (decisión 0035): una lista de datos por trimestre que el tutor puede renombrar,
 // ampliar, quitar u ordenar. Cada sección tiene un responsable: el tutor, el alumnado («Coma sò»), las familias o un
 // área de especialista. Solo títulos y estructura; ningún texto real.
 import type { PartId } from './tipus'

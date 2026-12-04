@@ -1,5 +1,5 @@
 // GENERADO por scripts/informe/extraer_mapa.py a partir de la plantilla del centro (que NO está en el repo).
-// Mapa de la plantilla «Informe trimestrau» de Primaria (decisión 0034): coordenadas PDF (origen abajo-izquierda).
+// Mapa de la plantilla «Informe trimestrau» de Primaria (decisión 0035): coordenadas PDF (origen abajo-izquierda).
 // No editar a mano: volver a generar si cambia la plantilla.
 import type { MapaPlantilla } from './tipus'
 

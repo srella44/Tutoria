@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, FileText, LayoutGrid, List, MoreHorizontal, Plus, Search, SquareCheckBig, Upload, Users, Sparkles, ClipboardList } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, FileText, FileUp, LayoutGrid, List, MoreHorizontal, Plus, Search, SquareCheckBig, Upload, Users, Sparkles, ClipboardList } from 'lucide-react'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -192,6 +192,7 @@ function MenuMes() {
   const opcions = [
     { to: '/importar', text: t.importarTitulo, Icona: Upload },
     { to: '/importar-fiches', text: t.fichesTitol, Icona: FileText },
+    { to: '/importar-rubriques', text: t.rubriquesTitol, Icona: FileUp },
     { to: '/profesionales', text: t.profesionales, Icona: BriefcaseBusiness },
     { to: '/informes-classa', text: t.informesClassa, Icona: Sparkles },
     { to: '/informe', text: t.informeTrim, Icona: ClipboardList },

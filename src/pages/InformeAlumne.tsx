@@ -1,4 +1,4 @@
-// Informe trimestrau de un alumno (decisión 0034): portada (foto solo con la autorización «Fòto» en òc/tostemp; si no,
+// Informe trimestrau de un alumno (decisión 0035): portada (foto solo con la autorización «Fòto» en òc/tostemp; si no,
 // portada neutra), todos los campos (el tutor puede corregir lo de cualquiera), Scenaris y asistencia para rellenar,
 // Ajuda IA por sección, «Veir» el PDF y «Baishar».
 import clsx from 'clsx'

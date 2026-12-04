@@ -1,4 +1,4 @@
-// Brolhon de la página de aportaciones (decisión 0034): lo que se ha tocado en este aparelh, con su momento. Se guarda
+// Brolhon de la página de aportaciones (decisión 0035): lo que se ha tocado en este aparelh, con su momento. Se guarda
 // cifrado con la clave del enlace (localStorage) y se manda entero, sellado para el tutor: nada se pierde sin conexión.
 import { aB64u } from './enllac'
 import type { Aportacio, Nivell, ValorInforme, ValorsAlumne } from './tipus'

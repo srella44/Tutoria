@@ -1,4 +1,4 @@
-// Nombres en aranés de áreas, grupos y cajas del informe (decisión 0034). Los usan la app del tutor y la página de
+// Nombres en aranés de áreas, grupos y cajas del informe (decisión 0035). Los usan la app del tutor y la página de
 // aportaciones (/aportar), que solo está en aranés. Pendientes de validar en docs/pendientes.md.
 import type { Camp } from './model'
 import type { Propietari } from './seccions'

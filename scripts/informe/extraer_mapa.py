@@ -1,4 +1,4 @@
-# Genera src/lib/informe/mapa.ts a partir de la plantilla «Informe trimestrau» (decisión 0034).
+# Genera src/lib/informe/mapa.ts a partir de la plantilla «Informe trimestrau» (decisión 0035).
 #
 #   python3 -I scripts/informe/extraer_mapa.py RUTA/plantilla.pdf > src/lib/informe/mapa.ts
 #
@@ -120,7 +120,7 @@ def main(ruta):
 if __name__ == '__main__':
     m = main(sys.argv[1])
     print('// GENERADO por scripts/informe/extraer_mapa.py a partir de la plantilla del centro (que NO está en el repo).')
-    print('// Mapa de la plantilla «Informe trimestrau» de Primaria (decisión 0034): coordenadas PDF (origen abajo-izquierda).')
+    print('// Mapa de la plantilla «Informe trimestrau» de Primaria (decisión 0035): coordenadas PDF (origen abajo-izquierda).')
     print('// No editar a mano: volver a generar si cambia la plantilla.')
     print("import type { MapaPlantilla } from './tipus'\n")
     j = json.dumps(m, ensure_ascii=False, separators=(',', ':'))

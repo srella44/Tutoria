@@ -1,4 +1,4 @@
-// PDF del informe trimestral en modo escala (decisión 0034): marcas «X», textos, nombre y foto sobre la plantilla original del
+// PDF del informe trimestral en modo escala (decisión 0035): marcas «X», textos, nombre y foto sobre la plantilla original del
 // centro, conservando su diseño y sus 12 páginas. Se genera en el aparelh con pdf-lib.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
 import { MAPA } from './mapa'

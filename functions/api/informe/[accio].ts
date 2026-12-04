@@ -1,4 +1,4 @@
-// API del tutor para los enlaces de aportación (decisión 0034), detrás de Cloudflare Access (middleware de /api).
+// API del tutor para los enlaces de aportación (decisión 0035), detrás de Cloudflare Access (middleware de /api).
 // POST /api/informe/enllac   { accio: 'registrar' | 'revocar' | 'eliminar', hash, iv?, c?, expira? }
 // GET  /api/informe/respostes?desde=N   respuestas selladas (solo el tutor las puede abrir)
 import { eliminarEnllac, llistarRespostes, prepararTaules, registrarEnllac, revocarEnllac, type BD } from '../../../src/lib/informe/servidor'

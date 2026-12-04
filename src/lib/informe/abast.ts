@@ -1,4 +1,4 @@
-// Qué ve y qué puede rellenar cada enlace (decisión 0034), y utilidades del tutor: plantilla en trozos, recogida.
+// Qué ve y qué puede rellenar cada enlace (decisión 0035), y utilidades del tutor: plantilla en trozos, recogida.
 import { campsDe } from './model'
 import { SECCIONS_QUALITATIU, type SeccioInforme } from './seccions'
 import type { Abast, Grop, ModeInforme, PartId, TipusEnllac } from './tipus'

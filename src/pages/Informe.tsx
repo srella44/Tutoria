@@ -1,4 +1,4 @@
-// «Informe trimestrau» (decisión 0034): trimestre y modo, plantilla, secciones, especialistas, enlaces privados,
+// «Informe trimestrau» (decisión 0035): trimestre y modo, plantilla, secciones, especialistas, enlaces privados,
 // recogida de respuestas, cuadrícula de progreso (alumno × parte) y PDF de toda la clase en un zip.
 import clsx from 'clsx'
 import { Ban, Check, ChevronDown, ChevronUp, ClipboardList, Copy, FileArchive, FileUp, Link2, Loader2, Plus, RefreshCw, RotateCcw, Share2, Trash2 } from 'lucide-react'

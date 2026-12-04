@@ -1,4 +1,4 @@
--- Aportaciones al informe trimestral (decisión 0034). Las funciones crean estas tablas solas si faltan
+-- Aportaciones al informe trimestral (decisión 0035). Las funciones crean estas tablas solas si faltan
 -- (src/lib/informe/servidor.ts, ESQUEMA); este fichero es la referencia para la consola de D1 o wrangler.
 -- El servidor solo guarda el SHA-256 de cada token, el abast cifrado (AES-GCM con la clave del fragmento de la URL)
 -- y las respuestas selladas para la clave pública del tutor.

@@ -1,4 +1,4 @@
-// Formulario del informe trimestrau (decisión 0034), compartido por la pantalla del tutor y la página de aportaciones
+// Formulario del informe trimestrau (decisión 0035), compartido por la pantalla del tutor y la página de aportaciones
 // (/aportar). Niveles Pòc · A viatges · Soent · Tostemp con botones grandes y textos con su pista (primera o tercera
 // persona). Sin contexto de la app (store, i18n): la página de aportaciones lo usa sola, en aranés.
 import clsx from 'clsx'

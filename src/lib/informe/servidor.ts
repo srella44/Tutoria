@@ -1,4 +1,4 @@
-// Servidor de las aportaciones (decisión 0034): lógica de las Pages Functions sobre D1, sin tipos de Cloudflare
+// Servidor de las aportaciones (decisión 0035): lógica de las Pages Functions sobre D1, sin tipos de Cloudflare
 // (se prueba con SQLite en memoria). El servidor solo ve el SHA-256 del token, el abast cifrado y respuestas selladas.
 import { RE_TOKEN, hashToken } from './enllac'
 

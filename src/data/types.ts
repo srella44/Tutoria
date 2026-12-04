@@ -247,7 +247,7 @@ export interface AssignacioScenaris {
   alumnoId: string | null
 }
 
-// ── Informe trimestrau (decisión 0034) ───────────────────────────────────────────────────────────────────────
+// ── Informe trimestrau (decisión 0035) ───────────────────────────────────────────────────────────────────────
 
 /** Configuración del informe de un trimestre del curso (id «cursoId:trimestre»). */
 export interface InformeTrimestral {
@@ -289,7 +289,7 @@ export interface FotoInforme {
   jpeg: string
 }
 
-/** Enlace privado de aportación (decisión 0034). El token y la clave solo están aquí (cifrados) y en la URL. */
+/** Enlace privado de aportación (decisión 0035). El token y la clave solo están aquí (cifrados) y en la URL. */
 export interface EnllacInforme {
   id: string
   informeId: string

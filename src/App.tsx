@@ -22,13 +22,14 @@ import { Frases } from './pages/Frases'
 import { Horario } from './pages/Horario'
 import { Importar } from './pages/Importar'
 import { ImportarFiches } from './pages/ImportarFiches'
+import { ImportarRubriques } from './pages/ImportarRubriques'
 import { Profesionales } from './pages/Profesionales'
 import { Reuniones } from './pages/Reuniones'
 import { EnllacScenaris } from './pages/EnllacScenaris'
 import { AssignarScenaris } from './pages/AssignarScenaris'
 import { InformesClassa } from './pages/InformesClassa'
 
-// Informe trimestrau (decisión 0034): se carga aparte (mapa de la plantilla y PDF) solo al abrirlo.
+// Informe trimestrau (decisión 0035): se carga aparte (mapa de la plantilla y PDF) solo al abrirlo.
 const Informe = lazy(() => import('./pages/Informe').then((m) => ({ default: m.Informe })))
 const InformeAlumne = lazy(() => import('./pages/InformeAlumne').then((m) => ({ default: m.InformeAlumne })))
 
@@ -55,6 +56,7 @@ export default function App() {
                 <Route path="profesionales" element={<Profesionales />} />
                 <Route path="importar" element={<Importar />} />
                 <Route path="importar-fiches" element={<ImportarFiches />} />
+                <Route path="importar-rubriques" element={<ImportarRubriques />} />
                 <Route path="cursos" element={<Cursos />} />
                 <Route path="frases" element={<Frases />} />
                 <Route path="ajustes" element={<PaginaAjustes />} />

@@ -1,4 +1,4 @@
-// PDF del informe en el aparelh (decisión 0034): un alumno o toda la clase en un zip. pdf-lib y fflate se cargan
+// PDF del informe en el aparelh (decisión 0035): un alumno o toda la clase en un zip. pdf-lib y fflate se cargan
 // solo al generar.
 import type { SeccioInforme } from '../lib/informe/seccions'
 import type { ValorsAlumne } from '../lib/informe/tipus'

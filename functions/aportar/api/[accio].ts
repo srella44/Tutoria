@@ -1,4 +1,4 @@
-// API pública de las aportaciones (decisión 0034): /aportar/api/obrir y /aportar/api/respondre.
+// API pública de las aportaciones (decisión 0035): /aportar/api/obrir y /aportar/api/respondre.
 // Fuera de /api: no pasa por el middleware de Cloudflare Access (esta ruta tiene una política «Bypass» en Access).
 // Solo trata con el SHA-256 del token, el abast cifrado y respuestas selladas para el tutor: nunca ve texto en claro.
 import { obrir, prepararTaules, respondre, type BD } from '../../../src/lib/informe/servidor'

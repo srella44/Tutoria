@@ -1,4 +1,4 @@
-// Campos del informe, quién rellena qué, progreso y fusión de aportaciones (decisión 0034). Lógica pura.
+// Campos del informe, quién rellena qué, progreso y fusión de aportaciones (decisión 0035). Lógica pura.
 import { MAPA } from './mapa'
 import { SECCIONS_QUALITATIU, type SeccioInforme } from './seccions'
 import type { Abast, Aportacio, BlocMapa, CaixaMapa, Grop, IndicadorMapa, MapaPlantilla, Materia, ModeInforme, Nivell, PartId, ValorInforme, ValorsAlumne } from './tipus'

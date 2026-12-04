@@ -1,4 +1,4 @@
-# 0034 · Informe trimestrau digital y enlaces privados de aportación
+# 0035 · Informe trimestrau digital y enlaces privados de aportación
 
 **Estado:** aceptada · 2026-12-04 · usa la 0031 (actualización obligatoria) y la 0028/0033 (Ajuda IA).
 

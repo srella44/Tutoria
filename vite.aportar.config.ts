@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 
-// Página pública de aportaciones del informe (decisión 0034): build aparte en dist/aportar, con sus propios assets
+// Página pública de aportaciones del informe (decisión 0035): build aparte en dist/aportar, con sus propios assets
 // bajo /aportar/ (la única ruta con bypass de Cloudflare Access) y sin service worker. Se construye después de la app
 // y usa el mismo id de build (dist/version.json) para su /aportar/version.json (decisión 0031).
 const raiz = fileURLToPath(new URL('.', import.meta.url))

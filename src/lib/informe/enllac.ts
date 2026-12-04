@@ -1,4 +1,4 @@
-// Enlaces privados de aportación (decisión 0034). Lógica pura con WebCrypto (navegador y Node).
+// Enlaces privados de aportación (decisión 0035). Lógica pura con WebCrypto (navegador y Node).
 //
 // URL: https://tutoria.pretzhet.app/aportar/#<token>.<clau>
 // - Todo va en el fragmento (#), que el navegador nunca manda al servidor.

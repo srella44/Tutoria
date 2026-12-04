@@ -1,4 +1,4 @@
-// Texto y contexto que se envían a «Ajuda IA» para redactar una sección o una caja del informe (decisión 0034).
+// Texto y contexto que se envían a «Ajuda IA» para redactar una sección o una caja del informe (decisión 0035).
 // Pasan por el mismo camino de siempre (AjudaIA): anonimizar, revisar lo que se envía y revisar lo que vuelve.
 import type { SeccioInforme } from './seccions'
 

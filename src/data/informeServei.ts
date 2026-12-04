@@ -1,4 +1,4 @@
-// Servicio del tutor para los enlaces del informe (decisión 0034): registrar, revocar y eliminar enlaces en el
+// Servicio del tutor para los enlaces del informe (decisión 0035): registrar, revocar y eliminar enlaces en el
 // servidor (solo el hash del token y el abast cifrado) y recoger las respuestas selladas, abrirlas aquí y fusionarlas.
 import { abastDe } from '../lib/informe/abast'
 import { contexteSegell, hashToken, nouToken, novaClau, obrirSegell, xifrarAbast, type Segell } from '../lib/informe/enllac'

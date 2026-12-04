@@ -1,4 +1,4 @@
-// Informe trimestrau en el store (decisión 0034): el informe de un trimestre, su alumnado, sus enlaces y la plantilla.
+// Informe trimestrau en el store (decisión 0035): el informe de un trimestre, su alumnado, sus enlaces y la plantilla.
 import { useMemo } from 'react'
 import { juntarPlantilla } from '../lib/informe/abast'
 import { novaParellaClaus } from '../lib/informe/enllac'

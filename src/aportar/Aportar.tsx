@@ -1,4 +1,4 @@
-// Página de aportaciones (decisión 0034). El enlace lleva en el fragmento (#) el token y la clave: el fragmento nunca
+// Página de aportaciones (decisión 0035). El enlace lleva en el fragmento (#) el token y la clave: el fragmento nunca
 // llega al servidor. Con el token se pide el abast cifrado; con la clave se descifra aquí. Lo que se rellena se guarda
 // cifrado en este aparelh (brolhon) y se manda sellado para el tutor (el servidor no lo puede leer). Solo en aranés.
 import clsx from 'clsx'

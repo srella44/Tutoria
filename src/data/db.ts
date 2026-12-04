@@ -7,6 +7,7 @@ import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
 import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, FotoInforme, EnllacInforme, TrosPlantillaInforme } from './types'
 import type { LotInformes } from '../lib/colaInformes'
+import type { RubricaImportada } from '../lib/rubriquesWord'
 
 export interface Datos {
   cursos: CursoEscolar[]
@@ -26,9 +27,11 @@ export interface Datos {
   enllacos: EnllacScenaris[]
   scenaris: DadesScenaris[]
   assignacionsScenaris: AssignacioScenaris[]
+  /** Rúbricas de Scenaris importadas de Word o escenarios añadidos a mano (decisión 0034). Aparte del enlace: su lectura nunca las toca. */
+  rubriquesScenaris: RubricaImportada[]
   /** Cola de borradores de informe de la clase: cifrada pero SOLO en este aparelh (no se sincroniza). */
   lotsInformes: LotInformes[]
-  /** Informe trimestrau (decisión 0034): configuración, valores por alumno, fotos de portada, enlaces y plantilla. */
+  /** Informe trimestrau (decisión 0035): configuración, valores por alumno, fotos de portada, enlaces y plantilla. */
   informes: InformeTrimestral[]
   informesAlumnes: InformeAlumne[]
   fotosInforme: FotoInforme[]
@@ -61,6 +64,7 @@ class TutoriaDB extends Dexie {
   fotosInforme!: Table<FotoInforme, string>
   enllacosInforme!: Table<EnllacInforme, string>
   plantillesInforme!: Table<TrosPlantillaInforme, string>
+  rubriquesScenaris!: Table<RubricaImportada, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
   cola!: Table<Pendiente, string>
@@ -83,7 +87,8 @@ class TutoriaDB extends Dexie {
     this.version(4).stores({ horario: 'id' })
     this.version(5).stores({ borradores: 'id', plantillas: 'id', actas: 'id' })
     this.version(6).stores({ enllacos: 'id', scenaris: 'id', assignacionsScenaris: 'id', lotsInformes: 'id' })
-    this.version(7).stores({ informes: 'id', informesAlumnes: 'id', fotosInforme: 'id', enllacosInforme: 'id', plantillesInforme: 'id' })
+    this.version(7).stores({ rubriquesScenaris: 'id' })
+    this.version(8).stores({ informes: 'id', informesAlumnes: 'id', fotosInforme: 'id', enllacosInforme: 'id', plantillesInforme: 'id' })
   }
 }
 
@@ -99,7 +104,7 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'fotosInforme', 'enllacosInforme', 'plantillesInforme']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'fotosInforme', 'enllacosInforme', 'plantillesInforme', 'rubriquesScenaris']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
@@ -142,6 +147,7 @@ export function datosDemo(): Datos {
     fotosInforme: [],
     enllacosInforme: [],
     plantillesInforme: [],
+    rubriquesScenaris: [],
   }
 }
 
@@ -159,7 +165,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], fotosInforme: [], enllacosInforme: [], plantillesInforme: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], fotosInforme: [], enllacosInforme: [], plantillesInforme: [], rubriquesScenaris: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────

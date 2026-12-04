@@ -21,7 +21,7 @@ type Tab = 'cronologia' | 'contactos' | 'autorizaciones' | 'evaluacion' | 'scena
 export function AlumnoFicha() {
   const { id } = useParams()
   const { t, lang, tipo } = useI18n()
-  const { alumnos, registros, contactos, acuerdos, actas, enllacScenaris } = useStore()
+  const { alumnos, registros, contactos, acuerdos, actas, enllacScenaris, rubriquesScenaris } = useStore()
   const [tab, setTab] = useState<Tab>('cronologia')
   const [filtro, setFiltro] = useState<TipoRegistro | 'todos'>('todos')
   const [capture, setCapture] = useState(false)
@@ -47,8 +47,8 @@ export function AlumnoFicha() {
     ['contactos', t.contactos],
     ['autorizaciones', t.autorizaciones],
     ['evaluacion', t.evaluacion],
-    // Solo con el enlace con Scenaris (decisión 0032).
-    ...(enllacScenaris ? [['scenaris', t.scenaris] as [Tab, string]] : []),
+    // Con el enlace con Scenaris (decisión 0032) o con rúbricas importadas de Word (decisión 0034).
+    ...(enllacScenaris || rubriquesScenaris.length ? [['scenaris', t.scenaris] as [Tab, string]] : []),
     ['documentos', t.documentos],
   ]
   // Documentos: actas en PDF (firmadas y propias) de las citas del alumno, de la más reciente a la más antigua.

@@ -1,4 +1,4 @@
-// PDF del informe cualitativo (decisión 0034): portada y secciones de texto, con los colores de la plantilla del
+// PDF del informe cualitativo (decisión 0035): portada y secciones de texto, con los colores de la plantilla del
 // centro, generado en el aparelh con pdf-lib. Portada: «INFORME», «<N> TRIMÈSTRE», Nòm, Cors, escuela, logo y foto.
 // «COMA SÒ» va en una columna lateral de la primera página; «UN DESIR/PROPÒSIT…» al final, en grande.
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib'

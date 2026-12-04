@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
           globIgnores: ['aportar/**'],
           runtimeCaching: [
             {
-              // Ni la API, ni las páginas de Cloudflare Access (/cdn-cgi/), ni la página pública /aportar (decisión 0034)
+              // Ni la API, ni las páginas de Cloudflare Access (/cdn-cgi/), ni la página pública /aportar (decisión 0035)
               // pasan por el service worker.
               urlPattern: ({ request, url }) => request.mode === 'navigate' && !/^\/(api|cdn-cgi|aportar)(\/|$)/.test(url.pathname),
               handler: 'NetworkFirst',

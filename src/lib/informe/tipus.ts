@@ -1,4 +1,4 @@
-// Tipos del «Informe trimestrau» de Primaria (decisión 0034). Lógica pura: la usan la app, la página de
+// Tipos del «Informe trimestrau» de Primaria (decisión 0035). Lógica pura: la usan la app, la página de
 // aportaciones (/aportar) y las pruebas.
 import type { SeccioInforme } from './seccions'
 
