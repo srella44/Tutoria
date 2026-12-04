@@ -29,7 +29,7 @@ PWA para un solo usuario, en `tutoria.pretzhet.app`, sin cuotas.
 - **Nada sale del dispositivo** sin pasar por la capa de anonimización (Fase 5). A servicios lingüísticos solo palabras sueltas.
 - Cada decisión de arquitectura relevante → un fichero nuevo en `docs/decisiones/` (formato ADR corto).
 - Al terminar una tarea: actualiza `docs/funcionalidades.md` (qué existe) y `docs/pendientes.md` (qué falta).
-- Antes de hacer commit: `npm run build` y `npm run lint` sin errores.
+- Antes de hacer commit: `npm run build`, `npm run lint` y `npm test` sin errores.
 
 ## Stack
 
@@ -73,6 +73,7 @@ npm install
 npm run dev       # desarrollo
 npm run build     # comprobación de tipos + build
 npm run lint      # oxlint
+npm test          # Vitest (src/**/*.test.ts[x])
 npm run preview   # sirve dist/
 npx wrangler pages dev dist --binding MODO_DESARROLLO=1   # app + API con D1 local (ver docs/despliegue.md)
 ```

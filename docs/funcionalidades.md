@@ -126,7 +126,11 @@ Para activar la función, habilita Google Calendar API en un proyecto de Google 
 
 - La plantilla oficial (PDF del centro, comprobada por su huella) se elige una sola vez: se guarda cifrada y se sincroniza (colección `plantillas`).
 - Los borradores de las hojas pasan a la base principal cifrada y se sincronizan (colección `borradores`); los del almacén antiguo se trasladan solos.
-- Modo firma (`src/components/ModoFirma.tsx`): pantalla completa con la vista previa y las casillas de firma; el botón «atrás» no sale y para volver a la app hace falta el PIN.
+- Modo firma paso a paso (`src/components/ModoFirma.tsx`, decisión 0027): pantalla completa con indicador «Lectura · Firmes · Confirmar».
+  1. **Lectura**: el acta como hoja limpia a tamaño de lectura (alumno, classa, fecha, mèstre/a, asistentes, motivo, aspectos o puntos con notas, acuerdos; en T’escoti, las respuestas por bloque) con «Veir eth PDF original» (vista previa del PDF rellenado). Se avanza con «È liejut era acta».
+  2. **Firmes**: una pantalla entera por firmante (papel y nombre arriba, superficie grande sobre una línea base fina, «Firma N de M»), «Tornar a començar» y «Seguent» (solo con trazo). Lápiz, dedo o ratón; sin desplazamiento mientras se firma. La firma se guarda igual que antes (PNG en el array `firmas` del borrador), recortada al trazo para que llene la casilla del PDF.
+  3. **Confirmar**: final del acta con las firmas sobre sus líneas, lista de firmantes con la firma en miniatura, «Firmada eth … a les …», «Corregir ua firma» (vuelve a ese firmante y de ahí a Confirmar) y «Confirmar e tornar ath tutor/a».
+  - **PIN**: pantalla petróleo «Firmes hètes. Gràcies.» con los firmantes y teclado numérico grande («Anullar» vuelve al paso en que se estaba; «Esborrar»). Con 4 cifras o más se prueba el PIN solo; «Desblocar» lo comprueba y avisa si es incorrecto. «Acabar» lleva siempre aquí. El botón «atrás» no sale y la app de debajo queda inerte. Sin huellas ni códigos a la vista de la familia.
 - Acta definitiva: PDF firmado con sello «TUTOR-ia · Version N · signat eth …» al pie, huella SHA-256 y versión (colección `actas`); la cita queda en estado `firmado` y sus campos bloqueados. «Version naua» la reabre sin borrar las versiones firmadas.
 - En la cronología, la etiqueta «Acta signada · vN» descarga el último PDF firmado.
 - Límite: un PDF de más de ~1 MB se guarda en el aparato pero no se sincroniza (límite de D1).

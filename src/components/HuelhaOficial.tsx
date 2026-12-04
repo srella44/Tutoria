@@ -7,6 +7,8 @@ import { CampoPdfError, comprobarOriginal, nombreOficial, plantillaIncluida, rel
 import { diaLocal } from '../lib/fechas'
 import { separarPuntos } from '../lib/puntos'
 import { FirmaPdf } from './FirmaPdf'
+import type { DatosActa, Firmante } from './DocumentoActa'
+import { seccionAcuerdos } from '../lib/ceremoniaFirma'
 import { ModoFirma } from './ModoFirma'
 import { aBase64, deBase64, descargarPdf, huella, huellaCorta, LIMITE_SYNC_PDF } from '../lib/actas'
 import { Card } from './ui'
@@ -142,17 +144,55 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
 
   const firmasCompletas = etiquetasFirma.every((_, i) => !!firmas[i])
   const acuerdosDetectados = separarPuntos(valores.acuerdos ?? '')
+  const cambiarFirma = (i: number, imagen?: string) => {
+    setBorrador(cita, { ...datos, valores, firmas: etiquetasFirma.map((_, indice) =>
+      indice === i ? imagen ?? null : firmas[indice] ?? null) })
+    setError('')
+  }
   const casillasFirma = (
     <>
       {etiquetasFirma.map((titulo, i) => (
-        <FirmaPdf key={i} titulo={titulo} imagen={firmas[i] ?? undefined} onChange={(imagen) => {
-          setBorrador(cita, { ...datos, valores, firmas: etiquetasFirma.map((_, indice) =>
-            indice === i ? imagen ?? null : firmas[indice] ?? null) })
-          setError('')
-        }} />
+        <FirmaPdf key={i} titulo={titulo} imagen={firmas[i] ?? undefined} onChange={(imagen) => cambiarFirma(i, imagen)} />
       ))}
     </>
   )
+  // Mòde firma: quién firma cada casilla y el acta en HTML con los mismos datos que el PDF.
+  const docente = valores.docente?.trim() ?? ''
+  const familiares = (valores.asistentes ?? '').split(',').map((n) => n.trim()).filter((n) => n && n !== docente).join(', ')
+  const firmantes: Firmante[] = familia
+    ? [{ rol: t.pdfFamilha, nombre: familiares }, { rol: t.pdfMestres, nombre: docente }]
+    : [{ rol: t.pdfSignatura, nombre: valores.alumno?.trim() ?? '' }]
+  const grupo = [valores.curso, valores.clase].map((v) => v?.trim()).filter(Boolean).join(' ')
+  const documentoActa: DatosActa = {
+    titulo: familia ? t.firmaActaFamilia : t.firmaActaEscoti,
+    emisor: docente ? [docente, ['Tutoria', grupo].filter(Boolean).join(' · ')] : ['Tutoria', grupo],
+    referencia: [curso.anyo ? `${t.pdfCurso} ${curso.anyo}` : '', valores.fecha ?? ''],
+    logo: curso.logo,
+    campos: [
+      { etiqueta: t.firmaAlumne, valor: valores.alumno ?? '' },
+      { etiqueta: t.pdfClase, valor: grupo },
+      { etiqueta: t.fechaYHora, valor: valores.fecha ?? '' },
+      { etiqueta: t.pdfDocente, valor: docente },
+      ...(familia ? [{ etiqueta: t.pdfAsistentes, valor: valores.asistentes ?? '', ancho: true }] : []),
+    ],
+    secciones: familia
+      ? [
+          { titulo: t.pdfMotivo, texto: motivos.map((m) => motivosEntrevista[lang][m]).filter(Boolean).join(' · ') },
+          puntos.length > 0
+            ? { titulo: t.firmaAspectosTratados, puntos: puntos.map((p) => ({ titulo: p.texto, notas: p.notas ?? '' })) }
+            : { titulo: t.firmaAspectosTratados, texto: valores.aspectos ?? '' },
+          seccionAcuerdos(t.pdfAcuerdosPropuestas, valores.acuerdos ?? ''),
+        ]
+      : [
+          ...grupos.map(({ titulo, preguntas: lista }, g) => {
+            const inicio = grupos.slice(0, g).reduce((total, grupo) => total + grupo.preguntas.length, 0)
+            const respondidas = lista.map((pregunta, i) => ({ pregunta, respuesta: valores[`q${inicio + i}`] ?? '' }))
+            return { titulo, preguntas: respondidas.some((q) => q.respuesta.trim()) ? respondidas : [] }
+          }),
+          { titulo: t.pdfPropuestas, texto: valores.propuestas ?? '' },
+          seccionAcuerdos(t.pdfAcuerdos, valores.acuerdos ?? ''),
+        ],
+  }
 
   if (paso === 0) return null
   if (!borradoresListos) return <p role="status" className="text-sm text-muted">{t.pdfCargando}</p>
@@ -360,13 +400,9 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
         </>
       )}
       {modoFirma && (
-        <ModoFirma titulo={`${datosIniciales.alumno || ''} · ${nombreOficial(modelo).replace(/\.pdf$/, '')}`} onSalir={() => setModoFirma(false)}>
-          {vista
-            ? <iframe title={t.pdfVistaPrevia} src={vista} className="h-[45vh] w-full rounded-xl border border-line bg-white" />
-            : <p className="text-sm text-muted">{t.pdfCargando}</p>}
-          {casillasFirma}
-          {firmasCompletas && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{t.firmasListas}</p>}
-        </ModoFirma>
+        <ModoFirma titulo={`${datosIniciales.alumno || ''} · ${familia ? t.firmaActaFamilia : t.firmaActaEscoti}`}
+          documento={documentoActa} firmantes={firmantes} firmas={firmas} onFirma={cambiarFirma} pdf={vista}
+          onSalir={() => setModoFirma(false)} />
       )}
       {error && <p role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p>}
     </div>
