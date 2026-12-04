@@ -57,6 +57,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Poder (tú) | Pòs | «Non te pòs…» (no «pòts»). |
 | Pegar (portapapeles) | Empegar | «Empega-lo aciu». No «pegar». |
 | Cancelar | Anullar | |
+| Pantalla | Pantalha | Confirmado por Sergio (04/12/2026). «pantalha d’inici», «a pantalha complèta». |
 | Tipo | Tipe | No «tipus» en textos visibles. |
 | Marcar (imperativo) | Mèrca | Infinitivo «mercar»; «mèrque» (3.ª persona). |
 | Tocar (imperativo) | Tòca | |
