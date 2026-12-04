@@ -162,3 +162,13 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - **Ficha › Scenaris**: por trimestre, escenarios por turno, rúbrica por bloque (punts fòrts 3–4, a trabalhar 1–2) e informe de Scenaris.
 - **Avaloracion › Ajuda IA**: las evidencias de Scenaris del trimestre, seleccionables como las observaciones, anonimizadas igual.
 - **Preparar es informes de tota era classa** (menú de Alumnat): revisión de todo lo que se enviará (anonimizado y editable), una confirmación, cola cifrada que para en el límite gratuito («N de M preparats · era rèsta deman») y sigue mañana o con «Contunhar», y revisión uno a uno (Anterior, Següent, Acceptar, editar, Tornar a generar, Ometre). Nada se aplica sin aceptar.
+
+## Informe trimestrau (decisión 0034)
+
+- **Informe trimestrau** (barra lateral y menú de Alumnat): trimestre (1èr, 2au, 3au) y tipo: **escala** (Pòc · A viatges · Soent · Tostemp sobre la plantilla del centro, con Satisfaccion/Milhora) o **qualitatiu** (texto por secciones). Por defecto T1 y T3 escala, T2 cualitativo.
+- Escala: «Cargar era plantilha» (PDF en blanco del centro, 12 páginas; se guarda cifrada) y áreas que se autoevalúa el alumnado. Cualitativo: secciones editables (título, nivel, quién la rellena, orden) y nombre de la escuela para la portada.
+- **Especialistes**: nombre por área y un enlace privado por área (copiar, compartir, revocar, caducidad 15–90 días). **Alumnat e familhes**: un enlace por alumno (autoevaluación) y uno por familia.
+- **Qué manca**: cuadrícula alumno × Alumnat/Familhes/área (/Tutor/a en cualitativo) con lo hecho y lo que falta; «Recuperar respòstes» (también al abrir) y «Baishar tota era classa» (zip de PDF).
+- Ficha del alumno: portada con foto solo con la autorización «Fòto» en òc/tostemp (si no, aviso y portada neutra), todos los campos con filtro por grupo, «Ompliar dès de Scenaris», faltas → frase de asistencia, Ajuda IA por sección, «Veir eth PDF» y «Baishar eth PDF».
+- Página **/aportar** para los enlaces: sin cuenta, solo en aranés, solo su parte, botones grandes, guardado automático (también sin conexión) y cifrado de extremo a extremo.
+

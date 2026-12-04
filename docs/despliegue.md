@@ -33,6 +33,17 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
    `tutoria.pretzhet.app` y ruta `apple-touch-icon.png` (repetir para `favicon.svg` y `manifest.webmanifest`),
    con una política **Bypass › Everyone**. Son archivos públicos sin datos.
 
+6. **Enlaces del informe trimestrau (decisión 0034):** las páginas `/aportar` y su API las abren especialistas,
+   alumnado y familias sin cuenta. Crear **otra** aplicación *Self-hosted*:
+   - *Application name*: `TUTOR-ia aportar` · *Session duration*: la que venga.
+   - *Destinations / Public hostname*: subdominio `tutoria`, dominio `pretzhet.app`, **Path** `aportar` (sin barras).
+   - *Policies*: nueva política `Bypass` › *Action* **Bypass** › *Include* **Everyone**.
+   - Guardar. Comprobar en una ventana privada que `https://tutoria.pretzhet.app/aportar/` abre la página
+     («Enllaç non vàlid» sin fragmento) y que `https://tutoria.pretzhet.app/` y `/api/informe/respostes` **siguen
+     pidiendo el inicio de sesión de Access**. No poner ninguna otra ruta en esta aplicación.
+   - La base D1 necesita las tablas de `migrations/0002_aportacions.sql` (la API las crea sola la primera vez; también
+     se pueden pegar en la *Console* de D1).
+
 ## 4. Primer uso
 
 1. En el aparato principal: crear el PIN (6 cifras recomendado) y guardar la clave de emergencia en papel.
