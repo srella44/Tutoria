@@ -15,6 +15,7 @@ import { useStore } from '../data/store'
 import { citaRealizada, esClaustre } from '../data/types'
 import { descargarCalendario } from '../lib/calendario'
 import { diaLocal, fechaHora, hora } from '../lib/fechas'
+import { useRetencion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
 
 export function Reunion() {
@@ -24,6 +25,8 @@ export function Reunion() {
   const { t, lang, tipo } = useI18n()
   const { registros, borradoresListos, acuerdos, alumnos, contactos, profesionales, curso, guardarRegistro } = useStore()
   const [paso, setPaso] = useState(0)
+  // En plena amassada no se recarga para actualizar: se espera a salir (decisión 0031).
+  useRetencion('amassada')
   const r = registros.find((x) => x.id === id)
   if (!r) return <Empty>{borradoresListos ? '404' : t.pdfCargando}</Empty>
 

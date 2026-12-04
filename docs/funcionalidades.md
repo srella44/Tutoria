@@ -86,13 +86,14 @@ Para activar la función, habilita Google Calendar API en un proyecto de Google 
 
 ## Otros
 
-- Aviso de versión nueva (desde 2026-11-28): al volver a la app (o cada 30 minutos) comprueba si hay una versión publicada y muestra arriba «Actualizar»; no recarga sola para no cortar una reunión.
+- **Actualización obligatoria** (decisión 0031, sustituye al aviso discreto del 2026-11-28): cada publicación tiene un id único (`__BUILD_ID__`, `/version.json`). La app lo mira al abrir, al volver a ella y cada 5 minutos; el service worker nuevo y la API (409 VERSION en `/api/sync`) también avisan. Con otra versión, pantalla completa «Ia ua version naua dera aplicacion» y un solo botón, «Actualizar ara» (sin cerrar). Se aplaza mientras el Mòde firma está abierto, en una amassada (`/reunion/:id`), con un formulario (`Hoja`) o la captura rápida con algo escrito, con el foco en un campo de texto o si se ha escrito hace menos de 90 s; sale sola en cuanto se llega a un punto seguro. Antes de recargar espera a que acaben las escrituras cifradas en IndexedDB (la cola de sincronización queda en el aparelh) y activa el service worker nuevo. Sin bucles si la CDN aún sirve la versión vieja (reintento con espera creciente).
+- **Aviso «Installa TUTOR-ia»** (decisión 0031): al abrir en el navegador de un iPhone, iPad (también el que se presenta como Mac táctil) o Android, sin estar instalada, una tarjeta explica cómo añadirla a la pantalla de inicio: en iPhone/iPad, botón Compartir de Safari (dibujado) → «Añadir a pantalla de inicio» → «Añadir»; en Android, botón «Installar» si el navegador lo ofrece y si no, menú ⋮ → «Instalar aplicación». «Ara non» (hasta la próxima apertura) y «Non tornar a mostrar» (recordado en el navegador). Sale también sobre la pantalla del PIN, nunca en el ordenador, dentro de la app instalada, con el Mòde firma ni con la pantalla de actualización.
 
 - Exportación de citas a calendarios compatibles con `.ics` desde las listas o desde una cita. Incluye hora y un título genérico para las amassades del alumnado, sin nombres ni notas.
 - Cambio de idioma aranés ⇄ castellano desde Ajustes. Se recuerda en el navegador.
 - Vista previa de una sola página: `npm run build:artifact` genera `dist-preview/index.html`.
 - Registros protegidos: el texto se oculta (••••••) a la espera del desbloqueo extra de la Fase 2.
-- PWA instalable con service worker (actualización automática).
+- PWA instalable con service worker (actualización obligatoria, ver arriba).
 - Siempre tema claro, aunque el sistema esté en modo oscuro.
 - Ajustes › Donades: indica si los datos se guardan en el dispositivo y permite borrar los datos de este dispositivo. En la app publicada no hay nada del ejemplo: si quedara alumnado de ejemplo (ids fijos «a1», «r1»…), se borra solo al abrir, también del servidor y de los demás dispositivos. Cargar o quitar el ejemplo solo existe en desarrollo y en la vista previa.
 
@@ -126,7 +127,11 @@ Para activar la función, habilita Google Calendar API en un proyecto de Google 
 
 - La plantilla oficial (PDF del centro, comprobada por su huella) se elige una sola vez: se guarda cifrada y se sincroniza (colección `plantillas`).
 - Los borradores de las hojas pasan a la base principal cifrada y se sincronizan (colección `borradores`); los del almacén antiguo se trasladan solos.
-- Modo firma (`src/components/ModoFirma.tsx`): pantalla completa con la vista previa y las casillas de firma; el botón «atrás» no sale y para volver a la app hace falta el PIN.
+- Modo firma paso a paso (`src/components/ModoFirma.tsx`, decisión 0027): pantalla completa con indicador «Lectura · Firmes · Confirmar».
+  1. **Lectura**: el acta como hoja limpia a tamaño de lectura (alumno, classa, fecha, mèstre/a, asistentes, motivo, aspectos o puntos con notas, acuerdos; en T’escoti, las respuestas por bloque) con «Veir eth PDF original» (vista previa del PDF rellenado). Se avanza con «È liejut era acta».
+  2. **Firmes**: una pantalla entera por firmante (papel y nombre arriba, superficie grande sobre una línea base fina, «Firma N de M»), «Tornar a començar» y «Seguent» (solo con trazo). Lápiz, dedo o ratón; sin desplazamiento mientras se firma. La firma se guarda igual que antes (PNG en el array `firmas` del borrador), recortada al trazo para que llene la casilla del PDF.
+  3. **Confirmar**: final del acta con las firmas sobre sus líneas, lista de firmantes con la firma en miniatura, «Firmada eth … a les …», «Corregir ua firma» (vuelve a ese firmante y de ahí a Confirmar) y «Confirmar e tornar ath tutor/a».
+  - **PIN**: pantalla petróleo «Firmes hètes. Gràcies.» con los firmantes y teclado numérico grande («Anullar» vuelve al paso en que se estaba; «Esborrar»). Con 4 cifras o más se prueba el PIN solo; «Desblocar» lo comprueba y avisa si es incorrecto. «Acabar» lleva siempre aquí. El botón «atrás» no sale y la app de debajo queda inerte. Sin huellas ni códigos a la vista de la familia.
 - Acta definitiva: PDF firmado con sello «TUTOR-ia · Version N · signat eth …» al pie, huella SHA-256 y versión (colección `actas`); la cita queda en estado `firmado` y sus campos bloqueados. «Version naua» la reabre sin borrar las versiones firmadas.
 - En la cronología, la etiqueta «Acta signada · vN» descarga el último PDF firmado.
 - Límite: un PDF de más de ~1 MB se guarda en el aparato pero no se sincroniza (límite de D1).
@@ -147,4 +152,4 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 ## Inici y navegación (decisión 0030)
 
 - Barra inferior permanente en el móvil: Alumnat · Amassades · + · Claustre · Agenda. El logo de la cabecera lleva a Inici.
-- Inici: horario (Ara / Dempús), pòst-its y lo de hoy. Pòst-its con color, alumno (solo iniciales) y fecha opcionales; se crean con el «+», se quitan con la marca de hecho y se editan tocándolos. Se ven 6; «Véder toti» muestra el resto.
+- Inici: horario (Ara / Dempús), pòst-its y lo de hoy. Pòst-its con color, alumno (solo iniciales) y fecha opcionales; se crean con el «+», se quitan con la marca de hecho y se editan tocándolos. Se ven 6; «Veir toti» muestra el resto.

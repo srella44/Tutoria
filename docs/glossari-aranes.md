@@ -1,7 +1,7 @@
 # Glosario común de aranés · Prètzhèt Digitau
 
 Vocabulario de interfaz de referencia para Mister, Tutoria y cualquier app nueva de Prètzhèt Digitau.
-Aranés de la Val d’Aran, normativa del Institut d’Estudis Aranesi. Revisión de Sergio (29/11/2026).
+Aranés de la Val d’Aran, normativa del Institut d’Estudis Aranesi. Revisión de Sergio (29/11/2026 y 04/12/2026).
 Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si cambia, actualizar las dos.
 
 | Castellano | Aranés | Notas |
@@ -20,7 +20,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Cartel | Cartèu | |
 | Plantilla (modelo) | Plantilha | «Cargar era plantilha», «Cambiar era plantilha». |
 | Subir / cargar un archivo | Cargar | «Pujar» solo es mover hacia arriba en una lista. |
-| Descargar | Descargar | |
+| Descargar | Baishar | Revisión 04/12/2026. |
 | Actualizar | Actualizar | |
 | Buscar | Cercar | |
 | Elegir | Triar | |
@@ -29,7 +29,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Nota | Nòta | Plural «nòtes». |
 | Fijar | Fixar | |
 | Fijados | Fixadi | Plural masculino en -i. |
-| Ver | Véder | Infinitivo «véder» (no «veir»); futuro «veiràs», «veirà». «Véder mès». |
+| Ver | Veir | Infinitivo «veir» (no «véder»); futuro «veiràs», «veirà». «Veir mès». Revisión 04/12/2026. |
 | Volver | Tornar | |
 | Después | Dempús | No usar «après». «Dempús de» + infinitivo. |
 | Por confirmar | Pendent de confirmar | |
@@ -47,7 +47,7 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Correo electrónico | Corrèu electronic | «adreça de corrèu electronic». |
 | Tabla | Taula | No «tabla». |
 | Columna | Colomna | |
-| Cabecera | Entèsta | No «capçalera». |
+| Cabecera | Capçalera | Revisión 04/12/2026: unificar «capçalera» (antes «entèsta»). |
 | Hecho | Hèt | No «fet». |
 | Mañana | Deman | |
 | Desfijar | Deishar de fixar | No «desfixar». |
@@ -55,6 +55,18 @@ Hay una copia idéntica en los dos repositorios (`docs/glossari-aranes.md`): si 
 | Ideas (botón) | Idees | |
 | Usuario | Usuari | Se mantiene (no «usatgèr») para no tener dos términos. |
 | Poder (tú) | Pòs | «Non te pòs…» (no «pòts»). |
+| Pegar (portapapeles) | Empegar | «Empega-lo aciu». No «pegar». |
+| Cancelar | Anullar | |
+| Tipo | Tipe | No «tipus» en textos visibles. |
+| Marcar (imperativo) | Mèrca | Infinitivo «mercar»; «mèrque» (3.ª persona). |
+| Tocar (imperativo) | Tòca | |
+| Mínimo | Minim | Sin acento. |
+| Contexto | Contèxte | |
+| Completo | Complèt | |
+| Bienvenido/a (saludo) | Adishatz | Fórmula neutra: no depende del género. |
+| Hará falta | Harà falta | No «te’n caurà». |
+| Cada uno | Cadun | «cadun cree eth sòn PIN». |
+| Marcar como | Mercar coma | «mercar coma disputat». |
 
 ## Pendiente de comprobar
 

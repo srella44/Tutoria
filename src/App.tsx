@@ -1,7 +1,8 @@
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { SincronizacionGoogle } from './components/SincronizacionGoogle'
-import { AvisVersion } from './components/AvisVersion'
+import { AvisInstalar } from './components/AvisInstalar'
+import { VigilanteVersion } from './components/VigilanteVersion'
 import { Cerradura } from './components/Cerradura'
 import { StoreProvider } from './data/store'
 import { GoogleCalendarProvider } from './lib/GoogleCalendarProvider'
@@ -29,7 +30,8 @@ const Router = import.meta.env.VITE_SINGLEFILE ? MemoryRouter : BrowserRouter
 export default function App() {
   return (
     <I18nProvider>
-      <AvisVersion />
+      <VigilanteVersion />
+      <AvisInstalar />
       <GoogleCalendarProvider>
         <Cerradura>
       <StoreProvider>

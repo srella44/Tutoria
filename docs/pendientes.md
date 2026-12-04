@@ -5,6 +5,10 @@
 - [x] 2026-11-27: validados y aplicados firmas y actas, PIN y cerradura, sincronización y copias, autorizaciones, horario, ajustes y Aué. Vocabulario unificado en toda la interfaz: carrèu, chifrar, emprenta, papèr, aparelh, emplegar, aplicacion, escafar, enregistrar.
 - [x] 2026-11-27 (2.ª tanda): hoja oficial, borrador, citas, puntos, actas, Ahèrs, historial, Google Calendar, banco privado. Criterios: firma/firmes/firmar/firmat (no «signatura»), mercar, enregistrar (datos), triar, descargar, classa, d’auti; «guarda-la» solo para conservar algo físicamente.
 
+- [ ] Validar los textos nuevos del **Mòde firma paso a paso** (2026-12-04, decisión 0027): «Lectura», «Confirmar», «Acta d’amassada damb era familha», «Acta deth T’escoti», «Alumne», «Aspèctes tractats», «È liejut era acta» (grafía pedida por Sergio), «Lejatz era acta enquia era fin abans de firmar.», «Veir eth PDF original», «Tornar ara acta», «Firma anteriora», «Tornar a començar», «Seguent: confirmar», «Firma N de M», «Firmatz damb eth dit ena linha.», «Era firma s’afegirà ara acta d’aguesta amassada e non se pòt utilizar entà d’auti documents.», «Tot ei a punt?», «Repassatz es firmes. Quan confirmetz, era acta quedarà firmada e era aplicacion tornarà ath tutor/a.», «Firmada eth … a les …», «Corregir ua firma», «Tòca era firma que vòs corregir.», «Confirmar e tornar ath tutor/a», «Firmes hètes. Gràcies.», «Tornatz er iPad ath tutor/a. Era acta firmada se guarde ena aplicacion.», «Esborrar». Ojo: «utilizar» convive con «emplegar».
+- [ ] Validar los textos nuevos de la **actualización obligatoria y el aviso de instalar** (2026-12-04, decisión 0031): «Ia ua version naua dera aplicacion», «Entà seguir, cau actualizar era aplicacion.», «Es cambis son enregistradi.», «Actualizar ara», «Actualizant…», «Acabant d’enregistrar…», «Era version naua encara s’està publicant: se tornarà a ensajar soleta.», «Installa TUTOR-ia en aguest aparelh», «Ahig-la ara pantalha d’inici: se daurirà coma ua aplicacion, a pantalha complèta.», «Tòca eth boton Compartir dera barra de Safari.», «Tria «Añadir a pantalla de inicio».», «Confirma damb «Añadir».», «Er aparelh escriu aguestes opcions ena sua lengua.», «En iPhone e iPad, cau emplegar Safari.», «Tòca «Installar» e confirma.», «Tòca eth menú ⋮ deth navegador (amont, a man dreta).», «Tria «Instalar aplicación».», «Installar», «Ara non», «Non tornar a mostrar». Dudas: «pantalha», «enregistradi», «ensajar», «amont, a man dreta». Las opciones entre comillas en castellano son las del propio teléfono (salen en su idioma).
+- [ ] Probar en un iPhone, un iPad y un Android reales el aviso de instalar y, tras un despliegue, la pantalla de actualización (también con el Mòde firma abierto: debe esperar a que se acabe).
+- [x] [ ] Glosario: «Descargar» → «Baishar» (revisión 04/12/2026) aún no aplicado en la interfaz. (aplicado 04/12/2026)
 - [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
 - [x] Pendiente de comprobar: «Desfixar».
 
@@ -17,7 +21,7 @@ Todos los textos en aranés del prototipo son **provisionales** y deben revisars
 - [x] Revisar también el aranés de las observaciones, los acuerdos y las fichas ficticias de `src/data/demo.ts`. **Validado por Sergio (27/11/2026) y aplicado** (también el horario de ejemplo).
 - [x] Frases frecuentes de ejemplo en `src/data/demo.ts` (sustituir por las validadas del banco de expresiones). **Corregidas por Sergio (27/11/2026)**; las ya guardadas en los aparatos se actualizan solas si no se habían editado.
 
-- [x] Validar «Véder eth calendari» y «Ahèrs vençuts». **Validado por Sergio (27/11/2026) y aplicado.**
+- [x] Validar «Veir eth calendari» (antes «Véder») y «Ahèrs vençuts». **Validado por Sergio (27/11/2026) y aplicado.**
 - [x] Validar los textos de cursos, frases y orden: «Corses escolars», «Cors nau», «Grops», «Actiu», «Passar er alumnat actiu a aguest cors», «Grop nau entar alumnat (opcionau)», «Frasa naua», «Àrea», «Ton», «Lograt», «Progrès», «Dificultat», «Prepausa», «Pujar», «Baishar», «Fet», «Ordenar per», «Nº de lista». **Validado por Sergio (27/11/2026) y aplicado.**
 - [x] Validar «Ora (opcionau)». **Validado por Sergio (27/11/2026) y aplicado.**
 - [x] Validar «Barrar», «Tornar a daurir», «Barrada», «Data e ora», «Estat». **Validado por Sergio (27/11/2026) y aplicado.**
@@ -108,7 +112,7 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Validar «Damb» (etiqueta «Damb 4au B» del horario) y la nueva ayuda del Orari: «En cada franja, en gròs çò que hès tu; dejós, mès petit, çò que hè era classe quan non ès damb era».
 - [x] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
 - [ ] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
-- [ ] Validar «Pòst-it», «Pòst-its», «Pòst-it nau», «Tòca + entà apegar un pòst-it a Inici.», «Alumne (opcionau)», «Data (opcionau)», «Cap», «Véder toti», «Véder mens».
+- [ ] Validar «Pòst-it», «Pòst-its», «Pòst-it nau», «Tòca + entà apegar un pòst-it a Inici.», «Alumne (opcionau)», «Data (opcionau)», «Cap», «Veir toti», «Veir mens».
 - [ ] Pòst-its protegidos (texto oculto en Inici) cuando exista el desbloqueo extra de registros protegidos.
 - [x] Validar «Generau» y «Seguretat» (apartados de la consola de ajustes).
 - [x] Validar «Descargar còpia de seguretat», «Restaurar ua còpia», «Darrèra còpia», «Còpia comprovada…», «Aguesta còpia ei d’un aute aparelh…», «Se substituiràn totes es donades…».

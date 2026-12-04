@@ -1,30 +1,42 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { viteSingleFile } from 'vite-plugin-singlefile'
+import { idDeBuild } from './src/lib/version.ts'
 
 // `npm run build:artifact` genera dist-preview/index.html: una sola página sin PWA,
 // para enseñar el prototipo sin desplegar.
 // Versión visible en el pie: la fecha de publicación (AAAA.MM.DD).
 const version = new Date().toISOString().slice(0, 10).replaceAll('-', '.')
+// Id único de cada build (decisión 0031): cada despliegue obliga a actualizar sin tocar nada a mano.
+const buildId = idDeBuild(new Date(), process.env.CF_PAGES_COMMIT_SHA ?? process.env.GITHUB_SHA)
+
+/** Escribe `version.json` junto a la página: la app lo mira para saber si hay otra versión y la API lo lee. */
+const ficheroVersion = (): Plugin => ({
+  name: 'tutoria-version-json',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ versio: buildId })}\n` })
+  },
+})
 
 export default defineConfig(({ mode }) => {
   if (mode === 'singlefile') {
     return {
       plugins: [react(), tailwindcss(), viteSingleFile()],
-      define: { 'import.meta.env.VITE_SINGLEFILE': 'true', __VERSION__: JSON.stringify(version) },
+      define: { 'import.meta.env.VITE_SINGLEFILE': 'true', __VERSION__: JSON.stringify(version), __BUILD_ID__: JSON.stringify(buildId) },
       build: { outDir: 'dist-preview' },
     }
   }
   return {
-    define: { __VERSION__: JSON.stringify(version) },
+    define: { __VERSION__: JSON.stringify(version), __BUILD_ID__: JSON.stringify(buildId) },
     plugins: [
       react(),
+      ficheroVersion(),
       tailwindcss(),
       VitePWA({
         registerType: 'prompt',
-        // El aviso lo muestra src/components/AvisVersion.tsx.
+        // La pantalla de actualización obligatoria es src/components/PantallaActualizacion.tsx (decisión 0031).
         injectRegister: false,
         // Las páginas se piden primero a la red: así Cloudflare Access puede pedir el inicio de sesión.
         // Solo sin conexión se usa la copia guardada. La API nunca se sirve desde la caché.
