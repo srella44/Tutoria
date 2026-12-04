@@ -223,3 +223,24 @@ export interface ActaFirmada {
   /** PDF en base64. */
   pdf: string
 }
+
+/** Enlace con Scenaris (decisión 0032): una sola fila, id «scenaris». La clave va cifrada como el resto de datos. */
+export interface EnllacScenaris {
+  id: 'scenaris'
+  clau: string
+  /** Última lectura correcta (ISO) y último error («clau», «limit», «xarxa»…). */
+  ultimaSync?: string
+  ultimError?: string
+}
+
+/** Última lectura de Scenaris (una fila, id «dades»): la exportación tal cual llega, cifrada en el aparelh. */
+export interface DadesScenaris {
+  id: 'dades'
+  exportacio: import('../lib/scenaris').ExportScenaris
+}
+
+/** Asignación recordada de un alumno de Scenaris (id) a uno de Tutoria (null = «non ei en Tutoria»). */
+export interface AssignacioScenaris {
+  id: string
+  alumnoId: string | null
+}

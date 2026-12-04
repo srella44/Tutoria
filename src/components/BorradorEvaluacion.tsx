@@ -2,28 +2,37 @@ import { useState } from 'react'
 import { Card } from './ui'
 import { AjudaIA } from './AjudaIA'
 import { useStore } from '../data/store'
+import { useScenaris } from '../data/useScenaris'
 import type { Registro } from '../data/types'
+import { contextInforme, textBorrador } from '../lib/borradorInforme'
 import { fechaCorta } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
+import { evidenciesScenaris } from '../lib/scenaris'
 
-export function BorradorEvaluacion({ nombre, registros }: { nombre: string; registros: Registro[] }) {
+export function BorradorEvaluacion({ alumnoId, nombre, registros }: { alumnoId: string; nombre: string; registros: Registro[] }) {
   const { t, lang } = useI18n()
   const { frases } = useStore()
+  const { dalumne } = useScenaris()
   const [trimestre, setTrimestre] = useState('')
+  const [trimScenaris, setTrimScenaris] = useState('')
   const [seleccion, setSeleccion] = useState<string[]>([])
   const [texto, setTexto] = useState('')
   const evidencias = registros.filter((r) => r.tipo === 'observacion' && r.visibilidad !== 'protegido' && r.texto.trim())
   // Evaluaciones e informes ya guardados (p. ej. importados del curso anterior): contexto para la IA.
   const anteriors = registros.filter((r) => (r.tipo === 'evaluacion' || r.tipo === 'informe') && r.visibilidad !== 'protegido' && r.texto.trim())
     .sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4)
+  // Scenaris (decisión 0032): las evidencias del trimestre elegido, seleccionables como las observaciones.
+  const scenaris = (dalumne(alumnoId)?.trimestres ?? []).filter((r) => r.escenaris.length || r.informe)
+  const resum = scenaris.find((r) => r.trimestre.id === trimScenaris)
+  const evScenaris = resum ? evidenciesScenaris(resum) : []
+  const triar = (id: string) => setSeleccion((ids) => ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
 
   const preparar = () => {
-    const elegidas = evidencias.filter((r) => seleccion.includes(r.id))
-    setTexto([
-      [t.dadesAval, nombre, trimestre.trim()].filter(Boolean).join(' · '),
-      elegidas.map((r) => `• ${r.texto.trim()} (${fechaCorta(r.fecha, lang)})`).join('\n'),
-      `${t.proximosPasos}:\n`,
-    ].filter(Boolean).join('\n\n'))
+    setTexto(textBorrador({
+      titol: t.dadesAval, nombre, trimestre, propersPassos: t.proximosPasos, data: (f) => fechaCorta(f, lang),
+      observacions: evidencias.filter((r) => seleccion.includes(r.id)),
+      scenaris: evScenaris.filter((e) => seleccion.includes(`sc:${e.id}`)),
+    }))
   }
 
   return (
@@ -32,31 +41,57 @@ export function BorradorEvaluacion({ nombre, registros }: { nombre: string; regi
       <label className="block text-sm font-semibold">{t.informesTrimestre}
         <input value={trimestre} onChange={(e) => setTrimestre(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-bg px-2" />
       </label>
+      {scenaris.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.trimestreScenaris}>
+          {scenaris.map((r) => (
+            <button key={r.trimestre.id} type="button" role="radio" aria-checked={trimScenaris === r.trimestre.id}
+              onClick={() => {
+                const nou = trimScenaris === r.trimestre.id ? '' : r.trimestre.id
+                setTrimScenaris(nou)
+                if (nou && !trimestre.trim()) setTrimestre(r.trimestre.nom)
+                // Al cambiar de trimestre se proponen todas sus evidencias de Scenaris.
+                const ids = nou ? evidenciesScenaris(r).map((e) => `sc:${e.id}`) : []
+                setSeleccion((s) => [...s.filter((x) => !x.startsWith('sc:')), ...ids])
+              }}
+              className={`min-h-11 rounded-xl border px-3 text-sm font-semibold ${trimScenaris === r.trimestre.id ? 'border-accent bg-accent text-on-accent' : 'border-line'}`}>
+              {t.scenaris} · {r.trimestre.nom}
+            </button>
+          ))}
+        </div>
+      )}
+      {evScenaris.length > 0 && (
+        <fieldset>
+          <legend className="text-sm font-semibold">{t.evidenciesScenaris}</legend>
+          <div className="mt-2 space-y-1">
+            {evScenaris.map((e) => (
+              <label key={e.id} className="flex min-h-11 gap-2 rounded-lg bg-accent-soft/50 px-2 py-2 text-sm">
+                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" checked={seleccion.includes(`sc:${e.id}`)} onChange={() => triar(`sc:${e.id}`)} />
+                <span className="whitespace-pre-line">{e.text}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       {evidencias.length > 0 ? (
         <fieldset>
           <legend className="text-sm font-semibold">{t.elegirEvidencias}</legend>
           <div className="mt-2 max-h-64 space-y-1 overflow-y-auto">
             {evidencias.map((r) => (
               <label key={r.id} className="flex min-h-11 gap-2 rounded-lg bg-bg px-2 py-2 text-sm">
-                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" checked={seleccion.includes(r.id)}
-                  onChange={() => setSeleccion((ids) => ids.includes(r.id) ? ids.filter((id) => id !== r.id) : [...ids, r.id])} />
+                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" checked={seleccion.includes(r.id)} onChange={() => triar(r.id)} />
                 <span>{r.texto} <span className="text-xs text-muted">· {fechaCorta(r.fecha, lang)}</span></span>
               </label>
             ))}
           </div>
         </fieldset>
-      ) : <p className="text-sm text-muted">{t.faltanEvidencias}</p>}
+      ) : !evScenaris.length && <p className="text-sm text-muted">{t.faltanEvidencias}</p>}
       <button type="button" disabled={!seleccion.length} onClick={preparar}
         className="accion-coral min-h-11 rounded-xl px-4 font-semibold disabled:opacity-40">{t.prepararBorrador}</button>
       {texto && (
         <>
           <textarea aria-label={t.dadesAval} value={texto} onChange={(e) => setTexto(e.target.value)}
             rows={9} className="block w-full rounded-xl border border-line bg-bg p-3" />
-          <AjudaIA text={texto} tasques={['informe', 'revisar', 'corregir']} onAplicar={setTexto}
-            context={[
-              anteriors.length ? `Avaloracions e informes anteriors (sonque coma context, non los copies):\n${anteriors.map((r) => `- ${r.fecha.slice(0, 10)}: ${r.texto.replace(/\s+/g, ' ').slice(0, 500)}`).join('\n')}` : '',
-              frases.length ? `Frases de referéncia deth mèstre:\n${frases.slice(0, 40).map((f) => `- ${f.texto}`).join('\n')}` : '',
-            ].filter(Boolean).join('\n\n')} />
+          <AjudaIA text={texto} tasques={['informe', 'revisar', 'corregir']} onAplicar={setTexto} context={contextInforme(anteriors, frases)} />
           <button type="button" className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold text-accent"
             onClick={() => {
               const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }))

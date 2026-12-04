@@ -1,7 +1,7 @@
 // Ajustes: el engranaje (arriba a la derecha en todas las secciones) abre la consola de ajustes,
 // una página con apartados: General, Seguretat, Sincronizacion e Donades.
 import clsx from 'clsx'
-import { BriefcaseBusiness, CalendarRange, ChevronRight, CloudUpload, Database, Download, Globe, KeyRound, Lock, MessageSquareQuote, RefreshCw, Settings, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { BriefcaseBusiness, CalendarRange, Link2, ChevronRight, CloudUpload, Database, Download, Globe, KeyRound, Lock, MessageSquareQuote, RefreshCw, Settings, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { OPCIONES_BLOQUEO } from '../data/db'
@@ -78,6 +78,7 @@ export function PaginaAjustes() {
           <FilaEnlace to="/cursos" icono={CalendarRange}>{t.cursos}</FilaEnlace>
           <FilaEnlace to="/frases" icono={MessageSquareQuote}>{t.frases}</FilaEnlace>
           <FilaEnlace to="/profesionales" icono={BriefcaseBusiness}>{t.profesionales}</FilaEnlace>
+          <FilaEnlace to="/scenaris" icono={Link2}>{t.enllacScenaris}</FilaEnlace>
           <FilaEnlace to="/autorizaciones" icono={ShieldCheck}>{t.autorizaciones}</FilaEnlace>
         </Apartado>
 

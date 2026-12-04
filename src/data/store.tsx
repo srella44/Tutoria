@@ -5,7 +5,7 @@ import { separarPuntos } from '../lib/puntos'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
-import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion } from './types'
+import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris } from './types'
 
 interface Store {
   /** 'guardado': en IndexedDB · 'memoria': el navegador no deja guardar */
@@ -90,6 +90,14 @@ interface Store {
   togglePuntoCita: (id: string, puntoId: string) => void
   setTextoRegistro: (id: string, texto: string) => void
   addRegistro: (r: Omit<Registro, 'id'>) => void
+  /** Enlace con Scenaris (decisión 0032). */
+  enllacScenaris?: EnllacScenaris
+  guardarEnllacScenaris: (e: EnllacScenaris | null) => void
+  dadesScenaris?: DadesScenaris
+  guardarDadesScenaris: (d: DadesScenaris | null) => void
+  assignacionsScenaris: AssignacioScenaris[]
+  /** Guarda asignaciones (sustituye las del mismo alumno de Scenaris). */
+  assignarScenaris: (a: AssignacioScenaris[]) => void
 }
 
 function originalesIncluidos(): File[] {
@@ -541,6 +549,16 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   const reemplazarHorario = (sesiones: SesionHorario[]) => setHorario((items) => [...items.filter((h) => h.cursoId !== curso.id), ...sesiones])
   const addRegistro = (r: Omit<Registro, 'id'>) =>
     setRegistros((rs) => [{ ...r, id: crypto.randomUUID() }, ...rs])
+  // Enlace con Scenaris (decisión 0032): clave, última lectura y asignaciones; cifrado y sincronizado como el resto.
+  const [enllacos, setEnllacos] = useState<EnllacScenaris[]>(() => datos.enllacos ?? [])
+  usePersistir('enllacos', enllacos, guardar)
+  const [dadesScenarisTot, setDadesScenaris] = useState<DadesScenaris[]>(() => datos.scenaris ?? [])
+  usePersistir('scenaris', dadesScenarisTot, guardar)
+  const [assignacionsScenaris, setAssignacionsScenaris] = useState<AssignacioScenaris[]>(() => datos.assignacionsScenaris ?? [])
+  usePersistir('assignacionsScenaris', assignacionsScenaris, guardar)
+  const guardarEnllacScenaris = (e: EnllacScenaris | null) => setEnllacos(e ? [e] : [])
+  const guardarDadesScenaris = (d: DadesScenaris | null) => setDadesScenaris(d ? [d] : [])
+  const assignarScenaris = (nous: AssignacioScenaris[]) => setAssignacionsScenaris((items) => nous.reduce(upsert, items))
   return (
     <StoreCtx.Provider
       value={{
@@ -611,6 +629,12 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         togglePuntoCita,
         setTextoRegistro,
         addRegistro,
+        enllacScenaris: enllacos[0],
+        guardarEnllacScenaris,
+        dadesScenaris: dadesScenarisTot[0],
+        guardarDadesScenaris,
+        assignacionsScenaris,
+        assignarScenaris,
       }}
     >
       {children}

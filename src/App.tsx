@@ -23,6 +23,9 @@ import { Importar } from './pages/Importar'
 import { ImportarFiches } from './pages/ImportarFiches'
 import { Profesionales } from './pages/Profesionales'
 import { Reuniones } from './pages/Reuniones'
+import { EnllacScenaris } from './pages/EnllacScenaris'
+import { AssignarScenaris } from './pages/AssignarScenaris'
+import { InformesClassa } from './pages/InformesClassa'
 
 // En la vista previa de una sola página (build:artifact) la URL no se puede usar para navegar.
 const Router = import.meta.env.VITE_SINGLEFILE ? MemoryRouter : BrowserRouter
@@ -55,6 +58,9 @@ export default function App() {
                 <Route path="reuniones" element={<Reuniones key="amassades" />} />
                 <Route path="claustre" element={<Reuniones key="claustre" claustre />} />
                 <Route path="horario" element={<Horario />} />
+                <Route path="scenaris" element={<EnllacScenaris />} />
+                <Route path="scenaris/assignar" element={<AssignarScenaris />} />
+                <Route path="informes-classa" element={<InformesClassa />} />
                 <Route path="seguimiento" element={<Navigate to="/agenda" replace />} />
                 {import.meta.env.VITE_SINGLEFILE && <Route path="informes" element={<InformesPrivados />} />}
               </Route>

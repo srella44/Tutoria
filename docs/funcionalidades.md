@@ -153,3 +153,11 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 
 - Barra inferior permanente en el móvil: Alumnat · Amassades · + · Claustre · Agenda. El logo de la cabecera lleva a Inici.
 - Inici: horario (Ara / Dempús), pòst-its y lo de hoy. Pòst-its con color, alumno (solo iniciales) y fecha opcionales; se crean con el «+», se quitan con la marca de hecho y se editan tocándolos. Se ven 6; «Veir toti» muestra el resto.
+
+## Enlace con Scenaris e informes de la clase (decisión 0032)
+
+- **Ajustes › Enllaç damb Scenaris**: empegar la clave creada en Scenaris, «Ensajar e enregistrar», «Sincronizar ara» y «Desconnectar». Solo lectura, directo desde el navegador; clave, datos y asignaciones cifrados y sincronizados.
+- **Assignar er alumnat**: el alumnado de Scenaris se empareja solo por nombre y grupo; el resto se elige con sugerencias y se recuerda («Non ei en Tutoria» incluido).
+- **Ficha › Scenaris**: por trimestre, escenarios por turno, rúbrica por bloque (punts fòrts 3–4, a trabalhar 1–2) e informe de Scenaris.
+- **Avaloracion › Ajuda IA**: las evidencias de Scenaris del trimestre, seleccionables como las observaciones, anonimizadas igual.
+- **Preparar es informes de tota era classa** (menú de Alumnat): revisión de todo lo que se enviará (anonimizado y editable), una confirmación, cola cifrada que para en el límite gratuito («N de M preparats · era rèsta deman») y sigue mañana o con «Contunhar», y revisión uno a uno (Anterior, Següent, Acceptar, editar, Tornar a generar, Ometre). Nada se aplica sin aceptar.

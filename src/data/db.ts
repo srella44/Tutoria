@@ -5,7 +5,8 @@ import { cifrar, descifrar, generarLlaveDispositivo, type AccesoPin, type Candad
 import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
 import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
-import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada } from './types'
+import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris } from './types'
+import type { LotInformes } from '../lib/colaInformes'
 
 export interface Datos {
   cursos: CursoEscolar[]
@@ -21,6 +22,12 @@ export interface Datos {
   borradores: BorradorActa[]
   plantillas: PlantillaOficial[]
   actas: ActaFirmada[]
+  /** Enlace con Scenaris (decisión 0032): clave, última lectura y asignaciones del alumnado. */
+  enllacos: EnllacScenaris[]
+  scenaris: DadesScenaris[]
+  assignacionsScenaris: AssignacioScenaris[]
+  /** Cola de borradores de informe de la clase: cifrada pero SOLO en este aparelh (no se sincroniza). */
+  lotsInformes: LotInformes[]
 }
 
 export type Coleccion = keyof Datos
@@ -39,6 +46,10 @@ class TutoriaDB extends Dexie {
   borradores!: Table<BorradorActa, string>
   plantillas!: Table<PlantillaOficial, string>
   actas!: Table<ActaFirmada, string>
+  enllacos!: Table<EnllacScenaris, string>
+  scenaris!: Table<DadesScenaris, string>
+  assignacionsScenaris!: Table<AssignacioScenaris, string>
+  lotsInformes!: Table<LotInformes, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
   cola!: Table<Pendiente, string>
@@ -60,6 +71,7 @@ class TutoriaDB extends Dexie {
     this.version(3).stores({ autorizaciones: 'id' })
     this.version(4).stores({ horario: 'id' })
     this.version(5).stores({ borradores: 'id', plantillas: 'id', actas: 'id' })
+    this.version(6).stores({ enllacos: 'id', scenaris: 'id', assignacionsScenaris: 'id', lotsInformes: 'id' })
   }
 }
 
@@ -75,7 +87,9 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes']
+/** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
+const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
 /** Autorizaciones iniciales (las del control del tutor, curso 2026-27). Ids fijos: iguales en todos los aparatos. */
 export const AUTORIZACIONES_INICIALES: TipoAutorizacion[] = [
@@ -107,6 +121,10 @@ export function datosDemo(): Datos {
     borradores: [],
     plantillas: [],
     actas: [],
+    enllacos: [],
+    scenaris: [],
+    assignacionsScenaris: [],
+    lotsInformes: [],
   }
 }
 
@@ -124,7 +142,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────
@@ -273,6 +291,27 @@ export function sincronizar<T extends { id: string }>(coleccion: Coleccion, ante
   return p
 }
 
+/** Lee una colección (descifrada). Para la cola de informes, que vive fuera del store (decisión 0032). */
+export async function leerColeccion<T>(coleccion: Coleccion): Promise<T[]> {
+  return (await leer(coleccion)) as T[]
+}
+/** Guarda (cifradas) unas filas de una colección y las encola si se sincroniza. Cuenta como escritura en curso (0031). */
+export function guardarFilas<T extends { id: string }>(coleccion: Coleccion, items: T[], borrados: string[] = []) {
+  const p = (async () => {
+    const tabla = db[coleccion] as unknown as Table<Fila, string>
+    const filas = await preparar(coleccion, items)
+    const sync = await syncActiva()
+    await db.transaction('rw', tabla, db.cola, async () => {
+      if (filas.length) await tabla.bulkPut(filas)
+      if (borrados.length) await tabla.bulkDelete(borrados)
+      if (sync) await encolar(coleccion, filas, borrados)
+    })
+  })()
+  escriturasEnCurso.add(p)
+  void p.finally(() => escriturasEnCurso.delete(p)).catch(() => {})
+  return p
+}
+
 async function escribirCambios<T extends { id: string }>(coleccion: Coleccion, antes: T[], ahora: T[]) {
   const previos = new Map(antes.map((x) => [x.id, x]))
   const ids = new Set(ahora.map((x) => x.id))
@@ -302,6 +341,7 @@ function aB64(b: ArrayBuffer | Uint8Array) {
 const deB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 async function encolar(tabla: Coleccion, filas: Fila[], borrados: string[]) {
+  if (soloLocales.has(tabla)) return
   const t = Date.now()
   const pendientes: Pendiente[] = [
     ...filas.filter((f) => f.iv && f.c).map((f) => ({ clave: `${tabla}:${f.id}`, tabla, id: f.id, iv: aB64(f.iv!), c: aB64(f.c!), t, borrado: 0 as const })),

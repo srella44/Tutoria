@@ -3,10 +3,15 @@
 // La IA ordena y redacta lo escrito: no inventa, no evalúa, no diagnostica (principio 2).
 // Protegida por Cloudflare Access como el resto de /api.
 
-interface Env { AI?: Ai }
+interface Env { AI?: Ai; IA_MODEL?: string }
 
 type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre'
+// Modelo por defecto (decisión 0032: se mantiene tras compararlo; el mejor aranés probado). IA_MODEL permite probar,
+// SIN tocar código, otro modelo de la asignación gratuita; solo de esta lista, para no gastar neuronas de más por error.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+const MODELS_PERMESI = new Set([MODEL, '@cf/google/gemma-3-12b-it', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/openai/gpt-oss-20b'])
+// Tope de salida por tarea: la salida es lo que más neuronas gasta (decisión 0032).
+const MAX_TOKENS: Record<string, number> = { informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600 }
 const MAX = 6000
 const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), { status, headers: { 'content-type': 'application/json' } })
 
@@ -27,7 +32,15 @@ const MELHORAR = `Objectiu: deishar eth document melhor qu'eth originau, non son
 const INSTRUCCIONS: Record<Tasca, string> = {
   corregir: `Corregís era ortografia, era gramatica e eth vocabulari deth tèxte en aranés, e trèi es interferéncies d'autes lengües. Mantén eth sens, er orde e era longitud; non ahíges arren.`,
   redactar: `Passa aguestes nòtes preses ath vòl a un tèxte d'acta clar e professionau, en tèrç persona e en passat quan correspon. Mantén toti es punts e es acòrds que i son.\n${MELHORAR}`,
-  informe: `Redacta un informe trimestrau entara familha a partir des observacions (es frases de referéncia son sonque inspiracion). Estructura: prumèr es punts fòrts, dempús es aspèctes a melhorar dits en positiu, e enquia 2-3 consells concrets entà casa. To pròche, sense tecnicismes ni etiquetes. Sonque çò que diden es observacions.\n${MELHORAR}`,
+  informe: `Redacta un informe trimestrau entara familha a partir des observacions e des evidéncies de Scenaris (es frases de referéncia son sonque inspiracion). Estructura: prumèr es punts fòrts, dempús es aspèctes a melhorar dits en positiu, e enquia 2-3 consells concrets entà casa. To pròche, sense tecnicismes ni etiquetes. Sonque çò que diden es observacions e es evidéncies.
+Evidéncies de Scenaris: «Punts fòrts» son indicadors avaloradi a 3-4 e «A trabalhar» a 1-2. Di-les damb paraules de familha (non copies eth codi ni eth nivèu numeric) e non ahíges indicadors, escenaris ni comentaris que non i sigan. Se un bloc non a evidéncies, non ne parles.
+Exemple (fictici) d'estil:
+Entrada: «• Scenaris (Prumèr trimestre): Era hèsta deth vilatge (torn 1).
+• Rubrica de Scenaris, per blòc:
+- Comunicacion: punts fòrts: exprimís es sues idèes damb claretat.
+- Autonomia: a trabalhar: organizar eth sòn trabalh.»
+Sortida: «[ALUMNE 1] a participat damb ganes en escenari dera hèsta deth vilatge. Exprimís es sues idèes damb claretat. Aguest trimestre seguiram trabalhant entà qu'organize eth sòn trabalh de forma mès autonòma. A casa podetz ajudar-lo a preparar eth material deth dia de dempús.»
+\n${MELHORAR}`,
   resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
   punts: `Eth tèxte ei eth registre recent d'un alumne (observacions, incidéncies, comunicacions, avaloracions, amassades anteriores e acòrds pendents). Prepausa entre 4 e 6 punts a tractar ena amassada (damb era familha, er EAP o es professionaus, segons eth tipe deth context). Un punt per linha, numerat, cada un cort (maxim 15 paraules). Comence per un aspècte positiu, inclòu eth seguiment des acòrds pendents e acabe damb un punt d'acòrds e prepauses. Basa't sonque en registre (se ei buit, prepausa ua estructura basica entath tipe d'amassada indicat en context); non repetisques es punts ja previstos.`,
   ordre: `Prepausa er orde deth dia d'ua session de centre (Claustre, Cicle, Mentoria…) a partir des sessions anteriores e des ahèrs pendents (pòt èster buit: alavetz prepausa ua estructura basica). Entre 5 e 8 punts, numeradi, cada un cort. Comence per «Aprobacion dera acta dera amassada anteriora» se i a sessions anteriores, inclòu eth seguiment des ahèrs pendents e acabe damb «Torn dubèrt de paraules». Non repetisques es punts ja previstos.`,
@@ -48,9 +61,10 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const sistema = [ARANES, INSTRUCCIONS[tasca], LIMITS].join('\n\n')
   const usuari = context ? `Context:\n${context}\n\nTèxte:\n${text}` : text
   try {
-    const r = await env.AI.run(MODEL, {
+    const model = env.IA_MODEL && MODELS_PERMESI.has(env.IA_MODEL) ? env.IA_MODEL : MODEL
+    const r = await env.AI.run(model as Parameters<Ai['run']>[0], {
       messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuari }],
-      max_tokens: 1500,
+      max_tokens: MAX_TOKENS[tasca] ?? 1500,
       temperature: tasca === 'corregir' ? 0.1 : 0.3,
     }) as unknown as { response?: string }
     const resposta = (r.response ?? '').trim()

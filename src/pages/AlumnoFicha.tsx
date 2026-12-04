@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { TarjetasAutorizacion } from '../components/Autorizaciones'
 import { BorradorEvaluacion } from '../components/BorradorEvaluacion'
+import { FichaScenaris } from '../components/FichaScenaris'
 import { FormAcuerdo, FormAlumno, FormContacto } from '../components/Formularios'
 import { Ajustes } from '../components/Ajustes'
 import { QuickCapture } from '../components/QuickCapture'
@@ -15,12 +16,12 @@ import { descargarPdf } from '../lib/actas'
 import { fechaCorta } from '../lib/fechas'
 import { nombreLengua, useI18n } from '../lib/i18n'
 
-type Tab = 'cronologia' | 'contactos' | 'autorizaciones' | 'evaluacion' | 'documentos'
+type Tab = 'cronologia' | 'contactos' | 'autorizaciones' | 'evaluacion' | 'scenaris' | 'documentos'
 
 export function AlumnoFicha() {
   const { id } = useParams()
   const { t, lang, tipo } = useI18n()
-  const { alumnos, registros, contactos, acuerdos, actas } = useStore()
+  const { alumnos, registros, contactos, acuerdos, actas, enllacScenaris } = useStore()
   const [tab, setTab] = useState<Tab>('cronologia')
   const [filtro, setFiltro] = useState<TipoRegistro | 'todos'>('todos')
   const [capture, setCapture] = useState(false)
@@ -46,6 +47,8 @@ export function AlumnoFicha() {
     ['contactos', t.contactos],
     ['autorizaciones', t.autorizaciones],
     ['evaluacion', t.evaluacion],
+    // Solo con el enlace con Scenaris (decisión 0032).
+    ...(enllacScenaris ? [['scenaris', t.scenaris] as [Tab, string]] : []),
     ['documentos', t.documentos],
   ]
   // Documentos: actas en PDF (firmadas y propias) de las citas del alumno, de la más reciente a la más antigua.
@@ -251,6 +254,8 @@ export function AlumnoFicha() {
           </Card>
         )}
 
+        {tab === 'scenaris' && <FichaScenaris alumnoId={a.id} />}
+
         {tab === 'evaluacion' && (
           <div className="space-y-3">
             {import.meta.env.VITE_SINGLEFILE && (
@@ -259,7 +264,7 @@ export function AlumnoFicha() {
                 {t.historialInformes}
               </Link>
             )}
-            <BorradorEvaluacion key={a.id} nombre={`${a.nombre} ${a.apellidos}`} registros={propios} />
+            <BorradorEvaluacion key={a.id} alumnoId={a.id} nombre={`${a.nombre} ${a.apellidos}`} registros={propios} />
             <Card>
             {propios.some((r) => r.tipo === 'evaluacion') ? (
               <ul>
