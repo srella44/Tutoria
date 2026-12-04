@@ -5,8 +5,9 @@
 - [x] 2026-11-27: validados y aplicados firmas y actas, PIN y cerradura, sincronización y copias, autorizaciones, horario, ajustes y Aué. Vocabulario unificado en toda la interfaz: carrèu, chifrar, emprenta, papèr, aparelh, emplegar, aplicacion, escafar, enregistrar.
 - [x] 2026-11-27 (2.ª tanda): hoja oficial, borrador, citas, puntos, actas, Ahèrs, historial, Google Calendar, banco privado. Criterios: firma/firmes/firmar/firmat (no «signatura»), mercar, enregistrar (datos), triar, descargar, classa, d’auti; «guarda-la» solo para conservar algo físicamente.
 
-- [ ] Validar los textos nuevos del **Mòde firma paso a paso** (2026-12-04, decisión 0027): «Lectura», «Confirmar», «Acta d’amassada damb era familha», «Acta deth T’escoti», «Alumne», «Aspèctes tractats», «È liejut era acta» (grafía pedida por Sergio), «Lejatz era acta enquia era fin abans de firmar.», «Veir eth PDF original», «Tornar ara acta», «Firma anteriora», «Tornar a començar», «Seguent: confirmar», «Firma N de M», «Firmatz damb eth dit ena linha.», «Era firma s’afegirà ara acta d’aguesta amassada e non se pòt utilizar entà d’auti documents.», «Tot ei a punt?», «Repassatz es firmes. Quan confirmetz, era acta quedarà firmada e era aplicacion tornarà ath tutor/a.», «Firmada eth … a les …», «Corregir ua firma», «Tòca era firma que vòs corregir.», «Confirmar e tornar ath tutor/a», «Firmes hètes. Gràcies.», «Tornatz er iPad ath tutor/a. Era acta firmada se guarde ena aplicacion.», «Esborrar». Ojo: «Veir» convive con «Véder» en otros textos, y «utilizar» con «emplegar».
-- [ ] Validar los textos nuevos de la **Agenda** (2026-11-28): «Agenda», «Setmana anteriora», «Setmana seguenta», «Anotar en», «Nòta», «Nòtes», «Data deth cors», «Sense data», «Arren anotat. Tòca «Anotar» entà apondre.», «I a ua version naua dera aplicacion.», «Actualizar», «Triar mes», «Cambiar de tipe», «Treir», «Cercar per nòm o nombre de lista», «Quan», «Treir era ora», «Tornar a aué», «Apunts», «Cercar en apunts…», «Fixats», «Fixar», «Desfixar», «Veir mès», «Aguesta setmana», «Setmana passada», «Setmana deth», «Arren trobat.», «Tot», «Cau hèr seguiment», «Sense seguiment», «Data de seguiment (opcionau)», «Seguiment:», «Hèr seguiment», «Firmar actes», «Cargar» (Apunts).
+- [ ] Validar los textos nuevos del **Mòde firma paso a paso** (2026-12-04, decisión 0027): «Lectura», «Confirmar», «Acta d’amassada damb era familha», «Acta deth T’escoti», «Alumne», «Aspèctes tractats», «È liejut era acta» (grafía pedida por Sergio), «Lejatz era acta enquia era fin abans de firmar.», «Veir eth PDF original», «Tornar ara acta», «Firma anteriora», «Tornar a començar», «Seguent: confirmar», «Firma N de M», «Firmatz damb eth dit ena linha.», «Era firma s’afegirà ara acta d’aguesta amassada e non se pòt utilizar entà d’auti documents.», «Tot ei a punt?», «Repassatz es firmes. Quan confirmetz, era acta quedarà firmada e era aplicacion tornarà ath tutor/a.», «Firmada eth … a les …», «Corregir ua firma», «Tòca era firma que vòs corregir.», «Confirmar e tornar ath tutor/a», «Firmes hètes. Gràcies.», «Tornatz er iPad ath tutor/a. Era acta firmada se guarde ena aplicacion.», «Esborrar». Ojo: «utilizar» convive con «emplegar».
+- [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
+- [x] Pendiente de comprobar: «Desfixar».
 
 Todos los textos en aranés del prototipo son **provisionales** y deben revisarse según la normativa del IEA:
 
@@ -17,7 +18,7 @@ Todos los textos en aranés del prototipo son **provisionales** y deben revisars
 - [x] Revisar también el aranés de las observaciones, los acuerdos y las fichas ficticias de `src/data/demo.ts`. **Validado por Sergio (27/11/2026) y aplicado** (también el horario de ejemplo).
 - [x] Frases frecuentes de ejemplo en `src/data/demo.ts` (sustituir por las validadas del banco de expresiones). **Corregidas por Sergio (27/11/2026)**; las ya guardadas en los aparatos se actualizan solas si no se habían editado.
 
-- [x] Validar «Véder eth calendari» y «Ahèrs vençuts». **Validado por Sergio (27/11/2026) y aplicado.**
+- [x] Validar «Veir eth calendari» (antes «Véder») y «Ahèrs vençuts». **Validado por Sergio (27/11/2026) y aplicado.**
 - [x] Validar los textos de cursos, frases y orden: «Corses escolars», «Cors nau», «Grops», «Actiu», «Passar er alumnat actiu a aguest cors», «Grop nau entar alumnat (opcionau)», «Frasa naua», «Àrea», «Ton», «Lograt», «Progrès», «Dificultat», «Prepausa», «Pujar», «Baishar», «Fet», «Ordenar per», «Nº de lista». **Validado por Sergio (27/11/2026) y aplicado.**
 - [x] Validar «Ora (opcionau)». **Validado por Sergio (27/11/2026) y aplicado.**
 - [x] Validar «Barrar», «Tornar a daurir», «Barrada», «Data e ora», «Estat». **Validado por Sergio (27/11/2026) y aplicado.**
@@ -43,13 +44,13 @@ y escribe solo en el principal (`src/lib/googleCalendar.ts`). Falta la configura
 - [x] `VITE_GOOGLE_CALENDAR_CLIENT_ID` en `.env.production` (es público; el panel de Cloudflare solo admite secretos porque las variables vienen de `wrangler.toml`).
 - [x] Conectar en la Agenda y aceptar permisos (cuentas de prueba: srella87@gmail.com y srella@xtec.cat; selector de calendarios, decisión 0025).
 - [x] Conexión permanente (decisión 0026): secreto `GOOGLE_CLIENT_SECRET` en Cloudflare, app de Google en producción, conectada.
-- [ ] Enviar una cita de prueba a Google, actualizarla y quitarla.
-- [ ] Decidir si se automatiza el envío de citas al cambiarlas (ahora es manual).
+- [x] Enviar una cita de prueba a Google, actualizarla y quitarla. **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
+- [x] Decidir si se automatiza el envío de citas al cambiarlas (ahora es manual). **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
 
 Icono del iPhone (sale una «T» porque Cloudflare Access bloquea el icono):
 
 - [x] Zero Trust › Access › Applications: aplicación «TUTOR-ia icona» (creada el 29/11/2026) con rutas `apple-touch-icon.png`, `favicon.svg`, `manifest.webmanifest` y `privacitat.html` (política de privacidad pública que pide Google), política **Bypass › Everyone** (ver `docs/despliegue.md` §3.5).
-- [ ] En el iPhone: recargar tutoria.pretzhet.app y volver a añadirla a la pantalla de inicio; comprobar el icono.
+- [x] En el iPhone: recargar tutoria.pretzhet.app y volver a añadirla a la pantalla de inicio; comprobar el icono.
 
 Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; pasos en su `docs/despliegue.md`):
 
@@ -61,7 +62,7 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Dominio `mister.pretzhet.app` (sin Cloudflare Access: la app tiene su propio PIN).
 - [x] Primera entrada: responsable y temporada 2026-2027 (U11) creados.
 - [x] Histórico de cuadernU11 migrado a Mister (29/11/2026, desde CSV): temporada 2026-2027 con 28 jugadores, 4 entrenadores, 12 partidos, 16 jornadas y 1 entreno.
-- [ ] En el iPhone: añadir a la pantalla de inicio y comprobar el icono.
+- [x] En el iPhone: añadir a la pantalla de inicio y comprobar el icono.
 - [x] Anotacions muestra, en el día tocado, sus amassades y los eventos de Google (decisión 0023).
 
 ## Fase 3 · Reuniones (completada 2026-11-27)
@@ -86,8 +87,8 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 
 ## Fase 0 · lo que queda
 
-- [ ] Probar en el iPhone real (instalar como PWA desde Safari) y anotar ajustes táctiles.
-- [ ] Publicar en Cloudflare Pages (`tutoria.pretzhet.app`) detrás de Cloudflare Access.
+- [x] Probar en el iPhone real (instalar como PWA desde Safari) y anotar ajustes táctiles.
+- [x] Publicar en Cloudflare Pages (`tutoria.pretzhet.app`) detrás de Cloudflare Access.
 - [x] Icono PNG 180×180 para `apple-touch-icon` (`public/apple-touch-icon.png`, generado del favicon).
 
 ## Fase 2 · Seguridad y sincronización (en curso)
@@ -100,13 +101,16 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Sincronización cifrada (Pages Functions + D1), probada en local con dos dispositivos (decisión 0010). Dispositivo nuevo con la clave de recuperación.
 - [x] Desplegado en Cloudflare: D1 `tutoria`, Pages `tutoria-7y6.pages.dev` desde `main`, Access («Solo Sergio») y comprobación del token en la API.
 - [x] Dominio propio `tutoria.pretzhet.app` (Pages › Custom domains) protegido por la misma aplicación de Access.
-- [ ] Vincular por QR (opcional: llevaría la clave de recuperación).
+- [x] Vincular por QR: descartado, a Sergio le basta con el PIN (29/11/2026).
 - [x] Validar «Sincronizacion», «Activar era sincronizacion», «Sincronizar ara», «Darrèra sincronizacion», «Ja utilizi TUTOR-ia en un aute dispositiu», «Descargant es donades…».
 - [x] Copia de seguridad cifrada descargable y restaurable, con prueba de restauración (decisión 0013).
 - [x] Validar «Importar autorizacions», «Alumnes reconeishudi», «Non reconeishudi…», «Naua», «Ignorar», «Aplicar a», «Es caselhes vuedes…».
 - [x] Validar «Autorizacions», «Autorizacion naua», «Gestionar autorizacions», «Icòna», «Òc», «Non», «A viatges», «Tostemp», «Tres opcions…», «Tòca ua tarja entà cambiar…».
 - [x] Validar «Damb» (etiqueta «Damb 4au B» del horario) y la nueva ayuda del Orari: «En cada franja, en gròs çò que hès tu; dejós, mès petit, çò que hè era classe quan non ès damb era».
+- [x] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
 - [ ] Comprobar en el iPhone que el valor de los campos de fecha y hora queda centrado (ajuste en `src/index.css`).
+- [ ] Validar «Pòst-it», «Pòst-its», «Pòst-it nau», «Tòca + entà apegar un pòst-it a Inici.», «Alumne (opcionau)», «Data (opcionau)», «Cap», «Veir toti», «Veir mens».
+- [ ] Pòst-its protegidos (texto oculto en Inici) cuando exista el desbloqueo extra de registros protegidos.
 - [x] Validar «Generau» y «Seguretat» (apartados de la consola de ajustes).
 - [x] Validar «Descargar còpia de seguretat», «Restaurar ua còpia», «Darrèra còpia», «Còpia comprovada…», «Aguesta còpia ei d’un aute aparelh…», «Se substituiràn totes es donades…».
 - [x] Unificar los borradores oficiales con la llave de datos (Fase 3).
@@ -124,12 +128,17 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [x] Importación del alumnado desde Excel (.xlsx) o CSV, con vista previa (`src/lib/importar.ts`, `src/pages/Importar.tsx`).
 - [x] Formularios y diálogos con componentes propios (`src/components/Hoja.tsx`); shadcn/ui no ha hecho falta (ver `docs/decisiones/0002`).
 - [x] Editar y cerrar incidencias; editar y borrar registros, acuerdos y Ahèrs.
-- [ ] Google Calendar: pasa a la Fase 4.
-- [ ] Automatizar el envío ante cambios locales, una vez que existan edición y persistencia de citas.
+- [x] Google Calendar: pasa a la Fase 4. **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
+- [x] Automatizar el envío ante cambios locales, una vez que existan edición y persistencia de citas. **Hecho (29/11/2026): envío automático en verde salvia, probado por Sergio (decisión 0027).**
 - [x] Validar las etiquetas de historial, borradores y Ahèrs vinculados en aranés.
 - [ ] Desplegar almacenamiento cifrado y autenticado para recuperar el mismo banco y los registros en distintos ordenadores.
 - [x] Validar las etiquetas del banco privado y la asignación por alumnado en aranés.
-- [ ] Integrar la ayuda de IA únicamente tras implementar y validar el flujo de anonimización y revisión local.
+- [x] Ayuda de IA con anonimización y revisión local (decisión 0028).
+- [ ] Probar la ayuda de IA con textos reales y valorar la calidad del aranés; si es floja, probar otro modelo de Workers AI.
+- [ ] Material que pasará Sergio: documentos de evaluación (actuales y de otros cursos) y ejemplos de actas de familias, Claustre y Te escoti, para mejorar los prompts y el banco de expresiones.
+- [x] Validar los textos de «Importar as fiches»: «Importar as fiches», la ayuda, «En aguest document non se tròbe cap tabla…», «— Sense alumne —», «Contrasenhes», «Importar N ath alumnat», «Fet: N nòtes e N comptes d’ordinador ahijudi enes fiches.», «Compte der ordinador», «Corrèu», «Copiat».
+- [x] Validar «Familha» y «EAP» (botones cortos de Registre nau).
+- [x] Validar los textos de la ayuda de IA: «Ajuda IA», «Qué vòs hèr», «Corregir er aranés», «Melhorar entara acta», «Suggeriments», «Barrar», «Prepausar punts», «Tanben s’enviarà (context)», «Redactar er informe», «Resumir», «Çò que s’enviarà ara IA», el aviso de privacidad, «Enviar ara IA», «Pensant…», «Proposta dera IA», «Revisa-la abans d’aplicar-la…», «Aplicar», «Tornar ath tèxte» y los mensajes de error.
 - [x] Validar las etiquetas de la hoja oficial, las firmas y el guardado del borrador en aranés.
 - [x] Validar los textos de actas y documentos originales en aranés.
 - [x] Validar las etiquetas de estado y de puntos de una cita en aranés.
@@ -143,3 +152,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - «Tornar naut» (botón del pie para volver arriba), indicado por Sergio.
 
 - Validar «Calendaris que se veden» y «principau» (selector de calendarios de Google en la Agenda).
+
+> Revisión de Sergio del 29/11/2026 aplicada a todos los textos que estaban por validar (ver `docs/glossari-aranes.md`).

@@ -142,3 +142,13 @@ Cualquier cita puede llevar un título propio (al crearla o en Preparar). Es obl
 En Claustre y Amassades, las citas hechas se agrupan en carpetas automáticas por tipo (Claustre, Cicle, Mentoria…; Familha, EAP…), plegables y con contador; dentro, cada cita con su título propio (p. ej. «Seteme»).
 
 Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea o numerados) se convierten en Ahèrs con fecha de revisión (un mes por defecto); se pueden desmarcar antes. La ficha del alumno tiene la pestaña «Documents» con las actas en PDF de sus citas y cada versión para descargar. Icono `apple-touch-icon` de 180×180 para la pantalla de inicio del iPhone.
+- Google Calendar: con la conexión activa, las amassades y Claustre futuros se envían solos al calendario principal (título genérico) y se actualizan o se quitan al cambiarlos o eliminarlos. La casilla «Enviar a Google Calendar» de cada cita permite excluirla (decisión 0027).
+- **Ayuda IA** (decisión 0028): botón «Ajuda IA» en las notas de amassades y Claustre, en la hoja oficial de familias y en el borrador de evaluación. Corrige el aranés, redacta para el acta, resume o redacta el informe trimestral. Antes de enviar, los nombres se cambian por marcas y el tutor revisa el texto; la respuesta se revisa antes de aplicarla. Nunca en Te escoti, registros protegidos ni actas firmadas.
+- «Registre nau» (+): además de Alumnat y Agenda, botones para crear una amassada (Familha, T’escoti, EAP) o una sesión de Claustre (Claustre, Cicle, Mentoria); abren el alta con el tipo elegido y, desde la Agenda, con el día que se mira.
+- En una cita, Preparar permite cambiar la fecha y la hora (mientras no esté firmada), para pasar actas de sesiones ya hechas; en el último paso, «Acabar» cierra la cita.
+- **Importar as fiches** (Alumnat, decisión 0029): actas de evaluación, traspaso de información y correos/contraseñas del ordenador desde Word; revisión alumno por alumno antes de importar. La cuenta del ordenador sale en la cabecera de la ficha (contraseña oculta, copiar con un toque).
+
+## Inici y navegación (decisión 0030)
+
+- Barra inferior permanente en el móvil: Alumnat · Amassades · + · Claustre · Agenda. El logo de la cabecera lleva a Inici.
+- Inici: horario (Ara / Dempús), pòst-its y lo de hoy. Pòst-its con color, alumno (solo iniciales) y fecha opcionales; se crean con el «+», se quitan con la marca de hecho y se editan tocándolos. Se ven 6; «Veir toti» muestra el resto.

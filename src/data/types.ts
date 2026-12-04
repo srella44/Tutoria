@@ -35,6 +35,9 @@ export interface Alumno {
   /** Posición elegida por el tutor en las listas (menor primero). */
   orden?: number
   estado: 'activo' | 'archivado'
+  /** Cuenta del ordenador de la escuela (decisión 0029). Cifrada como el resto de la ficha. */
+  correuEscolar?: string
+  contrasenhaEscolar?: string
 }
 
 export interface ContactoFamiliar {
@@ -95,6 +98,8 @@ export interface Registro {
   programada?: boolean // reunión futura
   /** Fijado arriba en Agenda › Apunts. */
   fixat?: boolean
+  /** Google Calendar (decisión 0027): sin valor, las citas se envían solas; `false`, el tutor la ha quitado. */
+  google?: boolean
 }
 
 export type EstadoAcuerdo = 'pendiente' | 'seguimiento' | 'completado'
@@ -134,11 +139,19 @@ export interface Aher {
   completado: boolean
   responsable?: string
   origen?: { citaId: Id; puntoId: Id }
-  /** En la Agenda: sin valor es una tarea; «nota» es una anotación del día y «data» una fecha del curso (decisión 0020). */
-  clase?: 'nota' | 'data'
+  /** En la Agenda: sin valor es una tarea; «nota» es una anotación del día y «data» una fecha del curso (decisión 0020).
+   * «postit»: recordatorio visual de Inici (decisión 0030); no aparece en la Agenda. */
+  clase?: 'nota' | 'data' | 'postit'
+  /** Solo post-its: color del papel y alumno vinculado (opcional). */
+  color?: ColorPostit
+  alumnoId?: Id
   /** Fijado arriba en Agenda › Apunts. */
   fixat?: boolean
 }
+
+export const COLORES_POSTIT = ['miel', 'coral', 'menta', 'azul', 'lila'] as const
+export type ColorPostit = (typeof COLORES_POSTIT)[number]
+export const esPostit = (a: Aher) => a.clase === 'postit'
 
 /** Tareas de verdad: las anotaciones y fechas del curso de la Agenda no cuentan como Ahèrs. */
 export const esTarea = (a: Aher) => !a.clase

@@ -23,7 +23,7 @@ PWA para un solo usuario, en `tutoria.pretzhet.app`, sin cuotas.
 ## Reglas para agentes
 
 - **Nunca datos reales.** Solo alumnado ficticio (`src/data/demo.ts`). No añadas nombres, fotos ni textos reales al repo.
-- **Textos de interfaz** solo en `src/lib/i18n.tsx`, con su versión `oc` (aranés) y `es`. No inventes aranés nuevo sin marcarlo en `docs/pendientes.md` para validación.
+- **Textos de interfaz** solo en `src/lib/i18n.tsx`, con su versión `oc` (aranés) y `es`. Sigue el vocabulario de `docs/glossari-aranes.md`; no inventes aranés nuevo sin marcarlo en `docs/pendientes.md` para validación.
 - **Cifrado:** todo lo que se guarde en IndexedDB pasa por `src/data/db.ts` (`preparar`/`leer`), que cifra con la llave de datos. No escribas en IndexedDB por otra vía ni guardes datos personales en `localStorage`.
 - **Registros protegidos** (Te escoti, temas delicados) nunca muestran su texto sin desbloqueo.
 - **Nada sale del dispositivo** sin pasar por la capa de anonimización (Fase 5). A servicios lingüísticos solo palabras sueltas.
@@ -49,7 +49,7 @@ PWA para un solo usuario, en `tutoria.pretzhet.app`, sin cuotas.
 src/
   App.tsx              rutas
   components/          Layout (barra inferior / lateral), Ajustes, QuickCapture, RegistroItem, ui
-  pages/               Inicio (botones), Agenda (calendario, Apunts y Pendents), Alumnado, AlumnoFicha, Reuniones, Reunion (modo reunión)
+  pages/               Inicio (horario, pòst-its, hoy), Agenda (calendario, Apunts y Pendents), Alumnado, AlumnoFicha, Reuniones, Reunion (modo reunión)
   data/types.ts        modelo de datos
   data/demo.ts         alumnado ficticio (fechas relativas a hoy)
   data/store.tsx       estado y ciclo de sincronización
@@ -81,5 +81,5 @@ npx wrangler pages dev dist --binding MODO_DESARROLLO=1   # app + API con D1 loc
 ## Diseño
 
 iPhone 17 como referencia táctil. Sobrio, un color de acento (`--color-accent`), zonas táctiles ≥ 44 px,
-siempre tema claro, sin modo oscuro (decisión 0007). Menú: Inici · Alumnat · + · Amassades · Agenda; Claustre desde Inici y la barra lateral (decisiones 0003, 0006 y 0020).
-Inici es una pantalla de botones grandes sin barra; dentro de las secciones, barra inferior con `+` central. iPad/ordenador: barra lateral. Ajustes siempre en el engranaje arriba a la derecha.
+siempre tema claro, sin modo oscuro (decisión 0007). Menú: barra inferior siempre visible, Alumnat · Amassades · + · Claustre · Agenda; a Inici se vuelve con el logo (decisión 0030).
+Inici muestra horario, pòst-its y lo de hoy. iPad/ordenador: barra lateral. Ajustes siempre en el engranaje arriba a la derecha.

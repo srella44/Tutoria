@@ -1,15 +1,21 @@
 import { useState } from 'react'
 import { Card } from './ui'
+import { AjudaIA } from './AjudaIA'
+import { useStore } from '../data/store'
 import type { Registro } from '../data/types'
 import { fechaCorta } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 
 export function BorradorEvaluacion({ nombre, registros }: { nombre: string; registros: Registro[] }) {
   const { t, lang } = useI18n()
+  const { frases } = useStore()
   const [trimestre, setTrimestre] = useState('')
   const [seleccion, setSeleccion] = useState<string[]>([])
   const [texto, setTexto] = useState('')
   const evidencias = registros.filter((r) => r.tipo === 'observacion' && r.visibilidad !== 'protegido' && r.texto.trim())
+  // Evaluaciones e informes ya guardados (p. ej. importados del curso anterior): contexto para la IA.
+  const anteriors = registros.filter((r) => (r.tipo === 'evaluacion' || r.tipo === 'informe') && r.visibilidad !== 'protegido' && r.texto.trim())
+    .sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4)
 
   const preparar = () => {
     const elegidas = evidencias.filter((r) => seleccion.includes(r.id))
@@ -46,6 +52,11 @@ export function BorradorEvaluacion({ nombre, registros }: { nombre: string; regi
         <>
           <textarea aria-label={t.dadesAval} value={texto} onChange={(e) => setTexto(e.target.value)}
             rows={9} className="block w-full rounded-xl border border-line bg-bg p-3" />
+          <AjudaIA text={texto} tasques={['informe', 'revisar', 'corregir']} onAplicar={setTexto}
+            context={[
+              anteriors.length ? `Avaloracions e informes anteriors (sonque coma context, non los copies):\n${anteriors.map((r) => `- ${r.fecha.slice(0, 10)}: ${r.texto.replace(/\s+/g, ' ').slice(0, 500)}`).join('\n')}` : '',
+              frases.length ? `Frases de referéncia deth mèstre:\n${frases.slice(0, 40).map((f) => `- ${f.texto}`).join('\n')}` : '',
+            ].filter(Boolean).join('\n\n')} />
           <button type="button" className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold text-accent"
             onClick={() => {
               const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }))

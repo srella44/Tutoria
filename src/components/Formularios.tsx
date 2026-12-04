@@ -33,6 +33,8 @@ export function FormAlumno({ alumno, onClose }: { alumno?: Alumno; onClose: () =
   const [grupo, setGrupo] = useState(alumno?.grupo ?? curso.grupos[0] ?? '')
   const [info, setInfo] = useState(alumno?.infoRelevante ?? '')
   const [localidad, setLocalidad] = useState(alumno?.localidad ?? '')
+  const [correu, setCorreu] = useState(alumno?.correuEscolar ?? '')
+  const [contrasenha, setContrasenha] = useState(alumno?.contrasenhaEscolar ?? '')
   const [religion, setReligion] = useState(alumno?.religion ?? false)
   const ok = nombre.trim() !== '' && apellidos.trim() !== ''
 
@@ -47,6 +49,8 @@ export function FormAlumno({ alumno, onClose }: { alumno?: Alumno; onClose: () =
       grupo: grupo.trim(),
       infoRelevante: info.trim() || undefined,
       localidad: localidad.trim() || undefined,
+      correuEscolar: correu.trim() || undefined,
+      contrasenhaEscolar: contrasenha.trim() || undefined,
       autorizaciones: alumno?.autorizaciones,
       numeroLista: alumno?.numeroLista,
       religion: religion || undefined,
@@ -88,6 +92,12 @@ export function FormAlumno({ alumno, onClose }: { alumno?: Alumno; onClose: () =
         </Campo>
         <Campo label={t.localidad}>
           <input value={localidad} onChange={(e) => setLocalidad(e.target.value)} className={claseInput} />
+        </Campo>
+        <Campo label={`${t.compteOrdinador} · ${t.compteCorreu}`}>
+          <input type="email" autoComplete="off" value={correu} onChange={(e) => setCorreu(e.target.value)} className={claseInput} />
+        </Campo>
+        <Campo label={`${t.compteOrdinador} · ${t.fichesContrasenhes}`}>
+          <input autoComplete="off" value={contrasenha} onChange={(e) => setContrasenha(e.target.value)} className={claseInput} />
         </Campo>
       </div>
       <label className="flex min-h-11 items-center gap-3 rounded-xl border border-line px-3">

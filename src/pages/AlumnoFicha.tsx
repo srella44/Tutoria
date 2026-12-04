@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { BookHeart, Archive, ChevronLeft, Download, FileText, Mail, Pencil, Phone, Plus } from 'lucide-react'
+import { Archive, BookHeart, ChevronLeft, Download, Eye, EyeOff, FileText, Laptop, Mail, Pencil, Phone, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { TarjetasAutorizacion } from '../components/Autorizaciones'
@@ -81,6 +81,7 @@ export function AlumnoFicha() {
                 </span>
               )}
               {a.infoRelevante && <p className="mt-1 text-sm">{a.infoRelevante}</p>}
+              {(a.correuEscolar || a.contrasenhaEscolar) && <CompteOrdinador correu={a.correuEscolar} contrasenha={a.contrasenhaEscolar} />}
             </div>
           </div>
           {a.estado === 'archivado' && (
@@ -285,3 +286,22 @@ export function AlumnoFicha() {
     </>
   )
 }
+
+/** Cuenta del ordenador de la escuela: la contraseña se ve solo al tocar y se puede copiar (decisión 0029). */
+function CompteOrdinador({ correu, contrasenha }: { correu?: string; contrasenha?: string }) {
+  const { t } = useI18n()
+  const [veure, setVeure] = useState(false)
+  const [copiat, setCopiat] = useState('')
+  const copiar = async (x: string) => { try { await navigator.clipboard.writeText(x); setCopiat(x); window.setTimeout(() => setCopiat(''), 1500) } catch { /* sin portapapeles */ } }
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-bg px-3 py-1.5 text-sm">
+      <span className="flex items-center gap-1 text-xs font-semibold text-muted"><Laptop size={14} aria-hidden />{t.compteOrdinador}</span>
+      {correu && <button type="button" onClick={() => void copiar(correu)} className="min-h-8 truncate text-left font-medium">{copiat === correu ? t.copiat : correu}</button>}
+      {contrasenha && <>
+        <button type="button" onClick={() => void copiar(contrasenha)} className="min-h-8 font-mono">{copiat === contrasenha ? t.copiat : veure ? contrasenha : '••••••'}</button>
+        <button type="button" onClick={() => setVeure((x) => !x)} aria-label={t.fichesContrasenhes} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-surface">{veure ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+      </>}
+    </div>
+  )
+}
+

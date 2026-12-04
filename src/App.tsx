@@ -1,5 +1,6 @@
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { SincronizacionGoogle } from './components/SincronizacionGoogle'
 import { AvisVersion } from './components/AvisVersion'
 import { Cerradura } from './components/Cerradura'
 import { StoreProvider } from './data/store'
@@ -18,6 +19,7 @@ import { Cursos } from './pages/Cursos'
 import { Frases } from './pages/Frases'
 import { Horario } from './pages/Horario'
 import { Importar } from './pages/Importar'
+import { ImportarFiches } from './pages/ImportarFiches'
 import { Profesionales } from './pages/Profesionales'
 import { Reuniones } from './pages/Reuniones'
 
@@ -31,6 +33,7 @@ export default function App() {
       <GoogleCalendarProvider>
         <Cerradura>
       <StoreProvider>
+          <SincronizacionGoogle />
           <Router>
             <Routes>
               <Route element={<Layout />}>
@@ -41,6 +44,7 @@ export default function App() {
                 <Route path="alumnado/:id" element={<FichaConLista />} />
                 <Route path="profesionales" element={<Profesionales />} />
                 <Route path="importar" element={<Importar />} />
+                <Route path="importar-fiches" element={<ImportarFiches />} />
                 <Route path="cursos" element={<Cursos />} />
                 <Route path="frases" element={<Frases />} />
                 <Route path="ajustes" element={<PaginaAjustes />} />

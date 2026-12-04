@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Registro } from '../data/types'
-import { cargarGoogle, estaEnGoogle, googleConfigurado, reflejarCitaGoogle } from '../lib/googleCalendar'
+import { cargarGoogle, estaEnGoogle, firmaCita, googleConfigurado, marcarEnviada, reflejarCitaGoogle } from '../lib/googleCalendar'
+import { useStore } from '../data/store'
 import { useGoogleCalendar } from '../lib/GoogleCalendarProvider'
 import { useI18n } from '../lib/i18n'
 
 export function ControlGoogleCalendar({ cita, titulo }: { cita?: Registro; titulo?: string }) {
   const { t } = useI18n()
   const { conexion, conectar, desconectar, revisarError } = useGoogleCalendar()
+  const { guardarRegistro } = useStore()
   const [listo, setListo] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [estado, setEstado] = useState('')
@@ -66,6 +68,9 @@ export function ControlGoogleCalendar({ cita, titulo }: { cita?: Registro; titul
       async () => {
         await reflejarCitaGoogle(conexion.token, cita, titulo, incluir)
         setMarca({ token: conexion.token, id: cita.id, incluida: incluir })
+        // Lo que decide el tutor manda sobre el envío automático (decisión 0027).
+        marcarEnviada(cita.id, incluir ? firmaCita(cita, titulo) : null)
+        if ((cita.google !== false) !== incluir) guardarRegistro({ ...cita, google: incluir ? undefined : false })
       },
       incluir ? t.googleEnviado : t.googleQuitado,
     )

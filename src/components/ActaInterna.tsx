@@ -1,4 +1,5 @@
 import { AherDePunto } from './AherDePunto'
+import { AjudaIA } from './AjudaIA'
 import { useStore } from '../data/store'
 import { citaRealizada, esClaustre, type Registro } from '../data/types'
 import { useI18n } from '../lib/i18n'
@@ -6,6 +7,9 @@ import { useI18n } from '../lib/i18n'
 export function NotasInternas({ cita }: { cita: Registro }) {
   const { t } = useI18n()
   const { setNotaPuntoCita, setTextoRegistro } = useStore()
+  // Nunca para lo protegido (Te escoti, temas delicados) ni para un acta ya firmada (decisión 0028).
+  const ia = cita.visibilidad !== 'protegido' && cita.tipo !== 'teEscoti' && cita.estado !== 'firmado'
+  const altres = (cita.alumnosOtrosCursos ?? []).map((a) => a.nombre)
 
   return (
     <div className="space-y-3">
@@ -17,6 +21,7 @@ export function NotasInternas({ cita }: { cita: Registro }) {
             <textarea value={punto.notas ?? ''} onChange={(e) => setNotaPuntoCita(cita.id, punto.id, e.target.value)}
               rows={4} className="mt-2 block w-full rounded-xl border border-line bg-bg p-3 text-base text-ink" />
           </label>
+          {ia && <div className="-mt-2 px-3 pb-2"><AjudaIA text={punto.notas ?? ''} tasques={['redactar', 'revisar', 'corregir']} context={`Punt: ${punto.texto}`} altres={altres} onAplicar={(x) => setNotaPuntoCita(cita.id, punto.id, x)} /></div>}
           {(cita.tipo === 'claustro' || cita.tipo === 'ciclo' || !esClaustre(cita.tipo)) && (
             <AherDePunto citaId={cita.id} puntoId={punto.id} asunto={punto.texto} />
           )}
@@ -27,6 +32,7 @@ export function NotasInternas({ cita }: { cita: Registro }) {
         <div className="px-4 pb-4">
           <textarea aria-label={t.notasGenerales} value={cita.texto} onChange={(e) => setTextoRegistro(cita.id, e.target.value)}
             rows={4} className="block w-full rounded-xl border border-line bg-bg p-3 text-base" />
+          {ia && <AjudaIA text={cita.texto} tasques={['redactar', 'revisar', 'corregir', 'resumir']} altres={altres} onAplicar={(x) => setTextoRegistro(cita.id, x)} />}
         </div>
       </details>
     </div>
@@ -84,7 +90,7 @@ export function ActaInterna({ cita, titulo, etiquetas, detalle }: { cita: Regist
           </ul>
         </>
       )}
-      <p className="acta-pie">Tutoria</p>
+      <p className="acta-pie">TUTOR-ia · Prètzhèt Digitau</p>
     </article>
   )
 }

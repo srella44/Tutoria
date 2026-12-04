@@ -12,6 +12,8 @@ import { seccionAcuerdos } from '../lib/ceremoniaFirma'
 import { ModoFirma } from './ModoFirma'
 import { aBase64, deBase64, descargarPdf, huella, huellaCorta, LIMITE_SYNC_PDF } from '../lib/actas'
 import { Card } from './ui'
+import { AjudaIA } from './AjudaIA'
+import type { TascaIA } from '../lib/ia'
 
 export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
   cita: Registro
@@ -26,6 +28,11 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
   const original = useMemo(() => plantillaIncluida(modelo) ?? (guardadaPlantilla ? deBase64(guardadaPlantilla.pdf) : undefined), [modelo, guardadaPlantilla])
   const versiones = actas.filter((a) => a.registroId === cita.id).sort((a, b) => b.version - a.version)
   const bloqueada = cita.estado === 'firmado'
+  // Ayuda de IA (decisión 0028), sin firmar: hoja de familias completa; en Te escoti solo reescribir mejor y corregir
+  // (Sergio, 29/11/2026), sin proponer nada. Siempre anonimizado y revisado antes de enviar.
+  const ia = !bloqueada && ((modelo === 'familia' && cita.visibilidad !== 'protegido') || modelo === 'escoti')
+  const tasquesIA: TascaIA[] = modelo === 'escoti' ? ['redactar', 'corregir'] : ['redactar', 'revisar', 'corregir']
+  const altresIA = (cita.alumnosOtrosCursos ?? []).map((a) => a.nombre)
   const [modoFirma, setModoFirma] = useState(false)
   // Acuerdos del acta → Ahèrs al generar el acta definitiva (se pueden desmarcar; revisión a un mes por defecto).
   const [descartados, setDescartados] = useState<number[]>([])
@@ -95,6 +102,7 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
         {etiquetas[id]}
         {filas ? <textarea rows={filas} readOnly={bloqueada} value={valores[id] ?? ''} onChange={(e) => cambiar(e.target.value)} className={estilo} /> :
           <input readOnly={bloqueada} value={valores[id] ?? ''} onChange={(e) => cambiar(e.target.value)} className={estilo} />}
+        {filas && ia && <AjudaIA text={valores[id] ?? ''} tasques={tasquesIA} context={etiquetas[id]} altres={altresIA} onAplicar={cambiar} />}
       </label>
     )
   }
@@ -280,6 +288,8 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
                             <textarea rows={4} readOnly={bloqueada} value={punto.notas ?? ''}
                               onChange={(e) => { setNotaPuntoCita(cita.id, punto.id, e.target.value); invalidar() }}
                               className="mt-1 block w-full rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink" />
+                            {ia && <AjudaIA text={punto.notas ?? ''} tasques={tasquesIA} context={`Punt: ${punto.texto}`} altres={altresIA}
+                              onAplicar={(x) => { setNotaPuntoCita(cita.id, punto.id, x); invalidar() }} />}
                           </label>
                         </details>
                       ))}

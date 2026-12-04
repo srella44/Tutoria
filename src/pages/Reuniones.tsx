@@ -150,19 +150,23 @@ function BorrarCita({ id }: { id: string }) {
   )
 }
 
-function NuevaReunion({ claustre, tiposReunion, tituloNueva, onClose }: {
+export function NuevaReunion({ claustre, tiposReunion, tituloNueva, onClose, tipoInicial, diaInicial }: {
   claustre: boolean
   tiposReunion: readonly TipoRegistro[]
   tituloNueva: string
   onClose: () => void
+  /** Desde «Registre nau»: el tipo elegido y, si viene de la Agenda, el día. */
+  tipoInicial?: TipoRegistro
+  diaInicial?: string
 }) {
   const { t, tipo: tipoLabel } = useI18n()
   const { alumnosActivos: alumnos, addRegistro } = useStore()
-  const [tipo, setTipo] = useState<TipoRegistro>(tiposReunion[0])
+  const [tipo, setTipo] = useState<TipoRegistro>(tipoInicial ?? tiposReunion[0])
   const [sel, setSel] = useState<string[]>([])
   const [titulo, setTitulo] = useState('')
   const [otros, setOtros] = useState<{ id: string; nombre: string; curso: string }[]>([])
   const [fecha, setFecha] = useState(() => {
+    if (diaInicial) return diaInicial
     const manana = new Date()
     manana.setDate(manana.getDate() + 1)
     return diaLocal(manana)

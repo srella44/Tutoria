@@ -1,28 +1,28 @@
 import clsx from 'clsx'
-import { Building2, CalendarClock, CalendarDays, Handshake, House, Plus, Users } from 'lucide-react'
+import { Building2, CalendarClock, CalendarDays, Handshake, Plus, Settings, Users } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
-import { QuickCapture } from './QuickCapture'
+import { QuickCapture, type TipusCaptura } from './QuickCapture'
 import { Creditos } from './Creditos'
 
 export function Layout() {
   const { t } = useI18n()
   const { curso, modo } = useStore()
   // Registre nau: desde la Agenda llega el día que se está mirando.
-  const [captura, setCaptura] = useState<{ dia?: string } | null>(null)
+  const [captura, setCaptura] = useState<{ dia?: string; tipo?: TipusCaptura } | null>(null)
   // Día que se mira en la Agenda: el «+» lo usa como fecha.
   const [diaAgenda, fixarDiaAgenda] = useState<string>()
-  // En la pantalla de inicio no hay barra inferior: los botones grandes hacen de menú.
-  const enInicio = useLocation().pathname === '/'
 
   const items = [
     { to: '/alumnado', label: t.alumnado, icon: Users },
     { to: '/reuniones', label: t.reuniones, icon: Handshake },
     { to: '/agenda', label: t.agenda, icon: CalendarDays },
   ]
+  // Barra inferior del móvil, siempre visible (decisión 0030): a Inici se vuelve con el logo.
+  const barra = [items[0], items[1], { to: '/claustre', label: t.claustre, icon: Building2 }, items[2]]
 
   return (
     <div className="flex h-full">
@@ -56,22 +56,36 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        {modo === 'demo' && <p className="mt-auto px-2 text-xs text-muted">{t.prototipo}</p>}
+        {/* Configuración abajo del todo, como en Mister. */}
+        <div className="mt-auto border-t border-line pt-3">
+          <NavLink
+            to="/ajustes"
+            className={({ isActive }) =>
+              clsx(
+                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px]',
+                isActive ? 'lateral-activo bg-accent-soft font-semibold text-accent' : 'text-ink hover:bg-bg',
+              )
+            }
+          >
+            <Settings size={18} /> {t.ajustes}
+          </NavLink>
+          {modo === 'demo' && <p className="mt-2 px-2 text-xs text-muted">{t.prototipo}</p>}
+        </div>
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
         <div className="flex-1 pb-8">
-          <Outlet context={{ abrirCaptura: (o?: { dia?: string }) => setCaptura(o ?? {}), fixarDiaAgenda }} />
+          <Outlet context={{ abrirCaptura: (o?: { dia?: string; tipo?: TipusCaptura }) => setCaptura(o ?? {}), fixarDiaAgenda }} />
         </div>
         {/* Pie a todo el ancho en todas las páginas; deja sitio a la barra inferior del móvil. */}
-        <Creditos className={clsx('md:pb-0', !enInicio && 'pb-20')} />
+        <Creditos className="pb-20 md:pb-0" />
       </main>
 
-      {/* iPhone: barra inferior con el + central */}
-      <nav hidden={enInicio} className="barra-app pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur md:hidden">
+      {/* iPhone: barra inferior permanente con el + central */}
+      <nav className="barra-app pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur md:hidden">
         <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
-          <TabItem to="/" label={t.inicio} icon={House} end />
-          <TabItem {...items[0]} />
+          <TabItem {...barra[0]} />
+          <TabItem {...barra[1]} />
           <div className="flex justify-center">
             <button
               aria-label={t.nuevoRegistro}
@@ -81,13 +95,12 @@ export function Layout() {
               <Plus size={28} />
             </button>
           </div>
-          {items.slice(1).map((it) => (
-            <TabItem key={it.to} {...it} />
-          ))}
+          <TabItem {...barra[2]} />
+          <TabItem {...barra[3]} />
         </div>
       </nav>
 
-      {captura && <QuickCapture dia={captura.dia} onClose={() => setCaptura(null)} />}
+      {captura && <QuickCapture dia={captura.dia} tipoInicial={captura.tipo} onClose={() => setCaptura(null)} />}
     </div>
   )
 }

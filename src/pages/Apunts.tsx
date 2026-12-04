@@ -27,14 +27,14 @@ export function Apunts({ onEditar, salt, extres }: { onEditar: (a: Aher) => void
 
   const nomsAlumnes = (r: Registro) => r.alumnoIds.map((id) => alumnos.find((a) => a.id === id)?.nombre).filter(Boolean).join(', ')
   const apunts: Apunt[] = [
-    ...ahers.filter((a) => !a.responsable).map((a): Apunt => ({ clau: `a-${a.id}`, data: a.fecha, fixat: Boolean(a.fixat), text: a.texto, aher: a })),
+    ...ahers.filter((a) => !a.responsable && a.clase !== 'postit').map((a): Apunt => ({ clau: `a-${a.id}`, data: a.fecha, fixat: Boolean(a.fixat), text: a.texto, aher: a })),
     // Los reservados y protegidos solo se buscan por los nombres: su texto no se expone aquí.
     ...registros.filter((r) => REGISTRES.includes(r.tipo)).map((r): Apunt => ({
       clau: `r-${r.id}`, data: diaLocal(r.fecha), fixat: Boolean(r.fixat), text: `${nomsAlumnes(r)} ${r.visibilidad === 'normal' ? r.texto : ''}`, registre: r,
     })),
   ]
   const passa = (x: Apunt) => {
-    const k: Filtre = 'aher' in x ? (x.aher.clase ?? 'aher') : (x.registre.tipo as Filtre)
+    const k = ('aher' in x ? (x.aher.clase ?? 'aher') : x.registre.tipo) as Filtre
     if (filtre !== 'tot' && k !== filtre) return false
     return !q || x.text.toLocaleLowerCase().includes(q)
   }

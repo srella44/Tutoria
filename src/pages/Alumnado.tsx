@@ -1,6 +1,7 @@
 import clsx from 'clsx'
-import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, LayoutGrid, List, Plus, Search, SquareCheckBig, Upload, Users } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, FileText, LayoutGrid, List, MoreHorizontal, Plus, Search, SquareCheckBig, Upload, Users } from 'lucide-react'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { MarcadoRapido } from '../components/Autorizaciones'
 import { FormAlumno } from '../components/Formularios'
@@ -42,12 +43,7 @@ export function Alumnado() {
         icon={Users}
         right={
           <>
-            <Link to="/importar" aria-label={t.importarTitulo} title={t.importarTitulo} className="rounded-lg p-2 text-muted hover:bg-bg">
-              <Upload size={20} />
-            </Link>
-            <Link to="/profesionales" aria-label={t.profesionales} title={t.profesionales} className="rounded-lg p-2 text-muted hover:bg-bg">
-              <BriefcaseBusiness size={20} />
-            </Link>
+            <MenuMes />
             {alumnosActivos.length > 1 && (
               <button
                 onClick={() => { setOrdenando((o) => !o); setMarcandoReligion(false); setVerArchivados(false) }}
@@ -184,6 +180,37 @@ export function Alumnado() {
         )}
       </div>
       {alta && <FormAlumno onClose={() => setAlta(false)} />}
+    </>
+  )
+}
+
+/** Importar y Professionaus en un solo menú: en el iPhone no caben todos los iconos en la cabecera.
+ *  Se monta en <body> y se alinea a la derecha de la pantalla para que nunca se corte. */
+function MenuMes() {
+  const { t } = useI18n()
+  const [top, setTop] = useState<number | null>(null)
+  const opcions = [
+    { to: '/importar', text: t.importarTitulo, Icona: Upload },
+    { to: '/importar-fiches', text: t.fichesTitol, Icona: FileText },
+    { to: '/profesionales', text: t.profesionales, Icona: BriefcaseBusiness },
+  ]
+  return (
+    <>
+      <button onClick={(e) => setTop((x) => (x === null ? e.currentTarget.getBoundingClientRect().bottom + 6 : null))}
+        aria-label={t.mes} title={t.mes} aria-expanded={top !== null}
+        className={clsx('rounded-lg p-2 hover:bg-bg', top !== null ? 'bg-accent-soft text-accent' : 'text-muted')}>
+        <MoreHorizontal size={20} />
+      </button>
+      {top !== null && createPortal(<>
+        <button aria-hidden tabIndex={-1} className="fixed inset-0 z-50 cursor-default" onClick={() => setTop(null)} />
+        <div role="menu" style={{ top }} className="fixed right-3 z-50 w-[min(16rem,calc(100vw-1.5rem))] rounded-2xl border border-line bg-surface p-1 shadow-lg">
+          {opcions.map(({ to, text, Icona }) => (
+            <Link key={to} to={to} role="menuitem" onClick={() => setTop(null)} className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold hover:bg-bg">
+              <Icona size={18} className="shrink-0 text-muted" aria-hidden />{text}
+            </Link>
+          ))}
+        </div>
+      </>, document.body)}
     </>
   )
 }
