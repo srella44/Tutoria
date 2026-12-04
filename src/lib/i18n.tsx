@@ -307,7 +307,7 @@ const oc = {
   pdfError: 'Non s’a pogut preparar eth PDF.',
   pdfTextoCampo: 'Revisa eth tèxte d’aguest camp',
   pdfLimite: 'Eth tèxte a d’entrar en carrèu e a d’emplegar caractèrs compatibles damb eth PDF.',
-  pdfVistaPrevia: 'Véder eth PDF aumplit',
+  pdfVistaPrevia: 'Veir eth PDF aumplit',
   pdfDescarga: 'Descargar eth PDF firmat',
   pdfRevision: 'Revisa era huelha abans de firmar.',
   pdfFirmaMano: 'Firma damb eth dit o eth raton.',
