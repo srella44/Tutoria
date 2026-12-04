@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && tsc -p tsconfig.functions.json && vite build",
+    "build": "tsc -b && tsc -p tsconfig.functions.json && vite build && vite build -c vite.aportar.config.ts",
     "lint": "oxlint",
     "test": "vitest run",
     "preview": "vite preview",

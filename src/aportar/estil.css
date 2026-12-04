@@ -1,0 +1,4 @@
+/* Estilos de la página de aportaciones: los de la app y las clases de los componentes que comparte (decisión 0034). */
+@import '../index.css';
+@source '../components/FormulariInforme.tsx';
+@source './';

@@ -169,3 +169,13 @@ describe('actualizador', () => {
     expect(a.estado().fase).toBe('al-dia')
   })
 })
+
+describe('página de aportaciones (decisión 0034)', () => {
+  it('mira su propio fichero de versión', async () => {
+    const urls: string[] = []
+    const { a } = montar({ ruta: '/aportar/version.json', pedir: async (u) => { urls.push(u); return { ok: true, json: async () => ({ versio: NOVA }) } } })
+    await a.comprobar()
+    expect(urls[0]).toMatch(/^\/aportar\/version\.json\?t=/)
+    expect(a.estado().fase).toBe('nova')
+  })
+})

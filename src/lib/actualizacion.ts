@@ -46,6 +46,8 @@ interface Registro { objetivo: string; intentos: number }
 
 export interface Opciones {
   version: string
+  /** Fichero de versión (por defecto `/version.json`; la página de aportaciones usa `/aportar/version.json`). */
+  ruta?: string
   pedir?: (url: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>
   almacen?: Almacen | null
   ventana?: Oyentes | null
@@ -155,7 +157,7 @@ export function crearActualizador(op: Opciones): Actualizador {
       ultima = ahora()
       enCurso = (async () => {
         try {
-          const r = await pedir(`${RUTA_VERSION}?t=${ultima}`)
+          const r = await pedir(`${op.ruta ?? RUTA_VERSION}?t=${ultima}`)
           if (!r.ok) return
           const v = leerFicheroVersion(await r.json())
           if (!v) return

@@ -265,6 +265,8 @@ export interface InformeTrimestral {
   /** Clave ECDH del tutor para abrir las aportaciones (cifrada como el resto de datos). */
   publica: JsonWebKey
   privada: JsonWebKey
+  /** Nombre de la escuela para la portada del modo cualitativo (lo escribe el tutor). */
+  escola?: string
   /** Plantilla PDF cargada para este trimestre. */
   plantillaId?: string
   /** Última respuesta recogida del servidor (momento de llegada). */

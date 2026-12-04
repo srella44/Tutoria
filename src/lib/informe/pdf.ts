@@ -161,6 +161,4 @@ export async function generarInforme(d: DadesPdf, mapa: MapaPlantilla = MAPA): P
   return doc.save()
 }
 
-/** Nombre de archivo sin caracteres problemáticos. */
-export const nomFitxer = (nom: string, trimestre: number) =>
-  `Informe ${trimestre}T - ${nom}`.normalize('NFC').replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf'
+export { nomFitxer } from './textos'

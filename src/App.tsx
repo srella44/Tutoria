@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { SincronizacionGoogle } from './components/SincronizacionGoogle'
@@ -26,6 +27,10 @@ import { Reuniones } from './pages/Reuniones'
 import { EnllacScenaris } from './pages/EnllacScenaris'
 import { AssignarScenaris } from './pages/AssignarScenaris'
 import { InformesClassa } from './pages/InformesClassa'
+
+// Informe trimestrau (decisión 0034): se carga aparte (mapa de la plantilla y PDF) solo al abrirlo.
+const Informe = lazy(() => import('./pages/Informe').then((m) => ({ default: m.Informe })))
+const InformeAlumne = lazy(() => import('./pages/InformeAlumne').then((m) => ({ default: m.InformeAlumne })))
 
 // En la vista previa de una sola página (build:artifact) la URL no se puede usar para navegar.
 const Router = import.meta.env.VITE_SINGLEFILE ? MemoryRouter : BrowserRouter
@@ -61,6 +66,8 @@ export default function App() {
                 <Route path="scenaris" element={<EnllacScenaris />} />
                 <Route path="scenaris/assignar" element={<AssignarScenaris />} />
                 <Route path="informes-classa" element={<InformesClassa />} />
+                <Route path="informe" element={<Suspense fallback={null}><Informe /></Suspense>} />
+                <Route path="informe/:trimestre/:id" element={<Suspense fallback={null}><InformeAlumne /></Suspense>} />
                 <Route path="seguimiento" element={<Navigate to="/agenda" replace />} />
                 {import.meta.env.VITE_SINGLEFILE && <Route path="informes" element={<InformesPrivados />} />}
               </Route>
