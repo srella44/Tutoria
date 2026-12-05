@@ -1,5 +1,5 @@
 // Cliente de la ayuda de IA (decisiones 0028 y 0033). Solo envía texto ya anonimizado y revisado.
-export type TascaIA = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio' | 'acta' | 'adaptar' | 'estil'
+export type TascaIA = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio' | 'acta' | 'adaptar' | 'estil' | 'notes'
 
 /** Quién ha respondido (lo dice el servidor): Gemini o, de reserva, Workers AI de Cloudflare. */
 export interface FontIA { proveidor: 'gemini' | 'cloudflare'; model: string; gemini?: 'quota' | 'error' }

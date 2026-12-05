@@ -5,9 +5,10 @@ import { separarPuntos } from '../lib/puntos'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
-import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type ActaAvaloracio } from './types'
+import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type ActaAvaloracio, type NotesFinals, type AreesNotes } from './types'
 import { CONFIG_ESTIL, type AlumnePassat, type ConfigEstil, type ExempleEstil } from '../lib/estil/tipus'
 import type { ValorsAlumne } from '../lib/informe/tipus'
+import type { AreaNota, Nota, ValorNota } from '../lib/notes/arees'
 import { cursoDeRubrica, migrarRubriques, type RubricaImportada } from '../lib/rubriquesWord'
 
 interface Store {
@@ -125,6 +126,11 @@ interface Store {
   /** Sesiones de evaluación (decisión 0036). */
   actesAvaloracio: ActaAvaloracio[]
   guardarActaAvaloracio: (a: ActaAvaloracio) => void
+  /** Notas finales del T3 (decisión 0038). `v` null borra la nota. */
+  notesFinals: NotesFinals[]
+  posarNotes: (cursoId: string, alumnoId: string, canvis: Record<string, { v: Nota; de: ValorNota['de'] } | null>) => void
+  areesNotes: AreesNotes[]
+  guardarAreesNotes: (cursoId: string, arees: AreaNota[]) => void
   /** Rúbricas de Scenaris importadas de Word o escenarios a mano (decisión 0034): un trimestre por alumno. */
   rubriquesScenaris: RubricaImportada[]
   /** Guarda (sustituye las del mismo id `alumno:trimestre`). */
@@ -632,6 +638,18 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
     setExemplesEstil((items) => items.filter((x) => !x.doc || !ids.includes(x.doc)))
   }
   const guardarActaAvaloracio = (a: ActaAvaloracio) => setActesAvaloracio((items) => upsert(items, a))
+  const [notesFinals, setNotesFinals] = useState<NotesFinals[]>(() => datos.notesFinals ?? [])
+  usePersistir('notesFinals', notesFinals, guardar)
+  const posarNotes = (cursoId: string, alumnoId: string, canvis: Record<string, { v: Nota; de: ValorNota['de'] } | null>) => setNotesFinals((items) => {
+    const id = `${cursoId}:${alumnoId}`
+    const actual = items.find((x) => x.id === id) ?? { id, cursoId, alumnoId, notes: {} }
+    const notes = { ...actual.notes }
+    for (const [k, c] of Object.entries(canvis)) { if (c) notes[k] = { v: c.v, de: c.de, t: Date.now() }; else delete notes[k] }
+    return upsert(items, { ...actual, notes })
+  })
+  const [areesNotes, setAreesNotes] = useState<AreesNotes[]>(() => datos.areesNotes ?? [])
+  usePersistir('areesNotes', areesNotes, guardar)
+  const guardarAreesNotes = (cursoId: string, arees: AreaNota[]) => setAreesNotes((items) => upsert(items, { id: cursoId, cursoId, arees }))
   // Rúbricas importadas de Word (decisión 0034): colección propia, cifrada y sincronizada; el enlace nunca la toca.
   const [rubriquesScenaris, setRubriques] = useState<RubricaImportada[]>(() => datos.rubriquesScenaris ?? [])
   usePersistir('rubriquesScenaris', rubriquesScenaris, guardar)
@@ -734,6 +752,10 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         borrarAlumnesPassats,
         actesAvaloracio,
         guardarActaAvaloracio,
+        notesFinals,
+        posarNotes,
+        areesNotes,
+        guardarAreesNotes,
         rubriquesScenaris,
         guardarRubriques,
         borrarRubrica,

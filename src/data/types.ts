@@ -300,3 +300,18 @@ export interface ActaAvaloracio {
   /** En el acta y al copiar: solo el alumnado con algo escrito (por defecto) o todo. */
   tots?: boolean
 }
+
+/** Notas finales del T3 (decisión 0038): las de un alumno en un curso escolar. Id `${cursoId}:${alumnoId}`. */
+export interface NotesFinals {
+  id: string
+  cursoId: Id
+  alumnoId: Id
+  notes: import('../lib/notes/arees').NotesAlumne
+}
+
+/** Áreas de las notas finales de un curso (editables). Id = cursoId. */
+export interface AreesNotes {
+  id: string
+  cursoId: Id
+  arees: import('../lib/notes/arees').AreaNota[]
+}

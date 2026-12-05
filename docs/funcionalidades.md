@@ -175,6 +175,14 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - **Historial por curso escolar** (decisión 0037): Informe y Session d'avaloracion muestran el curso activo; con datos de cursos anteriores aparece el selector «Istoric» (solo lectura, se puede copiar). La pestaña Scenaris de la ficha muestra las rúbricas de cursos anteriores plegadas, y «Semblant a…» ofrece los textos del mismo alumno de otros cursos. Por defecto T1 y T3 escala, T2 cualitativo.
 - **Cursos › Passar ath cors vienent**: crea el curso nuevo, pasa el alumnado con su historial y propone el grupo siguiente (4au B → 5au B).
 
+## Notas finales del T3 (decisión 0038)
+
+- **Informe › T3 › Nòtes finaus**: tabla alumnado × áreas de Esfer@ con NA · AS · AN · AE; columna del alumno fija y desplazamiento horizontal en iPhone; «n de m alumnes complèts», n/m por columna y por fila.
+- Tocar una casilla: elegir la nota, ver la **prepausa** orientativa con su «per qué» (T1 de escala, Scenaris del curso, tono del T2) y aceptarla, o **Prepausa IA** del alumno (anonimizada, sin salud; la razón no se guarda). **Acceptar totes es prepauses** con confirmación, solo en casillas vacías.
+- **Arees**: renombrar en aranés y catalán, añadir, quitar, marcar opcional, volver a las de defecto (por curso).
+- **Copiar** (para pegar en una hoja), **Baishar CSV** e **Imprimir**. Los textos del T3 anteriores siguen accesibles.
+- **Session d'avaloracion › T3**: «Ena session d'avaloracion» lista los NA y las notas muy alejadas de las evidencias; «Ahíger ara acta» las añade a OBSERVACIONS.
+
 ## Rúbricas de Scenaris importadas de Word (decisión 0034)
 
 - **Importar rubriques de Scenaris (Word)** (menú de Alumnat y pestaña Scenaris de la ficha): varios .docx o el .zip de Google Drive con una carpeta por alumno; se leen en el dispositivo. Revisión antes de guardar: alumno (automático solo si es único), trimestre (1 por defecto), escenarios por turno normalizados y número de marcas; avisos de escenario sin marcas («sense rubrica»), marcas sin escenario (omitidas salvo que se escriba el nombre), dos «x» en un indicador y trimestre ya importado (Remplaçar / Ometre).

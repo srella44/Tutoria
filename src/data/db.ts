@@ -6,7 +6,7 @@ import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
 import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
 import { cursoDeRubrica, migrarRubriques } from '../lib/rubriquesWord'
-import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, ActaAvaloracio } from './types'
+import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, ActaAvaloracio, NotesFinals, AreesNotes } from './types'
 import type { AlumnePassat, ConfigEstil, ExempleEstil } from '../lib/estil/tipus'
 import type { LotInformes } from '../lib/colaInformes'
 import type { RubricaImportada } from '../lib/rubriquesWord'
@@ -43,6 +43,8 @@ export interface Datos {
   alumnesPassats: AlumnePassat[]
   /** Sesiones de evaluación por trimestre (decisión 0036). */
   actesAvaloracio: ActaAvaloracio[]
+  notesFinals: NotesFinals[]
+  areesNotes: AreesNotes[]
 }
 
 export type Coleccion = keyof Datos
@@ -71,6 +73,8 @@ class TutoriaDB extends Dexie {
   configEstil!: Table<ConfigEstil, string>
   alumnesPassats!: Table<AlumnePassat, string>
   actesAvaloracio!: Table<ActaAvaloracio, string>
+  notesFinals!: Table<NotesFinals, string>
+  areesNotes!: Table<AreesNotes, string>
   rubriquesScenaris!: Table<RubricaImportada, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
@@ -112,6 +116,8 @@ class TutoriaDB extends Dexie {
       await taula.bulkDelete(velles.map((r) => r.id))
       await taula.bulkPut(noves)
     })
+    // Decisión 0038: notas finales del T3 (Esfer@) y sus áreas, por curso escolar.
+    this.version(11).stores({ notesFinals: 'id', areesNotes: 'id' })
   }
 }
 
@@ -127,7 +133,7 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'rubriquesScenaris', 'exemplesEstil', 'configEstil', 'alumnesPassats', 'actesAvaloracio']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'rubriquesScenaris', 'exemplesEstil', 'configEstil', 'alumnesPassats', 'actesAvaloracio', 'notesFinals', 'areesNotes']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
@@ -165,13 +171,15 @@ export function datosDemo(): Datos {
     scenaris: [],
     assignacionsScenaris: [],
     lotsInformes: [],
-    informes: [],
-    informesAlumnes: [],
+    informes: demo.informesDemo,
+    informesAlumnes: demo.informesAlumnesDemo(),
     rubriquesScenaris: [],
     exemplesEstil: [],
     configEstil: [],
     alumnesPassats: [],
     actesAvaloracio: [],
+    notesFinals: demo.notesFinalsDemo,
+    areesNotes: [],
   }
 }
 
@@ -189,7 +197,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], rubriquesScenaris: [], exemplesEstil: [], configEstil: [], alumnesPassats: [], actesAvaloracio: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], rubriquesScenaris: [], exemplesEstil: [], configEstil: [], alumnesPassats: [], actesAvaloracio: [], notesFinals: [], areesNotes: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────

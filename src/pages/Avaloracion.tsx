@@ -1,6 +1,6 @@
 // «Session d'avaloracion» (decisión 0036): el acta del trimestre. Párrafo del grupo (OBSERVACIONS) y una observación por
 // alumno, con «Brolhon IA» (ejemplos de actas del tutor, sin salud) y «Semblant a…» (observaciones de otros años).
-// Los acuerdos los escribe el tutor y nunca van a la IA. «Copiar» y «Baishar .docx» (tabla Alumne | Observacion).
+// En el T3, las alertas de las notas finales (decisión 0038). Los acuerdos los escribe el tutor y nunca van a la IA. «Copiar» y «Baishar .docx» (tabla Alumne | Observacion).
 import clsx from 'clsx'
 import { ArrowLeft, ClipboardList, Copy, Download, Users } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -8,6 +8,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { AjudaIA } from '../components/AjudaIA'
 import { SemblantA } from '../components/SemblantA'
 import { SelectorCurs } from '../components/SelectorCurs'
+import { AlertesNotes } from '../components/notes/AlertesNotes'
 import { Card, PageHeader } from '../components/ui'
 import { useEstil } from '../data/useEstil'
 import { nomAlumne, trimestreDe, useInforme } from '../data/useInforme'
@@ -96,6 +97,7 @@ function Acta({ trimestre, cursoId, canviarTrimestre, canviarCurs }: { trimestre
           ))}
         </div>
         <SelectorCurs valor={d.curso.id} onCanvi={canviarCurs} />
+        {trimestre === 3 && <AlertesNotes cursoId={cursoId} llegir={llegir} onInserir={(x) => setActa((a) => ({ ...a, grop: a.grop.trim() ? `${a.grop.trimEnd()}\n\n${x}` : x }))} />}
         <fieldset disabled={llegir} className="contents">
         <Card className="grid gap-3 p-4 sm:grid-cols-2">
           <h2 className="font-bold sm:col-span-2">{t.actaAval}</h2>

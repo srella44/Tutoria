@@ -6,13 +6,13 @@
 
 interface Env { AI?: Ai; IA_MODEL?: string; GEMINI_API_KEY?: string; GEMINI_MODEL?: string }
 
-export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio' | 'acta' | 'adaptar' | 'estil'
+export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio' | 'acta' | 'adaptar' | 'estil' | 'notes'
 // Modelo por defecto (decisión 0032: se mantiene tras compararlo; el mejor aranés probado). IA_MODEL permite probar,
 // SIN tocar código, otro modelo de la asignación gratuita; solo de esta lista, para no gastar neuronas de más por error.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MODELS_PERMESI = new Set([MODEL, '@cf/google/gemma-3-12b-it', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/openai/gpt-oss-20b'])
 // Tope de salida por tarea: la salida es lo que más neuronas gasta (decisión 0032).
-const MAX_TOKENS: Record<string, number> = { seccio: 500, informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600, acta: 500, adaptar: 700, estil: 800 }
+const MAX_TOKENS: Record<string, number> = { seccio: 500, informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600, acta: 500, adaptar: 700, estil: 800, notes: 600 }
 const MAX = 6000
 // Contexto (decisión 0036): con ejemplos de estilo y guía cabe más para Gemini; Workers AI recibe menos (ver `contextReserva`).
 export const MAX_CONTEXT = 9000
@@ -28,6 +28,7 @@ Es marques entre claudàtors ([ALUMNE 1], [ALUMNE], [ALUMNE_A], [NÒM], [FAMILHA
 
 const LIMITS = `Regles: non inventes fets, dates, noms ni acòrds que non i sigan en tèxte. Non evalues ni diagnostiques ni metes nòtes. Se manque ua informacion importanta, non l'inventes: marca-la damb [PENDENT: ...].
 Respon sonque damb eth tèxte resultant, sense introduccions, salutacions, formules de comiat ni comentaris.`
+const LIMITS_NOTES = `Regles: era prepausa ei orientativa e eth tutor decidís. Non inventes fets ni noms. Non diagnostiques. Respon sonque damb es linhes demanades, sense introduccions ni comentaris.`
 
 // Objectiu (Sergio): era IA non a de copiar eth sòn estil, a d'ajudar a hèr es documents MELHORS.
 const MELHORAR = `Objectiu: deishar eth document melhor qu'eth originau, non sonque mès net:
@@ -50,6 +51,7 @@ Sortida: «[ALUMNE 1] a participat damb ganes en escenari dera hèsta deth vilat
 \n${MELHORAR}`,
   acta: `Redacta eth tèxte indicat en contèxte entara acta dera session d'avaloracion (eth paragraf deth grop o era observacion d'un alumne), a partir des nòtes deth tèxte e deth material de supòrt. To objectiu e professionau, en tèrça persona, frases cortes; sonque fets observables e acòrds de trabalh. Non inventes fets ni ahíges dades de salut, diagnòstics ni servicis. Es exemples d'estil son sonque entà imitar eth to.`,
   adaptar: `Eth tèxte ei eth comentari d'un aute alumne d'un aute an. Adapta-lo entar alumne actuau seguint eth contèxte: mantén era estructura, eth to e era longitud; cambia era marca [ALUMNE_A] per [ALUMNE]; hè era concordança de genre indicada (adjectius e participis); cambia o trèi es fets que non corresponen damb es evidéncies der alumne actuau. Non ahíges fets nauèths que non sigan enes evidéncies.`,
+  notes: `Eth tèxte son es evidéncies (anonimizades) d'un alumne deth curs actuau: marques d'avaloracion, rubriques e comentaris. Eth contèxte ditz era lista d'arees damb eth sòn identificador. Prepausa ua qualificacion finau orientativa per area damb era escala NA (No assoliment), AS (Assoliment satisfactori), AN (Assoliment notable), AE (Assoliment excel·lent). Respon SONQUE ua linha per area, damb aguest format exacte: «identificador: NOTA — rason corta (maxim 15 paraules)». Se non i a pro evidéncies entà ua area, escriu «identificador: — — sense pro evidéncies». Basa-te sonque enes evidéncies; non inventes fets ni mencions dades de salut, diagnòstics ni servicis.`,
   estil: `Eth tèxte son exemples d'informes escrits peth madeish tutor (anonimizadi). Escriu ua guida d'estil corta (maxim 220 paraules), en aranés, entà que d'autes tèxtes sonen coma eth sòn: to e persona, longitud tipica per seccion, començaments e finaus tipics, expressions que repetís, çò qu'evite. Non copies frases senceres ni contengut d'alumnes, ni noms ni marques.`,
   seccio: `Redacta era seccion indicada en contèxte d'un informe trimestrau qualitatiu, a partir des nòtes deth tèxte (eth material de supòrt e es exemples d'estil son sonque ajuda). Respècta era persona e eth format indicadi en contèxte. To pròche e positiu, sense tecnicismes, sense nivèus numerics ni etiquetes. Sonque çò que diden es nòtes e eth material: non inventes fets.\n${MELHORAR}`,
   resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
@@ -206,7 +208,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 /** Mensajes y topes de una tarea (el mismo prompt para Gemini y Workers AI). */
 export function peticio(tasca: Tasca, text: string, context = ''): Peticio {
   return {
-    sistema: [ARANES, INSTRUCCIONS[tasca], LIMITS].join('\n\n'),
+    // «notes» sí propone una calificación (orientativa, decisión 0038): no lleva la regla de «non metes nòtes».
+    sistema: [ARANES, INSTRUCCIONS[tasca], tasca === 'notes' ? LIMITS_NOTES : LIMITS].join('\n\n'),
     usuari: context ? `Context:\n${context}\n\nTèxte:\n${text}` : text,
     maxTokens: MAX_TOKENS[tasca] ?? 1500,
     temperatura: tasca === 'corregir' ? 0.1 : 0.3,

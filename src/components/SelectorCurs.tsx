@@ -1,12 +1,12 @@
-// Curso escolar que se mira (decisión 0037): el activo por defecto; los anteriores con informes o actas, como historial.
+// Curso escolar que se mira (decisión 0037): el activo por defecto; los anteriores con informes, actas o notas, como historial.
 import { useStore } from '../data/store'
 import { corsiAmbHistoric } from '../data/useInforme'
 import { useI18n } from '../lib/i18n'
 
 export function SelectorCurs({ valor, onCanvi }: { valor: string; onCanvi: (cursoId: string) => void }) {
   const { t } = useI18n()
-  const { cursos, curso, informes, informesAlumnes, actesAvaloracio } = useStore()
-  const ids = [...informes.filter((i) => informesAlumnes.some((f) => f.informeId === i.id)).map((i) => i.cursoId), ...actesAvaloracio.map((a) => a.cursoId)]
+  const { cursos, curso, informes, informesAlumnes, actesAvaloracio, notesFinals } = useStore()
+  const ids = [...informes.filter((i) => informesAlumnes.some((f) => f.informeId === i.id)).map((i) => i.cursoId), ...actesAvaloracio.map((a) => a.cursoId), ...notesFinals.map((n) => n.cursoId)]
   const corsi = corsiAmbHistoric(cursos, curso, ids)
   if (corsi.length < 2) return null
   return (

@@ -1,4 +1,5 @@
 import { diaLocal } from '../lib/fechas'
+import { totsElsCamps } from '../lib/informe/model'
 // Alumnado FICTICIO para el prototipo (Fase 0). Ningún dato corresponde a personas reales.
 // Las fechas se calculan respecto a hoy para que la pantalla «Hoy» siempre tenga contenido.
 import type {
@@ -7,6 +8,9 @@ import type {
   ContactoFamiliar,
   CursoEscolar,
   FraseFrecuente,
+  InformeAlumne,
+  InformeTrimestral,
+  NotesFinals,
   Profesional,
   Registro,
   SesionHorario,
@@ -131,3 +135,22 @@ export const horario: SesionHorario[] = plan.flatMap((sesiones, d) => sesiones.f
     ...(mia ? [{ ...base, id: `h${d + 1}-${f}m`, materia: mia, quien: 'mia' as const }] : []),
   ]
 }))
+
+// Informe de escala del T1 y algunas notas finales del T3 (decisión 0038), FICTICIOS, para ver las propuestas.
+export const informesDemo: InformeTrimestral[] = [{ id: `${curso.id}:1`, cursoId: curso.id, trimestre: 1, mode: 'escala' }]
+export function informesAlumnesDemo(): InformeAlumne[] {
+  const camps = totsElsCamps('escala').filter((c) => c.tipus === 'nivell' && c.grop === 'mestres')
+  return alumnos.map((a, i) => {
+    const valors: InformeAlumne['valors'] = {}
+    camps.forEach((c, j) => {
+      if ((i + j) % 3 === 0) return
+      const v = Math.max(0, Math.min(3, ((i * 5 + 1) % 4) + (((i + j * 3) % 5) - 2) * ((j % 2) ? 1 : 0)))
+      valors[c.clau] = { v: v as 0 | 1 | 2 | 3, t: 0, de: 'tutor' }
+    })
+    return { id: `${curso.id}:1|${a.id}`, informeId: `${curso.id}:1`, alumnoId: a.id, valors }
+  })
+}
+export const notesFinalsDemo: NotesFinals[] = [
+  { id: `${curso.id}:a1`, cursoId: curso.id, alumnoId: 'a1', notes: { aranes: { v: 'AN', t: 0, de: 'tutor' }, catalan: { v: 'AN', t: 0, de: 'tutor' }, matematiques: { v: 'AE', t: 0, de: 'tutor' } } },
+  { id: `${curso.id}:a2`, cursoId: curso.id, alumnoId: 'a2', notes: { aranes: { v: 'NA', t: 0, de: 'tutor' }, angles: { v: 'AS', t: 0, de: 'tutor' } } },
+]

@@ -146,3 +146,14 @@ describe('ejemplos de estilo en el contexto (decisión 0036)', () => {
     expect(missatges[1].content.length).toBeLessThan(pet.usuari.length)
   })
 })
+
+describe('tarea «notes» (decisión 0038)', () => {
+  it('propone una nota por área con su formato y sin la regla de «non metes nòtes»', () => {
+    const n = peticio('notes', 'T1 matematiques: Soent', 'Arees (identificador: nòm):\nmatematiques: Matemàtiques')
+    expect(n.sistema).toContain('identificador: NOTA — rason')
+    expect(n.sistema).not.toContain('ni metes nòtes')
+    expect(n.sistema).toContain('salut')
+    expect(n.maxTokens).toBe(600)
+    expect(peticio('informe', 'x').sistema).toContain('ni metes nòtes')
+  })
+})
