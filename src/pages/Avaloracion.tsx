@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AjudaIA } from '../components/AjudaIA'
 import { SemblantA } from '../components/SemblantA'
+import { SelectorCurs } from '../components/SelectorCurs'
 import { Card, PageHeader } from '../components/ui'
 import { useEstil } from '../data/useEstil'
 import { nomAlumne, trimestreDe, useInforme } from '../data/useInforme'
@@ -31,13 +32,17 @@ export function Avaloracion() {
   const [params, setParams] = useSearchParams()
   const tp = Number(params.get('t'))
   const trimestre = ([1, 2, 3].includes(tp) ? tp : trimestreDe()) as 1 | 2 | 3
-  const d = useInforme(trimestre)
-  return <Acta key={`${d.curso.id}:${trimestre}`} trimestre={trimestre} canviarTrimestre={(n) => setParams({ t: String(n) }, { replace: true })} />
+  const cursoId = params.get('curs') ?? undefined
+  const d = useInforme(trimestre, cursoId)
+  const anar = (n: number, c = d.curso.id) => setParams(c === d.curso.id && !d.historic ? { t: String(n) } : { t: String(n), curs: c }, { replace: true })
+  return <Acta key={`${d.curso.id}:${trimestre}`} trimestre={trimestre} cursoId={cursoId} canviarTrimestre={(n) => anar(n)} canviarCurs={(c) => anar(trimestre, c)} />
 }
 
-function Acta({ trimestre, canviarTrimestre }: { trimestre: 1 | 2 | 3; canviarTrimestre: (n: 1 | 2 | 3) => void }) {
+function Acta({ trimestre, cursoId, canviarTrimestre, canviarCurs }: { trimestre: 1 | 2 | 3; cursoId?: string; canviarTrimestre: (n: 1 | 2 | 3) => void; canviarCurs: (c: string) => void }) {
   const { t } = useI18n()
-  const d = useInforme(trimestre)
+  const d = useInforme(trimestre, cursoId)
+  // Curso anterior: historial, solo lectura (copiar y .docx sí).
+  const llegir = d.historic
   const estil = useEstil()
   const id = `${d.curso.id}:${trimestre}`
   const desada = d.actesAvaloracio.find((a) => a.id === id)
@@ -54,12 +59,13 @@ function Acta({ trimestre, canviarTrimestre }: { trimestre: 1 | 2 | 3; canviarTr
   useEffect(() => {
     ultima.current = acta
     if (primer.current) { primer.current = false; return }
+    if (llegir) return
     const h = setTimeout(() => guardarRef.current(acta), 700)
     return () => clearTimeout(h)
-  }, [acta])
-  useEffect(() => () => { if (!primer.current) guardarRef.current(ultima.current) }, [])
+  }, [acta, llegir])
+  useEffect(() => () => { if (!primer.current && !llegir) guardarRef.current(ultima.current) }, [llegir])
 
-  const alumnes = useMemo(() => [...d.alumnosActivos].sort((a, b) => nomAlumne(a).localeCompare(nomAlumne(b))), [d.alumnosActivos])
+  const alumnes = useMemo(() => [...(llegir ? d.alumnos.filter((a) => a.id in acta.alumnes) : d.alumnosActivos)].sort((a, b) => nomAlumne(a).localeCompare(nomAlumne(b))), [llegir, d.alumnos, d.alumnosActivos, acta.alumnes])
   const obsDe = (aid: string) => acta.alumnes[aid] ?? { obs: '' }
   const posar = (aid: string, canvis: Partial<{ obs: string; acords: string }>) => setActa((a) => ({ ...a, alumnes: { ...a.alumnes, [aid]: { ...obsDe(aid), ...a.alumnes[aid], ...canvis } } }))
   const camps = totsElsCamps(d.informe.mode, undefined, d.seccions).filter((c) => c.tipus === 'text')
@@ -89,6 +95,8 @@ function Acta({ trimestre, canviarTrimestre }: { trimestre: 1 | 2 | 3; canviarTr
               className={clsx('min-h-12 rounded-xl text-sm font-bold', n === trimestre ? 'bg-accent text-on-accent' : 'border border-line bg-surface')}>T{n}</button>
           ))}
         </div>
+        <SelectorCurs valor={d.curso.id} onCanvi={canviarCurs} />
+        <fieldset disabled={llegir} className="contents">
         <Card className="grid gap-3 p-4 sm:grid-cols-2">
           <h2 className="font-bold sm:col-span-2">{t.actaAval}</h2>
           <label className="space-y-1 text-sm font-semibold">{t.corsEscolar}<input className={camp} value={d.curso.anyo} readOnly /></label>
@@ -99,8 +107,8 @@ function Acta({ trimestre, canviarTrimestre }: { trimestre: 1 | 2 | 3; canviarTr
         <Card className="space-y-2 p-4">
           <label htmlFor="acta-grop" className="font-bold">{t.observacionsGrop}</label>
           <textarea id="acta-grop" rows={6} value={acta.grop} onChange={(e) => setActa({ ...acta, grop: e.target.value })} className="w-full rounded-xl border border-line bg-bg p-3 text-base leading-relaxed" />
-          <AjudaIA gran permetBuit senseSalut etiqueta={t.brolhonIA} text={petGrop.text} context={petGrop.context} tasques={['acta', 'corregir']}
-            onAplicar={(x) => { setActa({ ...acta, grop: x }); estil.aprendre([{ id: `apres:acta:${id}`, text: x, seccio: 'acta-grop', votz: 'mestre', origen: 'acceptat', trimestre }]) }} />
+          {!llegir && <AjudaIA gran permetBuit senseSalut etiqueta={t.brolhonIA} text={petGrop.text} context={petGrop.context} tasques={['acta', 'corregir']}
+            onAplicar={(x) => { setActa({ ...acta, grop: x }); estil.aprendre([{ id: `apres:acta:${id}`, text: x, seccio: 'acta-grop', votz: 'mestre', origen: 'acceptat', trimestre }]) }} />}
         </Card>
         <div className="space-y-2">
           {alumnes.map((a) => {
@@ -115,11 +123,11 @@ function Acta({ trimestre, canviarTrimestre }: { trimestre: 1 | 2 | 3; canviarTr
                 <label htmlFor={`obs-${a.id}`} className="font-bold">{nomAlumne(a)}</label>
                 <textarea id={`obs-${a.id}`} rows={3} value={o.obs} placeholder={t.observacion} onChange={(e) => posar(a.id, { obs: e.target.value })}
                   className="w-full rounded-xl border border-line bg-bg p-3 text-base leading-relaxed" />
-                <div className="flex flex-wrap gap-2">
+                {!llegir && <div className="flex flex-wrap gap-2">
                   <AjudaIA gran permetBuit senseSalut etiqueta={t.brolhonIA} text={pet.text} context={pet.context} tasques={['acta', 'corregir']}
                     onAplicar={(x) => { posar(a.id, { obs: x }); estil.aprendre([{ id: `apres:acta:${id}|${a.id}`, text: x, seccio: 'acta-alumne', votz: 'mestre', origen: 'acceptat', alumnoId: a.id, trimestre }]) }} />
                   <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => setSemblant(a.id)}><Users size={16} aria-hidden />{t.semblantA}</button>
-                </div>
+                </div>}
                 <label className="block space-y-1 text-sm font-semibold">{t.acords}
                   <textarea rows={2} value={o.acords ?? ''} onChange={(e) => posar(a.id, { acords: e.target.value })} className="w-full rounded-xl border border-line bg-bg p-3 text-base" />
                   <span className="block text-xs font-normal text-muted">{t.acordsAvis}</span>
@@ -128,6 +136,7 @@ function Acta({ trimestre, canviarTrimestre }: { trimestre: 1 | 2 | 3; canviarTr
             )
           })}
         </div>
+        </fieldset>
         <Card className="space-y-3 p-4">
           <div role="radiogroup" className="grid grid-cols-2 gap-2">
             {[false, true].map((tots) => (

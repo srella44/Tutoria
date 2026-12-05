@@ -307,8 +307,14 @@ export function emparellarFitxers(entrades: { clau: string; nom: string; cors: s
 // ── Lo que se guarda (cifrado y sincronizado, colección `rubriquesScenaris`) ─
 
 export interface RubricaImportada {
-  /** `${alumnoId}:${trimestre}`: un trimestre importado por alumno. Reimportar lo sustituye (si el tutor lo elige). */
+  /**
+   * `${cursoId}:${alumnoId}:${trimestre}` (decisión 0037): un trimestre importado por alumno y curso escolar; el T1 del
+   * curso que viene no sustituye el de este. Reimportar en el mismo curso lo sustituye (si el tutor lo elige).
+   * Las filas antiguas (`${alumnoId}:${trimestre}`, sin curso) se migran con `migrarRubriques`.
+   */
   id: string
+  /** Curso escolar (falta solo en las filas antiguas, antes de migrar). */
+  cursoId?: string
   alumnoId: string
   trimestre: 1 | 2 | 3
   /** «word» = importado de un Word; «manual» = escenarios añadidos a mano (sin rúbrica). */
@@ -319,7 +325,37 @@ export interface RubricaImportada {
   escenaris: { torn: number; nom: string; data?: string; notes: Record<string, number> }[]
 }
 
-export const idRubrica = (alumnoId: string, trimestre: number) => `${alumnoId}:${trimestre}`
+export const idRubrica = (cursoId: string, alumnoId: string, trimestre: number) => `${cursoId}:${alumnoId}:${trimestre}`
+
+/** Las rúbricas de un curso escolar (las de otros cursos son historial). */
+export const rubriquesDelCurs = <T extends Pick<RubricaImportada, 'cursoId'>>(rubriques: T[], cursoId: string) => rubriques.filter((r) => r.cursoId === cursoId)
+
+/**
+ * Migración (decisión 0037): a las filas sin curso se les pone el curso del alumno (o el activo) y el id nuevo. Es
+ * determinista, así dos aparatos que migran la misma fila llegan al mismo id. Si ya hay una fila con el id nuevo, gana
+ * la más reciente. Devuelve null si no hay nada que migrar.
+ */
+export function migrarRubriques(rubriques: RubricaImportada[], cursoDe: (r: RubricaImportada) => string): RubricaImportada[] | null {
+  if (rubriques.every((r) => r.cursoId)) return null
+  const out = new Map<string, RubricaImportada>()
+  for (const r of rubriques) {
+    const cursoId = r.cursoId ?? cursoDe(r)
+    const nova = r.cursoId ? r : { ...r, cursoId, id: idRubrica(cursoId, r.alumnoId, r.trimestre) }
+    const ja = out.get(nova.id)
+    if (!ja || ja.importat < nova.importat) out.set(nova.id, nova)
+  }
+  return [...out.values()]
+}
+
+/**
+ * Curso de una fila antigua: el curso escolar en el que se importó (septiembre–agosto, por `anyo` «2026-27»); si no
+ * hay ninguno, el del alumno; si no, el activo.
+ */
+export function cursoDeRubrica(r: Pick<RubricaImportada, 'importat' | 'alumnoId'>, cursos: { id: string; anyo: string }[], alumnos: { id: string; cursoId: string }[], actiu: string): string {
+  const d = new Date(r.importat)
+  const inici = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1
+  return cursos.find((c) => Number(c.anyo.slice(0, 4)) === inici)?.id ?? alumnos.find((a) => a.id === r.alumnoId)?.cursoId ?? actiu
+}
 
 /** Nombre por defecto de un trimestre sin enlace con Scenaris. */
 export const NOMS_TRIMESTRE: Record<'oc' | 'es', Record<1 | 2 | 3, string>> = {
@@ -405,8 +441,8 @@ export const senseRubrica = (e: { notes: Record<string, number> }) => !Object.ke
  * Cambia a mano los escenarios de un trimestre (sin rúbrica): `noms[torn]` = nombre (vacío = quitar el turno, solo si
  * no tiene notas; un turno con notas conserva sus notas y solo cambia el nombre). Crea el trimestre si no existía.
  */
-export function editarEscenaris(prev: RubricaImportada | undefined, alumnoId: string, trimestre: 1 | 2 | 3, noms: Record<number, string>, ara: string, coneguts: string[] = ESCENARIS): RubricaImportada | null {
-  const base: RubricaImportada = prev ?? { id: idRubrica(alumnoId, trimestre), alumnoId, trimestre, origen: 'manual', fitxer: '', importat: ara, indicadors: [], escenaris: [] }
+export function editarEscenaris(prev: RubricaImportada | undefined, cursoId: string, alumnoId: string, trimestre: 1 | 2 | 3, noms: Record<number, string>, ara: string, coneguts: string[] = ESCENARIS): RubricaImportada | null {
+  const base: RubricaImportada = prev ?? { id: idRubrica(cursoId, alumnoId, trimestre), cursoId, alumnoId, trimestre, origen: 'manual', fitxer: '', importat: ara, indicadors: [], escenaris: [] }
   const torns = new Set([...base.escenaris.map((e) => e.torn), ...Object.keys(noms).map(Number)])
   const escenaris: RubricaImportada['escenaris'] = []
   for (const torn of [...torns].sort((a, b) => a - b)) {

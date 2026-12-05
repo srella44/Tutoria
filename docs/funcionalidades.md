@@ -172,6 +172,7 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - **Estil**: recuentos, filtros por sección, tipo y curso, eliminar uno o todo, «Aprendre des mèns tèxtes» (lo marcado como Hèt se guarda anonimizado como ejemplo), **Guida d'estil** editable con «Analizar eth mèn estil», y la lista del alumnado de otros años (con nombre, solo en el cuaderno cifrado).
 - **Importar informes**: PDF de Canva, Word o .zip de Drive con carpetas, leídos en el aparato. Revisión antes de guardar: ficheros, ejemplos por sección y tipo, nombres cambiados, nombres probables, frases de salud y datos quitados, repetidos, PDF de imagen; muestra con marcas resaltadas y «Ometre» por ejemplo o fichero.
 - Los borradores de evaluación y «Preparar es informes de tota era classa» también llevan unos pocos ejemplos de estilo y la guía.
+- **Historial por curso escolar** (decisión 0037): Informe y Session d'avaloracion muestran el curso activo; con datos de cursos anteriores aparece el selector «Istoric» (solo lectura, se puede copiar). La pestaña Scenaris de la ficha muestra las rúbricas de cursos anteriores plegadas, y «Semblant a…» ofrece los textos del mismo alumno de otros cursos. Por defecto T1 y T3 escala, T2 cualitativo.
 - **Cursos › Passar ath cors vienent**: crea el curso nuevo, pasa el alumnado con su historial y propone el grupo siguiente (4au B → 5au B).
 
 ## Rúbricas de Scenaris importadas de Word (decisión 0034)

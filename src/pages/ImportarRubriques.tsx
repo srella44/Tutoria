@@ -19,7 +19,7 @@ type Trim = 1 | 2 | 3
 
 export function ImportarRubriques() {
   const { t, lang } = useI18n()
-  const { alumnosActivos, rubriquesScenaris, guardarRubriques } = useStore()
+  const { alumnosActivos, rubriquesScenaris, guardarRubriques, curso } = useStore()
   const [entrades, setEntrades] = useState<Entrada[]>([])
   const [assignat, setAssignat] = useState<Record<string, string>>({})
   const [trim, setTrim] = useState<Record<string, Trim>>({})
@@ -62,9 +62,9 @@ export function ImportarRubriques() {
   const alumneDe = (e: Entrada) => assignat[e.clau] ?? emp.automatics[e.clau] ?? ''
   const trimDe = (e: Entrada): Trim => trim[e.clau] ?? e.rubrica.trimestre ?? 1
   const aGuardar = (e: Entrada) => escenarisAGuardar(e.rubrica, decisions[e.clau])
-  const jaHiEs = (e: Entrada) => !!alumneDe(e) && rubriquesScenaris.some((r) => r.id === idRubrica(alumneDe(e), trimDe(e)))
+  const jaHiEs = (e: Entrada) => !!alumneDe(e) && rubriquesScenaris.some((r) => r.id === idRubrica(curso.id, alumneDe(e), trimDe(e)))
   const actives = entrades.filter((e) => !fora.has(e.clau) && alumneDe(e) && aGuardar(e).length && (!jaHiEs(e) || remplacar.has(e.clau)))
-  const desti = (e: Entrada) => idRubrica(alumneDe(e), trimDe(e))
+  const desti = (e: Entrada) => idRubrica(curso.id, alumneDe(e), trimDe(e))
   const repetits = new Set(actives.map(desti).filter((d, i, l) => l.indexOf(d) !== i))
   const conflicte = (e: Entrada) => actives.includes(e) && repetits.has(desti(e))
 
@@ -72,7 +72,7 @@ export function ImportarRubriques() {
     if (repetits.size) return
     const ara = new Date().toISOString()
     const noves: RubricaImportada[] = actives.map((e) => ({
-      id: desti(e), alumnoId: alumneDe(e), trimestre: trimDe(e), origen: 'word', importat: ara,
+      id: desti(e), cursoId: curso.id, alumnoId: alumneDe(e), trimestre: trimDe(e), origen: 'word', importat: ara,
       fitxer: e.carpeta ? `${e.carpeta}/${e.nom}` : e.nom, indicadors: e.rubrica.indicadors, escenaris: aGuardar(e),
     }))
     guardarRubriques(noves)

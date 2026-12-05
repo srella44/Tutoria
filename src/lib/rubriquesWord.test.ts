@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { cifrar, descifrar } from './cripto'
 import {
   avisosRubrica, combinarTrimestres, editarEscenaris, emparellarFitxers, escenarisAGuardar, ESTAT_SENSE_RUBRICA, fitxersDeSeleccio,
-  idRubrica, llegirDocx, llegirRubrica, nomPerCercar, normalitzarEscenari, resumImportat, trimestresAmbImportats, type RubricaImportada,
+  cursoDeRubrica, idRubrica, llegirDocx, migrarRubriques, rubriquesDelCurs, llegirRubrica, nomPerCercar, normalitzarEscenari, resumImportat, trimestresAmbImportats, type RubricaImportada,
 } from './rubriquesWord'
 import { evidenciesScenaris, resumTrimestre, type ExportScenaris } from './scenaris'
 
@@ -140,12 +140,12 @@ describe('qué se guarda', () => {
     expect(escenarisAGuardar(r, { 1: { nom: 'Inventat' }, 3: { ometre: true } }).map((e) => e.nom)).toEqual(['Inventat', 'Gutenberg'])
   })
   it('escenarios a mano: crear, renombrar sin perder notas, quitar solo los que no tienen rúbrica', () => {
-    const nou = editarEscenaris(undefined, 'a1', 1, { 1: 'gaudi', 2: '', 3: '' }, '2026-12-04T10:00:00Z')!
-    expect(nou).toMatchObject({ id: 'a1:1', origen: 'manual', escenaris: [{ torn: 1, nom: 'Antoni Gaudí', notes: {} }] })
+    const nou = editarEscenaris(undefined, 'c26', 'a1', 1, { 1: 'gaudi', 2: '', 3: '' }, '2026-12-04T10:00:00Z')!
+    expect(nou).toMatchObject({ id: 'c26:a1:1', cursoId: 'c26', origen: 'manual', escenaris: [{ torn: 1, nom: 'Antoni Gaudí', notes: {} }] })
     const amb: RubricaImportada = { ...nou, origen: 'word', escenaris: [{ torn: 1, nom: 'Gutenberg', notes: { 'word:1': 3 } }, { torn: 2, nom: 'Marie Curie', notes: {} }] }
-    const ed = editarEscenaris(amb, 'a1', 1, { 1: '', 2: '', 3: 'Coco Chanel' }, 'x')!
+    const ed = editarEscenaris(amb, 'c26', 'a1', 1, { 1: '', 2: '', 3: 'Coco Chanel' }, 'x')!
     expect(ed.escenaris).toEqual([{ torn: 1, nom: 'Gutenberg', notes: { 'word:1': 3 } }, { torn: 3, nom: 'Coco Chanel', notes: {} }])
-    expect(editarEscenaris(undefined, 'a1', 2, { 1: ' ' }, 'x')).toBeNull()
+    expect(editarEscenaris(undefined, 'c26', 'a1', 2, { 1: ' ' }, 'x')).toBeNull()
   })
 })
 
@@ -160,7 +160,7 @@ const exp: ExportScenaris = {
   informes: [{ alumneId: 's1', trimestreId: 't1', estat: 'esborrany', texteCompartit: 'Comentari fictici.', texteFamilies: null }],
 }
 const importada = (trimestre: 1 | 2 | 3): RubricaImportada => ({
-  id: idRubrica('a1', trimestre), alumnoId: 'a1', trimestre, origen: 'word', fitxer: 'ARNAU/Rubrica.docx', importat: '2026-12-04T09:00:00Z',
+  id: idRubrica('c26', 'a1', trimestre), cursoId: 'c26', alumnoId: 'a1', trimestre, origen: 'word', fitxer: 'ARNAU/Rubrica.docx', importat: '2026-12-04T09:00:00Z',
   indicadors: [
     { id: 'word:1', codi: '1', texte: 'Indicador fictici un.', bloc: 'A1', blocTitol: 'BLÒC U', area: 'A', areaTitol: 'ÀREA' },
     { id: 'word:2', codi: '2', texte: 'Indicador fictici dus.', bloc: 'A1', blocTitol: 'BLÒC U', area: 'A', areaTitol: 'ÀREA' },
@@ -200,6 +200,30 @@ describe('trimestres importados y enlace', () => {
     expect(fontSync).toMatch(/'rubriquesScenaris'/)
     expect(fontDb).toMatch(/rubriquesScenaris: 'id'/)
     expect(fontEnllac).not.toMatch(/guardarRubriques|borrarRubrica/)
+  })
+})
+
+describe('curso escolar en el id (decisión 0037)', () => {
+  it('el T1 del curso que viene no pisa el de este', () => {
+    expect(idRubrica('c27', 'a1', 1)).not.toBe(idRubrica('c26', 'a1', 1))
+    const dos = [importada(1), { ...importada(1), id: idRubrica('c27', 'a1', 1), cursoId: 'c27' }]
+    expect(rubriquesDelCurs(dos, 'c26').map((r) => r.id)).toEqual(['c26:a1:1'])
+    expect(rubriquesDelCurs(dos, 'c27').map((r) => r.id)).toEqual(['c27:a1:1'])
+  })
+  it('migra las filas antiguas al curso del alumno, de forma determinista; sin nada que migrar, null', () => {
+    const vella = (t: 1 | 2 | 3, importat = '2026-12-04T09:00:00Z'): RubricaImportada => {
+      const { cursoId: _, ...r } = importada(t)
+      return { ...r, id: `a1:${t}`, importat }
+    }
+    const m = migrarRubriques([vella(1), vella(2), importada(3)], (r) => cursoDeRubrica(r, [{ id: 'c26', anyo: '2026-27' }, { id: 'c27', anyo: '2027-28' }], [{ id: 'a1', cursoId: 'c27' }], 'c27'))!
+    expect(m.map((r) => [r.id, r.cursoId]).sort()).toEqual([['c26:a1:1', 'c26'], ['c26:a1:2', 'c26'], ['c26:a1:3', 'c26']])
+    expect(migrarRubriques(m, () => 'x')).toBeNull()
+    // Sin curso de ese año: el del alumno.
+    expect(cursoDeRubrica({ importat: '2024-10-01T00:00:00Z', alumnoId: 'a1' }, [{ id: 'c26', anyo: '2026-27' }], [{ id: 'a1', cursoId: 'c26' }], 'x')).toBe('c26')
+    // Si un aparato ya la migró y otro trae la vieja, se queda una sola fila (la más reciente).
+    const dup = migrarRubriques([importada(1), vella(1, '2026-12-05T09:00:00Z')], () => 'c26')!
+    expect(dup).toHaveLength(1)
+    expect(dup[0].importat).toBe('2026-12-05T09:00:00Z')
   })
 })
 

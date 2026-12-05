@@ -12,12 +12,12 @@ import { Card, Empty } from './ui'
 
 export function FichaScenaris({ alumnoId }: { alumnoId: string }) {
   const { t } = useI18n()
-  const { exp, dalumne } = useScenaris()
-  const { rubriquesScenaris, borrarRubrica } = useStore()
+  const { exp, dalumne, anteriors } = useScenaris()
+  const { rubriquesScenaris, borrarRubrica, curso } = useStore()
   const [editant, setEditant] = useState<1 | 2 | 3 | null>(null)
   const d = dalumne(alumnoId)
   const amb = d.trimestres.filter((r) => r.escenaris.length || r.informe)
-  const propis = rubriquesScenaris.filter((r) => r.alumnoId === alumnoId)
+  const propis = rubriquesScenaris.filter((r) => r.alumnoId === alumnoId && r.cursoId === curso.id)
   // Trimestres que se pueden editar a mano: los que el enlace no tiene con escenarios (si no, gana el enlace).
   const ambEnllac = new Set(d.trimestres.filter((r) => !r.importat && r.escenaris.length).map((r) => r.trimestre.numero))
   const lliures = ([1, 2, 3] as const).filter((n) => !ambEnllac.has(n))
@@ -54,6 +54,12 @@ export function FichaScenaris({ alumnoId }: { alumnoId: string }) {
             onEditar={r.importat ? () => setEditant(n) : undefined}
             onEliminar={r.importat && guardada ? () => { if (window.confirm(t.eliminarImportatAvis)) borrarRubrica(guardada.id) } : undefined} />
       })}
+      {anteriors(alumnoId).map((a) => (
+        <details key={a.curs} className="rounded-2xl border border-line bg-surface">
+          <summary className="min-h-12 cursor-pointer px-4 py-3 font-semibold">{t.corsAnterior} {a.curs}</summary>
+          <div className="space-y-3 p-3">{a.trimestres.map((r) => <Trimestre key={r.trimestre.id} r={r} ocult={false} />)}</div>
+        </details>
+      ))}
     </div>
   )
 }
@@ -112,11 +118,11 @@ function EditorEscenaris({ alumnoId, trimestre, triables, onTrimestre, onClose }
   alumnoId: string; trimestre: 1 | 2 | 3; triables?: (1 | 2 | 3)[]; onTrimestre?: (n: 1 | 2 | 3) => void; onClose: () => void
 }) {
   const { t } = useI18n()
-  const { rubriquesScenaris, guardarRubriques, borrarRubrica } = useStore()
-  const prev = rubriquesScenaris.find((r) => r.id === idRubrica(alumnoId, trimestre))
+  const { rubriquesScenaris, guardarRubriques, borrarRubrica, curso } = useStore()
+  const prev = rubriquesScenaris.find((r) => r.id === idRubrica(curso.id, alumnoId, trimestre))
   const [noms, setNoms] = useState<Record<number, string>>(() => Object.fromEntries([1, 2, 3].map((k) => [k, prev?.escenaris.find((e) => e.torn === k)?.nom ?? ''])))
   const enregistrar = () => {
-    const nova = editarEscenaris(prev, alumnoId, trimestre, noms, new Date().toISOString())
+    const nova = editarEscenaris(prev, curso.id, alumnoId, trimestre, noms, new Date().toISOString())
     if (nova && nova.escenaris.length) guardarRubriques([nova])
     else if (prev) borrarRubrica(prev.id)
     onClose()

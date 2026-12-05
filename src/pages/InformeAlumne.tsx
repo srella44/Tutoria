@@ -4,7 +4,7 @@
 import clsx from 'clsx'
 import { ArrowLeft, Check, Copy, Sparkles, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { AjudaIA } from '../components/AjudaIA'
 import { SemblantA, type SeccioActual } from '../components/SemblantA'
 import { Card, PageHeader } from '../components/ui'
@@ -24,11 +24,13 @@ const boto = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl 
 
 export function InformeAlumne() {
   const { trimestre: tp, id } = useParams()
+  const [params] = useSearchParams()
+  const cursoId = params.get('curs') ?? undefined
   const trimestre = Number(tp) as 1 | 2 | 3
-  const d = useInforme([1, 2, 3].includes(trimestre) ? trimestre : 1)
+  const d = useInforme([1, 2, 3].includes(trimestre) ? trimestre : 1, cursoId)
   const alumno = d.alumnosActivos.find((a) => a.id === id)
   if (![1, 2, 3].includes(trimestre) || !alumno) return <Navigate to={`/informe?t=${trimestre || 1}`} replace />
-  return <Fitxa key={`${d.informe.id}|${alumno.id}`} trimestre={trimestre} alumnoId={alumno.id} />
+  return <Fitxa key={`${d.informe.id}|${alumno.id}`} trimestre={trimestre} alumnoId={alumno.id} cursoId={cursoId} />
 }
 
 /** Valores del alumno con escritura diferida: el store (cifrado) se actualiza tras una pausa y al salir. */
@@ -57,9 +59,11 @@ function useValorsDiferits(alumnoId: string, deStore: ValorsAlumne | undefined, 
   return { valors, canviar, buidar }
 }
 
-function Fitxa({ trimestre, alumnoId }: { trimestre: 1 | 2 | 3; alumnoId: string }) {
+function Fitxa({ trimestre, alumnoId, cursoId }: { trimestre: 1 | 2 | 3; alumnoId: string; cursoId?: string }) {
   const { t } = useI18n()
-  const d = useInforme(trimestre)
+  const d = useInforme(trimestre, cursoId)
+  // Curso anterior: historial, solo lectura (se puede copiar).
+  const llegir = d.historic
   const estil = useEstil()
   const sc = useScenaris()
   const alumno = d.alumnosActivos.find((a) => a.id === alumnoId)!
@@ -112,10 +116,11 @@ function Fitxa({ trimestre, alumnoId }: { trimestre: 1 | 2 | 3; alumnoId: string
   return (
     <>
       <PageHeader title={nom} amplio right={
-        <Link to={`/informe?t=${trimestre}`} className="flex min-h-12 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-accent"><ArrowLeft size={18} aria-hidden />{t.informeTrim} T{trimestre}</Link>
+        <Link to={`/informe?t=${trimestre}${llegir ? `&curs=${d.curso.id}` : ''}`} className="flex min-h-12 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-accent"><ArrowLeft size={18} aria-hidden />{t.informeTrim} T{trimestre}{llegir ? ` · ${d.curso.anyo}` : ''}</Link>
       } />
       <div className="mx-auto max-w-3xl space-y-3 px-4 py-4">
         <Card className="flex flex-wrap items-center gap-2 p-3">
+          {!llegir && <>
           <span className="text-sm font-semibold text-muted">{t.genereAlumne}</span>
           <div role="radiogroup" aria-label={t.genereAlumne} className="flex gap-1">
             {(['f', 'm'] as const).map((g) => (
@@ -123,8 +128,10 @@ function Fitxa({ trimestre, alumnoId }: { trimestre: 1 | 2 | 3; alumnoId: string
                 className={clsx('min-h-12 rounded-xl px-4 text-sm font-semibold', genere === g ? 'bg-accent text-on-accent' : 'border border-line bg-surface')}>{g === 'f' ? t.alumna : t.alumneM}</button>
             ))}
           </div>
+          </>}
+          {llegir && <span className="text-sm font-semibold text-muted">{t.historiau} · {d.curso.anyo}</span>}
           <div className="ml-auto flex flex-wrap gap-2">
-            <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { buidar(); setSemblant('') }}><Users size={16} aria-hidden />{t.semblantA}</button>
+            {!llegir && <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { buidar(); setSemblant('') }}><Users size={16} aria-hidden />{t.semblantA}</button>}
             <button type="button" className={clsx(boto, 'bg-accent text-on-accent')} onClick={copiarTot}><Copy size={16} aria-hidden />{copiat === 'tot' ? t.copiat : t.copiarTot}</button>
           </div>
         </Card>
@@ -158,24 +165,24 @@ function Fitxa({ trimestre, alumnoId }: { trimestre: 1 | 2 | 3; alumnoId: string
       <Card key={c.clau} className={clsx('space-y-2 p-3', fet && 'border-ok')}>
         <div className="flex items-start justify-between gap-2">
           <label htmlFor={`tx-${c.clau}`} className={clsx('pt-1 font-bold', c.seccio?.nivell === 3 && 'text-sm')}>{titolCamp(c)}</label>
-          <button type="button" aria-pressed={fet} onClick={() => { buidar(); d.marcarFet(alumnoId, c.clau, !fet); if (!fet && text.trim()) aprendre(c) }}
-            className={clsx(boto, fet ? 'bg-ok text-white' : 'border border-line bg-surface')}><Check size={16} aria-hidden />{t.fet}</button>
+          {!llegir && <button type="button" aria-pressed={fet} onClick={() => { buidar(); d.marcarFet(alumnoId, c.clau, !fet); if (!fet && text.trim()) aprendre(c) }}
+            className={clsx(boto, fet ? 'bg-ok text-white' : 'border border-line bg-surface')}><Check size={16} aria-hidden />{t.fet}</button>}
         </div>
-        <textarea id={`tx-${c.clau}`} value={text} onChange={(e) => canviar(c.clau, e.target.value)} rows={c.seccio?.format === 'destacat' ? 2 : 4}
+        <textarea id={`tx-${c.clau}`} value={text} readOnly={llegir} onChange={(e) => canviar(c.clau, e.target.value)} rows={c.seccio?.format === 'destacat' ? 2 : 4}
           placeholder={pistaCamp(c)} className="w-full rounded-xl border border-line bg-bg p-3 text-base leading-relaxed" />
         <div className="flex flex-wrap gap-2">
-          <AjudaIA gran permetBuit senseSalut etiqueta={t.brolhonIA} text={pet.text} context={pet.context} tasques={['seccio', 'corregir']}
-            onAplicar={(x) => { acceptats.current.add(c.clau); canviar(c.clau, x) }} />
-          <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { buidar(); setSemblant(seccio) }}><Users size={16} aria-hidden />{t.semblantA}</button>
+          {!llegir && <AjudaIA gran permetBuit senseSalut etiqueta={t.brolhonIA} text={pet.text} context={pet.context} tasques={['seccio', 'corregir']}
+            onAplicar={(x) => { acceptats.current.add(c.clau); canviar(c.clau, x) }} />}
+          {!llegir && <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { buidar(); setSemblant(seccio) }}><Users size={16} aria-hidden />{t.semblantA}</button>}
           {text.trim() && <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { void navigator.clipboard?.writeText(text.trim()); setCopiat(c.clau) }}>
             <Copy size={16} aria-hidden />{copiat === c.clau ? t.copiat : t.copiar}</button>}
-          {c.seccio?.prefill === 'scenaris' && scenaris && (
+          {!llegir && c.seccio?.prefill === 'scenaris' && scenaris && (
             <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => {
               const s = textScenaris(scenaris.escenaris)
               if (s) canviar(c.clau, text.trim() ? `${text.trim()}\n${s}` : s)
             }}><Sparkles size={16} aria-hidden />{t.dsScenaris}</button>
           )}
-          {c.seccio?.prefill === 'assistencia' && (
+          {!llegir && c.seccio?.prefill === 'assistencia' && (
             <span className="flex items-center gap-1">
               <input type="number" min={0} inputMode="numeric" value={faltes} onChange={(e) => setFaltes(e.target.value)} aria-label={t.faltes} placeholder={t.faltes}
                 className="h-12 w-24 rounded-xl border border-line bg-bg px-2 text-base" />

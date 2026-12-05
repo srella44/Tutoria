@@ -8,7 +8,7 @@ import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, res
 import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type ActaAvaloracio } from './types'
 import { CONFIG_ESTIL, type AlumnePassat, type ConfigEstil, type ExempleEstil } from '../lib/estil/tipus'
 import type { ValorsAlumne } from '../lib/informe/tipus'
-import type { RubricaImportada } from '../lib/rubriquesWord'
+import { cursoDeRubrica, migrarRubriques, type RubricaImportada } from '../lib/rubriquesWord'
 
 interface Store {
   /** 'guardado': en IndexedDB · 'memoria': el navegador no deja guardar */
@@ -637,6 +637,12 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   usePersistir('rubriquesScenaris', rubriquesScenaris, guardar)
   const guardarRubriques = (nous: RubricaImportada[]) => setRubriques((items) => nous.reduce(upsert, items))
   const borrarRubrica = (id: string) => setRubriques((items) => items.filter((x) => x.id !== id))
+  // Decisión 0037: las rúbricas guardadas sin curso escolar (o que llegan así de otro aparato) pasan al id con curso.
+  // Se hace aquí, ya descifradas (el id forma parte del contexto del cifrado); los ids viejos se borran y se sincroniza.
+  useEffect(() => {
+    const m = migrarRubriques(rubriquesScenaris, (r) => cursoDeRubrica(r, cursos, alumnos, curso.id))
+    if (m) setRubriques(m)
+  }, [rubriquesScenaris, cursos, alumnos, curso.id])
   return (
     <StoreCtx.Provider
       value={{

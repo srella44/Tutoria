@@ -817,6 +817,9 @@ const oc = {
   marcaAlumne: 'nòm der alumne',
   marcaNom: 'aute nòm',
   passarCorsVienent: 'Passar ath cors vienent',
+  corsAnterior: 'Cors',
+  corsActuau: 'actuau',
+  historiau: 'Istoric',
 }
 
 export type Dict = typeof oc
@@ -1632,6 +1635,9 @@ const es: Dict = {
   marcaAlumne: 'nombre del alumno',
   marcaNom: 'otro nombre',
   passarCorsVienent: 'Pasar al curso siguiente',
+  corsAnterior: 'Curso',
+  corsActuau: 'actual',
+  historiau: 'Historial',
 }
 
 export const tipoLabel: Record<Lang, Record<TipoRegistro, string>> = {

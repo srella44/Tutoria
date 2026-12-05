@@ -8,7 +8,8 @@ import { createPortal } from 'react-dom'
 import { useStore } from '../data/store'
 import { anonimizar, personesDe, reidentificar } from '../lib/anonimizar'
 import { cercarPassats, prepararAdaptacio, suggerirSemblants, textDe, trossosSalut, type Genere } from '../lib/estil/passats'
-import { nomSeccio } from '../lib/estil/seccions'
+import { clauDeCamp, nomSeccio } from '../lib/estil/seccions'
+import { totsElsCamps } from '../lib/informe/model'
 import type { AlumnePassat } from '../lib/estil/tipus'
 import { demanarIADetall, ErrorIA } from '../lib/ia'
 import { useI18n } from '../lib/i18n'
@@ -27,6 +28,28 @@ export function TextAmbSalut({ text }: { text: string }) {
         : <span key={i}>{x.t}</span>)}
     </p>
   )
+}
+
+/** Textos del mismo alumno en cursos anteriores (informes por sección y observación del acta), como «alumne passat». */
+function historicAlumne(alumne: { id: string; nom: string }, st: Pick<ReturnType<typeof useStore>, 'curso' | 'cursos' | 'informes' | 'informesAlumnes' | 'actesAvaloracio'>): AlumnePassat[] {
+  const out: AlumnePassat[] = []
+  const anyo = (id: string) => st.cursos.find((c) => c.id === id)?.anyo
+  for (const inf of st.informes.filter((i) => i.cursoId !== st.curso.id)) {
+    const f = st.informesAlumnes.find((x) => x.id === `${inf.id}|${alumne.id}`)
+    if (!f) continue
+    const seccions = totsElsCamps(inf.mode, undefined, inf.seccions).filter((c) => c.tipus === 'text').flatMap((c) => {
+      const v = f.valors[c.clau]?.v
+      if (typeof v !== 'string' || !v.trim() || c.tipus !== 'text') return []
+      const k = clauDeCamp(c)
+      return [{ seccio: k.seccio, votz: k.votz, text: v.trim() }]
+    })
+    if (seccions.length) out.push({ id: `inf:${inf.id}`, nom: alumne.nom, curs: anyo(inf.cursoId), trimestre: inf.trimestre, font: 'qualitatiu', seccions, alumnoId: alumne.id, t: 0 })
+  }
+  for (const a of st.actesAvaloracio.filter((x) => x.cursoId !== st.curso.id)) {
+    const obs = a.alumnes[alumne.id]?.obs?.trim()
+    if (obs) out.push({ id: `acta:${a.id}`, nom: alumne.nom, curs: anyo(a.cursoId), trimestre: a.trimestre, font: 'acta', seccions: [{ seccio: 'acta-alumne', votz: 'mestre', text: obs }], alumnoId: alumne.id, t: 0 })
+  }
+  return out.sort((a, b) => (b.curs ?? '').localeCompare(a.curs ?? '') || (b.trimestre ?? 0) - (a.trimestre ?? 0))
 }
 
 const etiqueta = (p: AlumnePassat) => [p.curs, p.classa, p.trimestre ? `T${p.trimestre}` : ''].filter(Boolean).join(' · ')
@@ -53,6 +76,8 @@ export function SemblantA({ alumne, genere, classa, seccions, seccio, consulta, 
   const resultats = useMemo(() => (q.trim() ? cercarPassats(propis, q, seccio).slice(0, 30) : []), [q, propis, seccio])
   const suggeriments = useMemo(() => suggerirSemblants(propis, consulta, { seccio, k: 5 }), [propis, consulta, seccio])
   const actual = seccio ? seccions.find((s) => s.seccio === seccio) : undefined
+  // Decisión 0037: los informes y actas de este mismo alumno en cursos escolares anteriores (historial).
+  const historic = useMemo(() => historicAlumne(alumne, st).filter((p) => !seccio || p.seccions.some((s) => s.seccio === seccio)), [alumne, st, seccio])
   const altres = useMemo(() => [...st.alumnos.map((a) => `${a.nombre} ${a.apellidos}`.trim()), ...st.contactos.map((c) => c.nombre), ...st.profesionales.map((p) => p.nombre)], [st.alumnos, st.contactos, st.profesionales])
 
   const adaptacio = (p: AlumnePassat, s: SeccioActual, text: string) => prepararAdaptacio({
@@ -75,6 +100,18 @@ export function SemblantA({ alumne, genere, classa, seccions, seccio, consulta, 
             <Search size={18} className="text-muted" aria-hidden />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.cercarNom} aria-label={t.cercarNom} className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none" />
           </label>
+          {historic.length > 0 && (
+            <div>
+              <h3 className="px-1 pb-1 text-xs font-bold uppercase tracking-wide text-muted">{t.historiau}</h3>
+              <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+                {historic.map((p) => (
+                  <li key={p.id}><button type="button" onClick={() => setTriat(p)} className={clsx('flex min-h-12 w-full flex-col items-start px-3 py-2 text-left', triat?.id === p.id && 'bg-accent-soft')}>
+                    <span className="font-semibold">{p.nom}</span><span className="text-xs text-muted">{etiqueta(p)}</span>
+                  </button></li>
+                ))}
+              </ul>
+            </div>
+          )}
           {!st.alumnesPassats.length && <p className="rounded-xl bg-surface p-3 text-sm text-muted">{t.capAlumnePassat}</p>}
           {resultats.length > 0 && (
             <ul className="divide-y divide-line rounded-xl border border-line bg-surface">

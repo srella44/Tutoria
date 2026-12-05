@@ -2,14 +2,15 @@
 import { useMemo } from 'react'
 import { darrerTrimestreAmbDades, descargarScenaris, emparellar, ErrorScenaris, resumTrimestre, scenarisDe, type ExportScenaris } from '../lib/scenaris'
 import { useI18n } from '../lib/i18n'
-import { combinarTrimestres, NOMS_TRIMESTRE, trimestresAmbImportats, type ResumAmbOrigen } from '../lib/rubriquesWord'
+import { combinarTrimestres, NOMS_TRIMESTRE, resumImportat, rubriquesDelCurs, trimestresAmbImportats, type ResumAmbOrigen } from '../lib/rubriquesWord'
 import { useStore } from './store'
 
 export function useScenaris() {
   const { t, lang } = useI18n()
-  const { enllacScenaris, guardarEnllacScenaris, dadesScenaris, guardarDadesScenaris, assignacionsScenaris, assignarScenaris, alumnosActivos, rubriquesScenaris } = useStore()
+  const { enllacScenaris, guardarEnllacScenaris, dadesScenaris, guardarDadesScenaris, assignacionsScenaris, assignarScenaris, alumnosActivos, rubriquesScenaris, curso, cursos } = useStore()
   const nomTrimestre = (n: 1 | 2 | 3) => NOMS_TRIMESTRE[lang][n]
   const exp = dadesScenaris?.exportacio
+  const delCurs = useMemo(() => rubriquesDelCurs(rubriquesScenaris, curso.id), [rubriquesScenaris, curso.id])
   const emp = useMemo(() => (exp ? emparellar(exp, alumnosActivos, assignacionsScenaris) : null), [exp, alumnosActivos, assignacionsScenaris])
 
   const missatge = (e: unknown) => {
@@ -46,14 +47,15 @@ export function useScenaris() {
   const dalumne = (alumnoId: string): { sid: string | null; trimestres: ResumAmbOrigen[] } => {
     const sid = exp && emp ? scenarisDe(emp.resolts, alumnoId) ?? null : null
     const enllac = exp && sid ? exp.trimestres.map((tr) => resumTrimestre(exp, sid, tr.id)).filter((r) => r !== null) : []
-    const importats = rubriquesScenaris.filter((r) => r.alumnoId === alumnoId)
+    // Solo las del curso escolar activo; las de otros cursos son historial (`anteriors`).
+    const importats = delCurs.filter((r) => r.alumnoId === alumnoId)
     return { sid, trimestres: combinarTrimestres(enllac, importats, nomTrimestre, exp?.trimestres) }
   }
 
   /** Trimestres para elegir: los del enlace y los importados. Por defecto, el último con datos. */
-  const trimestres = trimestresAmbImportats(exp?.trimestres ?? [], rubriquesScenaris, nomTrimestre)
+  const trimestres = trimestresAmbImportats(exp?.trimestres ?? [], delCurs, nomTrimestre)
   const darrerAmbDades = () => {
-    const ambImportat = new Set(rubriquesScenaris.filter((r) => r.escenaris.length).map((r) => r.trimestre))
+    const ambImportat = new Set(delCurs.filter((r) => r.escenaris.length).map((r) => r.trimestre))
     const delEnllac = exp ? darrerTrimestreAmbDades(exp) : undefined
     const ambDades = !!delEnllac && !!exp && (exp.participacions.some((p) => p.trimestreId === delEnllac.id && Object.values(p.notes).some((v) => typeof v === 'number'))
       || exp.informes.some((i) => i.trimestreId === delEnllac.id))
@@ -61,5 +63,16 @@ export function useScenaris() {
     return trimestres.find((x) => x.numero === n) ?? delEnllac ?? trimestres[trimestres.length - 1]
   }
 
-  return { enllac: enllacScenaris, exp, emp, sincronizar, desconnectar, dalumne, assignarScenaris, trimestres, darrerAmbDades, rubriques: rubriquesScenaris }
+  /** Historial (decisión 0037): trimestres importados de cursos escolares anteriores, del más reciente al más antiguo. */
+  const anteriors = (alumnoId: string): { curs: string; trimestres: ResumAmbOrigen[] }[] => {
+    const per = new Map<string, ResumAmbOrigen[]>()
+    for (const r of rubriquesScenaris.filter((x) => x.alumnoId === alumnoId && x.cursoId && x.cursoId !== curso.id)) {
+      const tr = { id: `word-${r.cursoId}-${r.trimestre}`, numero: r.trimestre, nom: nomTrimestre(r.trimestre), mode: 'rubrica' as const, barrat: true }
+      per.set(r.cursoId!, [...(per.get(r.cursoId!) ?? []), resumImportat(r, tr)])
+    }
+    return [...per.entries()].map(([id, trimestres]) => ({ curs: cursos.find((c) => c.id === id)?.anyo ?? '—', trimestres: trimestres.sort((a, b) => a.trimestre.numero - b.trimestre.numero) }))
+      .sort((a, b) => b.curs.localeCompare(a.curs))
+  }
+
+  return { anteriors, enllac: enllacScenaris, exp, emp, sincronizar, desconnectar, dalumne, assignarScenaris, trimestres, darrerAmbDades, rubriques: rubriquesScenaris }
 }

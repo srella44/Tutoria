@@ -3,6 +3,7 @@
 import clsx from 'clsx'
 import { ChevronRight, ClipboardList, FileText, Palette } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { SelectorCurs } from '../components/SelectorCurs'
 import { Card, PageHeader } from '../components/ui'
 import { nomAlumne, trimestreDe, useInforme } from '../data/useInforme'
 import { ambText, totsElsCamps } from '../lib/informe/model'
@@ -15,7 +16,9 @@ export function Informe() {
   const [params, setParams] = useSearchParams()
   const tp = Number(params.get('t'))
   const trimestre = ([1, 2, 3].includes(tp) ? tp : trimestreDe()) as 1 | 2 | 3
-  const d = useInforme(trimestre)
+  const cursParam = params.get('curs') ?? undefined
+  const d = useInforme(trimestre, cursParam)
+  const q = (n: number, curs = cursParam) => `?t=${n}${curs && curs !== d.cursos.find((c) => c.estado === 'activo')?.id ? `&curs=${curs}` : ''}`
   const camps = totsElsCamps(d.informe.mode, undefined, d.seccions).filter((c) => c.tipus === 'text')
   const alumnes = [...d.alumnosActivos].sort((a, b) => nomAlumne(a).localeCompare(nomAlumne(b)))
 
@@ -25,13 +28,14 @@ export function Informe() {
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-4">
         <div role="tablist" className="grid grid-cols-3 gap-2">
           {([1, 2, 3] as const).map((n) => (
-            <button key={n} role="tab" aria-selected={n === trimestre} onClick={() => setParams({ t: String(n) }, { replace: true })}
+            <button key={n} role="tab" aria-selected={n === trimestre} onClick={() => setParams(new URLSearchParams(q(n)), { replace: true })}
               className={clsx('min-h-12 rounded-xl text-sm font-bold', n === trimestre ? 'bg-accent text-on-accent' : 'border border-line bg-surface')}>T{n}</button>
           ))}
         </div>
-        <p className="text-sm text-muted">{t.informeIntroSimple}</p>
+        <SelectorCurs valor={d.curso.id} onCanvi={(c) => setParams(new URLSearchParams(q(trimestre, c)), { replace: true })} />
+        <p className="text-sm text-muted">{d.historic ? `${t.historiau} · ${d.curso.anyo}` : t.informeIntroSimple}</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          <Link to={`/avaloracion?t=${trimestre}`} className={enllac}><ClipboardList size={18} aria-hidden className="text-accent" />{t.sessionAval}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden /></Link>
+          <Link to={`/avaloracion${q(trimestre)}`} className={enllac}><ClipboardList size={18} aria-hidden className="text-accent" />{t.sessionAval}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden /></Link>
           <Link to="/estil" className={enllac}><Palette size={18} aria-hidden className="text-accent" />{t.estil}<ChevronRight size={16} className="ml-auto text-muted" aria-hidden /></Link>
         </div>
         <Card className="divide-y divide-line p-0">
@@ -41,7 +45,7 @@ export function Informe() {
             const fetes = (d.fila(a.id)?.fets ?? []).filter((k) => camps.some((c) => c.clau === k)).length
             const complet = fetes === camps.length && camps.length > 0
             return (
-              <Link key={a.id} to={`/informe/${trimestre}/${a.id}`} className="flex min-h-14 items-center gap-3 px-4 py-2">
+              <Link key={a.id} to={`/informe/${trimestre}/${a.id}${q(trimestre).replace(/^\?t=\d/, '').replace(/^&/, '?')}`} className="flex min-h-14 items-center gap-3 px-4 py-2">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{nomAlumne(a)}</span>
                   <span className="block text-xs text-muted">{t.redactades.replace('{n}', String(redactades)).replace('{m}', String(camps.length))} · {t.fetes.replace('{n}', String(fetes))}</span>

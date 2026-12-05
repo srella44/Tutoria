@@ -5,6 +5,7 @@ import { cifrar, descifrar, generarLlaveDispositivo, type AccesoPin, type Candad
 import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
 import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
+import { cursoDeRubrica, migrarRubriques } from '../lib/rubriquesWord'
 import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, ActaAvaloracio } from './types'
 import type { AlumnePassat, ConfigEstil, ExempleEstil } from '../lib/estil/tipus'
 import type { LotInformes } from '../lib/colaInformes'
@@ -97,6 +98,20 @@ class TutoriaDB extends Dexie {
     this.version(8).stores({ informes: 'id', informesAlumnes: 'id', fotosInforme: 'id', enllacosInforme: 'id', plantillesInforme: 'id' })
     // Decisión 0036: fuera los enlaces de aportación, las fotos de portada y la plantilla; entran el estilo y las actas.
     this.version(9).stores({ fotosInforme: null, enllacosInforme: null, plantillesInforme: null, exemplesEstil: 'id', configEstil: 'id', alumnesPassats: 'id', actesAvaloracio: 'id' })
+    // Decisión 0037: el id de las rúbricas importadas lleva el curso escolar (`curso:alumno:trimestre`). Aquí se migran
+    // las filas sin cifrar (antes de crear el PIN); las cifradas las migra el store al abrirlas (`migrarRubriques`).
+    this.version(10).stores({ rubriquesScenaris: 'id' }).upgrade(async (tx) => {
+      const cursos = (await tx.table('cursos').toArray()).filter((c) => !c.c && typeof c.anyo === 'string')
+      const alumnos = (await tx.table('alumnos').toArray()).filter((a) => !a.c)
+      const actiu = cursos.find((c) => c.estado === 'activo')?.id ?? cursos[0]?.id
+      if (!actiu) return
+      const taula = tx.table('rubriquesScenaris')
+      const velles = (await taula.toArray()).filter((r) => !r.c && !r.cursoId && r.alumnoId)
+      const noves = migrarRubriques(velles, (r) => cursoDeRubrica(r, cursos, alumnos, actiu))
+      if (!noves) return
+      await taula.bulkDelete(velles.map((r) => r.id))
+      await taula.bulkPut(noves)
+    })
   }
 }
 
