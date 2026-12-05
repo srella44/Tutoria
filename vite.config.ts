@@ -42,12 +42,12 @@ export default defineConfig(({ mode }) => {
         // Solo sin conexión se usa la copia guardada. La API nunca se sirve desde la caché.
         workbox: {
           navigateFallback: null,
-          globIgnores: ['aportar/**'],
+          // pdf.js (decisión 0036) solo se descarga al importar informes en PDF: fuera de la precaché.
+          globIgnores: ['**/pdf-*.js', '**/pdf.worker*'],
           runtimeCaching: [
             {
-              // Ni la API, ni las páginas de Cloudflare Access (/cdn-cgi/), ni la página pública /aportar (decisión 0035)
-              // pasan por el service worker.
-              urlPattern: ({ request, url }) => request.mode === 'navigate' && !/^\/(api|cdn-cgi|aportar)(\/|$)/.test(url.pathname),
+              // Ni la API ni las páginas de Cloudflare Access (/cdn-cgi/) pasan por el service worker.
+              urlPattern: ({ request, url }) => request.mode === 'navigate' && !/^\/(api|cdn-cgi)(\/|$)/.test(url.pathname),
               handler: 'NetworkFirst',
               options: { cacheName: 'paginas', networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] } },
             },

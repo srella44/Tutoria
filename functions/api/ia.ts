@@ -6,20 +6,25 @@
 
 interface Env { AI?: Ai; IA_MODEL?: string; GEMINI_API_KEY?: string; GEMINI_MODEL?: string }
 
-export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio'
+export type Tasca = 'corregir' | 'redactar' | 'informe' | 'resumir' | 'revisar' | 'punts' | 'ordre' | 'seccio' | 'acta' | 'adaptar' | 'estil'
 // Modelo por defecto (decisión 0032: se mantiene tras compararlo; el mejor aranés probado). IA_MODEL permite probar,
 // SIN tocar código, otro modelo de la asignación gratuita; solo de esta lista, para no gastar neuronas de más por error.
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 const MODELS_PERMESI = new Set([MODEL, '@cf/google/gemma-3-12b-it', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/openai/gpt-oss-20b'])
 // Tope de salida por tarea: la salida es lo que más neuronas gasta (decisión 0032).
-const MAX_TOKENS: Record<string, number> = { seccio: 500, informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600 }
+const MAX_TOKENS: Record<string, number> = { seccio: 500, informe: 900, resumir: 500, punts: 400, ordre: 400, revisar: 600, acta: 500, adaptar: 700, estil: 800 }
 const MAX = 6000
+// Contexto (decisión 0036): con ejemplos de estilo y guía cabe más para Gemini; Workers AI recibe menos (ver `contextReserva`).
+export const MAX_CONTEXT = 9000
+export const MAX_CONTEXT_RESERVA = 4500
+/** Cabecera del bloque de ejemplos de estilo en el contexto (la pone el dispositivo). */
+export const CAP_EXEMPLES = 'Exemples der estil deth tutor (non copiar contengut):'
 const json = (datos: unknown, status = 200) => new Response(JSON.stringify(datos), { status, headers: { 'content-type': 'application/json' } })
 
 const ARANES = `Escriu sempre en aranés dera Val d'Aran (normativa der Institut d'Estudis Aranesi), non en catalan, castelhan ni occitan generau.
 Formes de referéncia (glossari de Prètzhèt Digitau): eth/era/es (articles), deth/dera/des, ath/ara/as, damb, aguest/aguesta, sonque, entà, dempús, aué, deman, veir, gésser (ges, gesserà), ahíger, trèir, eliminar, enregistrar, brolhon, hèsta, hèt, compde, taula, colomna, capçalera, contrasenha, corrèu electronic, amassada, familha, alumne/alumna, mèstre/mèstra. Non: apondre, escafar, après, festiu, surt, eixir, fet, tabla, entèsta, compte, véder.
 Evita aguesti catalanismes e castelhanismes: «Ath delà» (en sòn lòc: «A mès»), «Atau meteis» («Tanben»), «Encoratjatz» («Animatz»), «Cordialament» (arren), «fet» o «fèt» («hèt»), «véder» («veir»), «pantalla» («pantalha»), «descarregar» («baishar»).
-Es marques entre claudàtors ([ALUMNE 1], [FAMILHA 1], [PROFESSIONAU 1], [MÈSTRE], [TELEFÒN], [CORRÈU]) son noms amagats: copia-les exactament, sense cambiar-les ni traduir-les.`
+Es marques entre claudàtors ([ALUMNE 1], [ALUMNE], [ALUMNE_A], [NÒM], [FAMILHA 1], [PROFESSIONAU 1], [MÈSTRE], [TELEFÒN], [CORRÈU]) son noms amagats: copia-les exactament, sense cambiar-les ni traduir-les.`
 
 const LIMITS = `Regles: non inventes fets, dates, noms ni acòrds que non i sigan en tèxte. Non evalues ni diagnostiques ni metes nòtes. Se manque ua informacion importanta, non l'inventes: marca-la damb [PENDENT: ...].
 Respon sonque damb eth tèxte resultant, sense introduccions, salutacions, formules de comiat ni comentaris.`
@@ -43,6 +48,9 @@ Entrada: «• Scenaris (Prumèr trimestre): Era hèsta deth vilatge (torn 1).
 - Autonomia: a trabalhar: organizar eth sòn trabalh.»
 Sortida: «[ALUMNE 1] a participat damb ganes en escenari dera hèsta deth vilatge. Exprimís es sues idèes damb claretat. Aguest trimestre seguiram trabalhant entà qu'organize eth sòn trabalh de forma mès autonòma. A casa podetz ajudar-lo a preparar eth material deth dia de dempús.»
 \n${MELHORAR}`,
+  acta: `Redacta eth tèxte indicat en contèxte entara acta dera session d'avaloracion (eth paragraf deth grop o era observacion d'un alumne), a partir des nòtes deth tèxte e deth material de supòrt. To objectiu e professionau, en tèrça persona, frases cortes; sonque fets observables e acòrds de trabalh. Non inventes fets ni ahíges dades de salut, diagnòstics ni servicis. Es exemples d'estil son sonque entà imitar eth to.`,
+  adaptar: `Eth tèxte ei eth comentari d'un aute alumne d'un aute an. Adapta-lo entar alumne actuau seguint eth contèxte: mantén era estructura, eth to e era longitud; cambia era marca [ALUMNE_A] per [ALUMNE]; hè era concordança de genre indicada (adjectius e participis); cambia o trèi es fets que non corresponen damb es evidéncies der alumne actuau. Non ahíges fets nauèths que non sigan enes evidéncies.`,
+  estil: `Eth tèxte son exemples d'informes escrits peth madeish tutor (anonimizadi). Escriu ua guida d'estil corta (maxim 220 paraules), en aranés, entà que d'autes tèxtes sonen coma eth sòn: to e persona, longitud tipica per seccion, començaments e finaus tipics, expressions que repetís, çò qu'evite. Non copies frases senceres ni contengut d'alumnes, ni noms ni marques.`,
   seccio: `Redacta era seccion indicada en contèxte d'un informe trimestrau qualitatiu, a partir des nòtes deth tèxte (eth material de supòrt e es exemples d'estil son sonque ajuda). Respècta era persona e eth format indicadi en contèxte. To pròche e positiu, sense tecnicismes, sense nivèus numerics ni etiquetes. Sonque çò que diden es nòtes e eth material: non inventes fets.\n${MELHORAR}`,
   resumir: `Hè un resumit cort (3-5 punts) deth tèxte, damb es acòrds (qui e quan) e es causes de seguiment.`,
   punts: `Eth tèxte ei eth registre recent d'un alumne (observacions, incidéncies, comunicacions, avaloracions, amassades anteriores e acòrds pendents). Prepausa entre 4 e 6 punts a tractar ena amassada (damb era familha, er EAP o es professionaus, segons eth tipe deth context). Un punt per linha, numerat, cada un cort (maxim 15 paraules). Comence per un aspècte positiu, inclòu eth seguiment des acòrds pendents e acabe damb un punt d'acòrds e prepauses. Basa't sonque en registre (se ei buit, prepausa ua estructura basica entath tipe d'amassada indicat en context); non repetisques es punts ja previstos.`,
@@ -87,7 +95,34 @@ export function falladaHttp(status: number): Fallada {
   return status === 429 ? 'quota' : status >= 500 ? 'servidor' : 'model'
 }
 
-export interface Peticio { sistema: string; usuari: string; maxTokens: number; temperatura: number }
+export interface Peticio {
+  sistema: string
+  usuari: string
+  /** Para Workers AI (reserva): el mismo mensaje con menos ejemplos de estilo (decisión 0036). */
+  usuariReserva?: string
+  maxTokens: number
+  temperatura: number
+}
+
+/**
+ * Contexto para Workers AI: del bloque de ejemplos de estilo deja los 2 primeros y lo recorta todo a
+ * MAX_CONTEXT_RESERVA (Gemini recibe el contexto entero).
+ */
+export function contextReserva(context: string, n = 2): string {
+  const linies = context.split('\n')
+  const i = linies.findIndex((l) => l.trim() === CAP_EXEMPLES)
+  if (i >= 0) {
+    let j = i + 1
+    let vistos = 0
+    const fora: number[] = []
+    for (; j < linies.length && linies[j].trim(); j++) {
+      if (/^\d+\.\s/.test(linies[j])) vistos++
+      if (vistos > n) fora.push(j)
+    }
+    for (const k of fora.reverse()) linies.splice(k, 1)
+  }
+  return linies.join('\n').slice(0, MAX_CONTEXT_RESERVA)
+}
 
 async function cridarGemini(model: string, clau: string, p: Peticio, temps: number, fer: typeof fetch): Promise<Resultat> {
   try {
@@ -139,7 +174,7 @@ export async function demanar(env: Env, p: Peticio, o: { fer?: typeof fetch; ara
   const model = env.IA_MODEL && MODELS_PERMESI.has(env.IA_MODEL) ? env.IA_MODEL : MODEL
   try {
     const r = await env.AI.run(model as Parameters<Ai['run']>[0], {
-      messages: [{ role: 'system', content: p.sistema }, { role: 'user', content: p.usuari }],
+      messages: [{ role: 'system', content: p.sistema }, { role: 'user', content: p.usuariReserva ?? p.usuari }],
       max_tokens: p.maxTokens,
       temperature: p.temperatura,
     }) as unknown as { response?: string }
@@ -159,12 +194,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   try { cos = await request.json<typeof cos>() } catch { return json({ error: 'peticion' }, 400) }
   const tasca = cos.tasca && cos.tasca in INSTRUCCIONS ? cos.tasca : null
   const text = (cos.text ?? '').trim()
-  const context = (cos.context ?? '').trim().slice(0, 5000)
+  const context = (cos.context ?? '').trim().slice(0, MAX_CONTEXT)
   if (!tasca || !text) return json({ error: 'peticion' }, 400)
   if (text.length > MAX) return json({ error: 'massa-long' }, 413)
   // Segunda barrera: si algo se escapó de la anonimización del dispositivo, no sale hacia ningún modelo.
   if (/[\w.+-]+@[\w-]+\.[\w.-]+/.test(text + context) || /(?:\d[\s.-]?){9,}/.test(text + context)) return json({ error: 'dades-personaus' }, 422)
-  const r = await demanar(env, peticio(tasca, text, context))
+  const r = await demanar(env, { ...peticio(tasca, text, context), usuariReserva: peticio(tasca, text, contextReserva(context)).usuari })
   return 'text' in r ? json(r) : json({ error: r.error }, r.status)
 }
 

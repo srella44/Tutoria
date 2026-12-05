@@ -1,41 +1,38 @@
-// Informe trimestrau de un alumno (decisión 0035): portada (foto solo con la autorización «Fòto» en òc/tostemp; si no,
-// portada neutra), todos los campos (el tutor puede corregir lo de cualquiera), Scenaris y asistencia para rellenar,
-// Ajuda IA por sección, «Veir» el PDF y «Baishar».
+// Informe de un alumno (decisión 0036): una caja por sección con «Brolhon IA» (ejemplos del estilo del tutor +
+// evidencias del alumno, sin salud), «Semblant a…», «Copiar» y «Hèt». «Copiar tot» junta las secciones en orden para
+// pegarlas en Canva. Lo que el tutor marca como hecho se aprende como ejemplo de estilo (si no lo ha desactivado).
 import clsx from 'clsx'
-import { ArrowLeft, Camera, Download, Eye, ImageOff, Loader2, Sparkles, Trash2, TriangleAlert, X } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Sparkles, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { AjudaIA } from '../components/AjudaIA'
-import { FormulariInforme } from '../components/FormulariInforme'
+import { SemblantA, type SeccioActual } from '../components/SemblantA'
 import { Card, PageHeader } from '../components/ui'
-import { baishar, pdfAlumne, retallarFoto } from '../data/informePdf'
-import { useInforme } from '../data/useInforme'
+import { useEstil } from '../data/useEstil'
+import { nomAlumne, useInforme } from '../data/useInforme'
 import { useScenaris } from '../data/useScenaris'
+import { frasaGenere, type Genere } from '../lib/estil/passats'
+import { clauDeCamp } from '../lib/estil/seccions'
 import { peticioSeccio } from '../lib/informe/borrador'
-import { MAPA } from '../lib/informe/mapa'
-import { campsDe, type CampText } from '../lib/informe/model'
-import { nomFitxer } from '../lib/informe/textos'
+import { MAX_TEXT, totsElsCamps, type CampText } from '../lib/informe/model'
 import { frasaAssistencia, textScenaris } from '../lib/informe/seccions'
-import { NOMS_NIVELL } from '../lib/informe/model'
-import { NOM_GROP, titolCamp } from '../lib/informe/textos'
-import { GROPS, type Grop, type Nivell, type ValorsAlumne } from '../lib/informe/tipus'
-import { evidenciesScenaris } from '../lib/scenaris'
+import { pistaCamp, titolCamp } from '../lib/informe/textos'
+import type { ValorsAlumne } from '../lib/informe/tipus'
 import { useI18n } from '../lib/i18n'
 
-const boto = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold'
+const boto = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold'
 
 export function InformeAlumne() {
   const { trimestre: tp, id } = useParams()
   const trimestre = Number(tp) as 1 | 2 | 3
   const d = useInforme([1, 2, 3].includes(trimestre) ? trimestre : 1)
   const alumno = d.alumnosActivos.find((a) => a.id === id)
-  if (!d.informe || !alumno) return <Navigate to={`/informe?t=${trimestre || 1}`} replace />
+  if (![1, 2, 3].includes(trimestre) || !alumno) return <Navigate to={`/informe?t=${trimestre || 1}`} replace />
   return <Fitxa key={`${d.informe.id}|${alumno.id}`} trimestre={trimestre} alumnoId={alumno.id} />
 }
 
 /** Valores del alumno con escritura diferida: el store (cifrado) se actualiza tras una pausa y al salir. */
-function useValorsDiferits(informeId: string, alumnoId: string, deStore: ValorsAlumne | undefined, guardar: (informeId: string, c: Record<string, ValorsAlumne>) => void) {
+function useValorsDiferits(alumnoId: string, deStore: ValorsAlumne | undefined, guardar: (c: Record<string, ValorsAlumne>) => void) {
   const [locals, setLocals] = useState<ValorsAlumne>({})
   const pendents = useRef<ValorsAlumne>({})
   const temps = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -45,42 +42,38 @@ function useValorsDiferits(informeId: string, alumnoId: string, deStore: ValorsA
     if (temps.current) clearTimeout(temps.current)
     temps.current = null
     if (!Object.keys(pendents.current).length) return
-    guardarRef.current(informeId, { [alumnoId]: pendents.current })
+    guardarRef.current({ [alumnoId]: pendents.current })
     pendents.current = {}
-  }, [informeId, alumnoId])
+  }, [alumnoId])
   useEffect(() => () => buidar(), [buidar])
   const valors = useMemo(() => ({ ...deStore, ...locals }), [deStore, locals])
-  const canviar = (clau: string, v: Nivell | string | null) => {
-    const val = { v, t: Date.now(), de: 'tutor' }
+  const canviar = (clau: string, v: string) => {
+    const val = { v: v.slice(0, MAX_TEXT), t: Date.now(), de: 'tutor' }
     pendents.current[clau] = val
     setLocals((x) => ({ ...x, [clau]: val }))
     if (temps.current) clearTimeout(temps.current)
     temps.current = setTimeout(buidar, 700)
   }
-  return { valors, canviar }
+  return { valors, canviar, buidar }
 }
 
 function Fitxa({ trimestre, alumnoId }: { trimestre: 1 | 2 | 3; alumnoId: string }) {
   const { t } = useI18n()
   const d = useInforme(trimestre)
-  const informe = d.informe!
-  const alumno = d.alumnosActivos.find((a) => a.id === alumnoId)!
-  const nom = d.alumnes.find((a) => a.id === alumnoId)!.nom
-  const { valors, canviar } = useValorsDiferits(informe.id, alumnoId, d.valors[alumnoId], d.guardarValorsInforme)
-  const [filtre, setFiltre] = useState<Grop | 'tot'>('tot')
-  const [vista, setVista] = useState<string | null>(null)
-  const [ocupat, setOcupat] = useState<'veir' | 'baishar' | null>(null)
-  const [error, setError] = useState('')
-  const [faltes, setFaltes] = useState('')
+  const estil = useEstil()
   const sc = useScenaris()
+  const alumno = d.alumnosActivos.find((a) => a.id === alumnoId)!
+  const nom = nomAlumne(alumno)
+  const { valors, canviar, buidar } = useValorsDiferits(alumnoId, d.valors[alumnoId], d.guardar)
+  const [faltes, setFaltes] = useState('')
+  const [semblant, setSemblant] = useState<string | null>(null)
+  const [copiat, setCopiat] = useState<string | null>(null)
+  const acceptats = useRef(new Set<string>())
+  const genere = alumno.genere as Genere | undefined
+  const fets = new Set(d.fila(alumnoId)?.fets ?? [])
+  // Informes de escala (historial): solo sus cajas de texto Satisfaccion/Milhora.
+  const camps = useMemo(() => totsElsCamps(d.informe.mode, undefined, d.seccions).filter((c): c is CampText => c.tipus === 'text'), [d.informe.mode, d.seccions])
 
-  const fila = d.fila(alumnoId)
-  const autoritzada = alumno.autorizaciones?.foto === 'si'
-  const foto = d.foto(alumnoId)
-  const ambFoto = autoritzada && fila?.portada !== 'neutra' && !!foto
-  const camps = useMemo(() => campsDe(informe.mode, filtre === 'tot' ? GROPS : [filtre], 'tot', d.seccions), [informe.mode, filtre, d.seccions])
-
-  // Scenaris del trimestre (el mismo número de trimestre o, si no, el último con datos).
   const scenaris = useMemo(() => {
     const r = sc.dalumne(alumnoId)
     if (!r) return null
@@ -90,125 +83,108 @@ function Fitxa({ trimestre, alumnoId }: { trimestre: 1 | 2 | 3; alumnoId: string
   }, [sc.exp, alumnoId, trimestre])
 
   const textDe = (clau: string) => { const v = valors[clau]?.v; return typeof v === 'string' ? v : '' }
+  const evidencies = estil.evidencies(alumnoId, trimestre)
+  const seccionsActuals: SeccioActual[] = camps.map((c) => ({ clau: c.clau, seccio: clauDeCamp(c).seccio, titol: titolCamp(c), text: textDe(c.clau) }))
 
-  /** Material de apoyo de una caja o sección: niveles marcados de sus áreas y evidencias de Scenaris. */
-  const suport = (c: CampText): string[] => {
-    const out: string[] = []
-    if (informe.mode === 'escala') {
-      const parts = c.parts
-      for (const n of campsDe('escala', [c.grop], parts)) {
-        const v = valors[n.clau]?.v
-        if (n.tipus === 'nivell' && typeof v === 'number') out.push(`${n.indicador.text}: ${NOMS_NIVELL[v]}`)
+  const aprendre = (c: CampText) => {
+    const { seccio, votz } = clauDeCamp(c)
+    estil.aprendre([{ id: `apres:${d.informe.id}|${alumnoId}|${c.clau}`, text: textDe(c.clau), seccio, votz, origen: acceptats.current.has(c.clau) ? 'acceptat' : 'escrit', alumnoId, trimestre }])
+  }
+
+  const copiarTot = () => {
+    const blocs: string[] = []
+    if (d.informe.mode === 'qualitatiu') {
+      let ambit = ''
+      for (const s of d.seccions) {
+        if (!s.text) { ambit = s.titol; continue }
+        const tx = textDe(`s|${s.id}`).trim()
+        if (!tx) continue
+        if (ambit && s.nivell > 1) { blocs.push(ambit); ambit = '' }
+        blocs.push(`${s.titol}\n${tx}`)
       }
+    } else {
+      for (const c of camps) { const tx = textDe(c.clau).trim(); if (tx) blocs.push(`${titolCamp(c)}\n${tx}`) }
     }
-    if (scenaris && (c.seccio?.prefill === 'scenaris' || c.seccio?.propietari === 'tutor')) out.push(...evidenciesScenaris(scenaris).map((e) => e.text))
-    return out.slice(0, 40)
-  }
-
-  const accions = (c: CampText) => {
-    const text = textDe(c.clau)
-    const pet = peticioSeccio({ titol: titolCamp(c), persona: c.grop === 'alumnat' ? 'alumne' : 'mestre', notes: text, suport: suport(c), exemplesEstil: c.seccio?.exemplesEstil, format: c.seccio?.format })
-    return (
-      <>
-        {c.seccio?.prefill === 'scenaris' && scenaris && (
-          <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => {
-            const s = textScenaris(scenaris.escenaris)
-            if (s) canviar(c.clau, text.trim() ? `${text.trim()}\n${s}` : s)
-          }}><Sparkles size={16} aria-hidden />{t.dsScenaris}</button>
-        )}
-        {c.seccio?.prefill === 'assistencia' && (
-          <span className="flex items-center gap-1">
-            <input type="number" min={0} inputMode="numeric" value={faltes} onChange={(e) => setFaltes(e.target.value)} aria-label={t.faltes} placeholder={t.faltes}
-              className="h-11 w-24 rounded-xl border border-line bg-bg px-2 text-base" />
-            <button type="button" className={clsx(boto, 'border border-line bg-surface')} disabled={faltes === ''}
-              onClick={() => canviar(c.clau, `${text.trim()}${text.trim() ? ' ' : ''}${frasaAssistencia(Number(faltes))}`)}>{t.ahigerAssistencia}</button>
-          </span>
-        )}
-        {c.grop === 'mestres' && <AjudaIA text={pet.text} tasques={['seccio', 'corregir']} context={pet.context} onAplicar={(x) => canviar(c.clau, x)} />}
-      </>
-    )
-  }
-
-  const generar = async () => {
-    setError('')
-    try {
-      return await pdfAlumne(informe, { nom, valors, foto: ambFoto ? foto : null }, { plantilla: d.plantilla, curs: d.curs, logo: d.curso.logo, seccions: d.seccions })
-    } catch {
-      setError(informe.mode === 'escala' && !d.plantilla ? t.plantilhaManca : t.pdfError)
-      return null
-    }
-  }
-  useEffect(() => () => { if (vista) URL.revokeObjectURL(vista) }, [vista])
-
-  const entrada = useRef<HTMLInputElement>(null)
-  const carregarFoto = async (f: File | undefined) => {
-    if (!f) return
-    try {
-      d.guardarFotoInforme(`${informe.id}|${alumnoId}`, await retallarFoto(f, MAPA.portada.foto))
-      d.setPortadaInforme(informe.id, alumnoId, 'foto')
-    } catch { setError(t.fotoError) }
-    if (entrada.current) entrada.current.value = ''
+    void navigator.clipboard?.writeText(blocs.join('\n\n'))
+    setCopiat('tot')
   }
 
   return (
     <>
-      <PageHeader title={nom} icon={undefined} amplio right={
-        <Link to={`/informe?t=${trimestre}`} className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-accent"><ArrowLeft size={18} aria-hidden />{t.informeTrim}</Link>
+      <PageHeader title={nom} amplio right={
+        <Link to={`/informe?t=${trimestre}`} className="flex min-h-12 items-center gap-1 rounded-xl px-2 text-sm font-semibold text-accent"><ArrowLeft size={18} aria-hidden />{t.informeTrim} T{trimestre}</Link>
       } />
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <Card className="space-y-3 p-4">
-            <h2 className="text-sm font-bold">{t.portada}</h2>
-            <div className="mx-auto aspect-[373/521] w-40 overflow-hidden rounded-xl bg-mesa">
-              {ambFoto ? <img src={foto} alt="" className="size-full object-cover" /> : <div className="grid size-full place-items-center text-muted"><ImageOff size={32} aria-hidden /></div>}
-            </div>
-            {autoritzada ? (
-              <div className="flex flex-wrap gap-2">
-                <input ref={entrada} type="file" accept="image/*" className="sr-only" onChange={(e) => carregarFoto(e.target.files?.[0])} />
-                <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => entrada.current?.click()}><Camera size={16} aria-hidden />{foto ? t.cambiarFoto : t.cargarFoto}</button>
-                {foto && <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => d.setPortadaInforme(informe.id, alumnoId, ambFoto ? 'neutra' : 'foto')}>{ambFoto ? t.portadaNeutra : t.portadaFoto}</button>}
-                {foto && <button type="button" aria-label={t.eliminar} className={clsx(boto, 'text-danger')} onClick={() => d.guardarFotoInforme(`${informe.id}|${alumnoId}`, null)}><Trash2 size={16} aria-hidden /></button>}
-              </div>
-            ) : (
-              <p className="flex gap-2 rounded-xl bg-warn-soft p-2 text-xs text-warn"><TriangleAlert size={16} className="shrink-0" aria-hidden />{t.fotoSenseAutoritzacion}</p>
-            )}
-          </Card>
-          <Card className="space-y-2 p-4">
-            <button type="button" disabled={ocupat !== null} className={clsx(boto, 'w-full border border-line bg-surface')} onClick={async () => {
-              setOcupat('veir')
-              const b = await generar()
-              setOcupat(null)
-              if (b) setVista(URL.createObjectURL(new Blob([b as BlobPart], { type: 'application/pdf' })))
-            }}>{ocupat === 'veir' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Eye size={16} aria-hidden />}{t.veirPdf}</button>
-            <button type="button" disabled={ocupat !== null} className={clsx(boto, 'w-full bg-accent text-on-accent')} onClick={async () => {
-              setOcupat('baishar')
-              const b = await generar()
-              setOcupat(null)
-              if (b) baishar(b, nomFitxer(nom, trimestre), 'application/pdf')
-            }}>{ocupat === 'baishar' ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Download size={16} aria-hidden />}{t.baisharPdf}</button>
-            {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
-          </Card>
-        </div>
-        <div className="min-w-0 space-y-3">
-          <div role="tablist" className="flex flex-wrap gap-2">
-            {(['tot', ...GROPS] as const).map((g) => (
-              <button key={g} role="tab" aria-selected={filtre === g} onClick={() => setFiltre(g)}
-                className={clsx('min-h-11 rounded-full px-4 text-sm font-semibold', filtre === g ? 'bg-accent text-on-accent' : 'border border-line bg-surface')}>
-                {g === 'tot' ? t.tot : NOM_GROP[g]}
-              </button>
+      <div className="mx-auto max-w-3xl space-y-3 px-4 py-4">
+        <Card className="flex flex-wrap items-center gap-2 p-3">
+          <span className="text-sm font-semibold text-muted">{t.genereAlumne}</span>
+          <div role="radiogroup" aria-label={t.genereAlumne} className="flex gap-1">
+            {(['f', 'm'] as const).map((g) => (
+              <button key={g} role="radio" aria-checked={genere === g} onClick={() => d.guardarAlumno({ ...alumno, genere: g })}
+                className={clsx('min-h-12 rounded-xl px-4 text-sm font-semibold', genere === g ? 'bg-accent text-on-accent' : 'border border-line bg-surface')}>{g === 'f' ? t.alumna : t.alumneM}</button>
             ))}
           </div>
-          <FormulariInforme camps={camps} valors={valors} onCanvi={canviar} accionsText={accions} />
-        </div>
-      </div>
-      {vista && createPortal(
-        <div role="dialog" aria-modal="true" aria-label={t.veirPdf} className="fixed inset-0 z-50 flex flex-col bg-bg">
-          <div className="pt-safe flex items-center justify-between gap-2 border-b border-line px-3 py-2">
-            <span className="font-semibold">{nom}</span>
-            <button type="button" aria-label={t.cerrar} className="grid size-11 place-items-center rounded-xl hover:bg-surface" onClick={() => setVista(null)}><X size={20} /></button>
+          <div className="ml-auto flex flex-wrap gap-2">
+            <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { buidar(); setSemblant('') }}><Users size={16} aria-hidden />{t.semblantA}</button>
+            <button type="button" className={clsx(boto, 'bg-accent text-on-accent')} onClick={copiarTot}><Copy size={16} aria-hidden />{copiat === 'tot' ? t.copiat : t.copiarTot}</button>
           </div>
-          <iframe title={t.veirPdf} src={vista} className="min-h-0 flex-1 bg-white" />
-        </div>, document.body)}
+        </Card>
+        {d.informe.mode === 'qualitatiu' ? d.seccions.map((s) => {
+          if (!s.text) return <h2 key={s.id} className="px-1 pt-3 text-xs font-bold uppercase tracking-wide text-muted">{s.titol}</h2>
+          const c = camps.find((x) => x.seccio?.id === s.id)
+          return c ? renderSeccio(c) : null
+        }) : camps.map((c) => renderSeccio(c))}
+      </div>
+      {semblant !== null && (
+        <SemblantA alumne={{ id: alumnoId, nom, curt: alumno.nombre }} genere={genere} classa={d.curs}
+          seccions={seccionsActuals} seccio={semblant || undefined}
+          consulta={[semblant ? textDe(camps.find((c) => clauDeCamp(c).seccio === semblant)?.clau ?? '') : seccionsActuals.map((s) => s.text).join(' '), ...evidencies].join('\n')}
+          evidencies={evidencies}
+          onAplicar={(clau, x) => { acceptats.current.add(clau); canviar(clau, x) }}
+          onClose={() => setSemblant(null)} />
+      )}
     </>
   )
+
+  function renderSeccio(c: CampText) {
+    const text = textDe(c.clau)
+    const { seccio, votz } = clauDeCamp(c)
+    const fet = fets.has(c.clau)
+    const pet = peticioSeccio({
+      titol: titolCamp(c), persona: votz, notes: text, format: c.seccio?.format, classa: d.curs, guiaEstil: estil.guia,
+      suport: [frasaGenere(genere), ...estil.evidencies(alumnoId, trimestre, c.seccio?.id)],
+      exemplesEstil: estil.exemplesPer({ seccio, votz, text: [text, ...evidencies].join(' ') }),
+    })
+    return (
+      <Card key={c.clau} className={clsx('space-y-2 p-3', fet && 'border-ok')}>
+        <div className="flex items-start justify-between gap-2">
+          <label htmlFor={`tx-${c.clau}`} className={clsx('pt-1 font-bold', c.seccio?.nivell === 3 && 'text-sm')}>{titolCamp(c)}</label>
+          <button type="button" aria-pressed={fet} onClick={() => { buidar(); d.marcarFet(alumnoId, c.clau, !fet); if (!fet && text.trim()) aprendre(c) }}
+            className={clsx(boto, fet ? 'bg-ok text-white' : 'border border-line bg-surface')}><Check size={16} aria-hidden />{t.fet}</button>
+        </div>
+        <textarea id={`tx-${c.clau}`} value={text} onChange={(e) => canviar(c.clau, e.target.value)} rows={c.seccio?.format === 'destacat' ? 2 : 4}
+          placeholder={pistaCamp(c)} className="w-full rounded-xl border border-line bg-bg p-3 text-base leading-relaxed" />
+        <div className="flex flex-wrap gap-2">
+          <AjudaIA gran permetBuit senseSalut etiqueta={t.brolhonIA} text={pet.text} context={pet.context} tasques={['seccio', 'corregir']}
+            onAplicar={(x) => { acceptats.current.add(c.clau); canviar(c.clau, x) }} />
+          <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { buidar(); setSemblant(seccio) }}><Users size={16} aria-hidden />{t.semblantA}</button>
+          {text.trim() && <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => { void navigator.clipboard?.writeText(text.trim()); setCopiat(c.clau) }}>
+            <Copy size={16} aria-hidden />{copiat === c.clau ? t.copiat : t.copiar}</button>}
+          {c.seccio?.prefill === 'scenaris' && scenaris && (
+            <button type="button" className={clsx(boto, 'border border-line bg-surface')} onClick={() => {
+              const s = textScenaris(scenaris.escenaris)
+              if (s) canviar(c.clau, text.trim() ? `${text.trim()}\n${s}` : s)
+            }}><Sparkles size={16} aria-hidden />{t.dsScenaris}</button>
+          )}
+          {c.seccio?.prefill === 'assistencia' && (
+            <span className="flex items-center gap-1">
+              <input type="number" min={0} inputMode="numeric" value={faltes} onChange={(e) => setFaltes(e.target.value)} aria-label={t.faltes} placeholder={t.faltes}
+                className="h-12 w-24 rounded-xl border border-line bg-bg px-2 text-base" />
+              <button type="button" className={clsx(boto, 'border border-line bg-surface')} disabled={faltes === ''}
+                onClick={() => canviar(c.clau, `${text.trim()}${text.trim() ? ' ' : ''}${frasaAssistencia(Number(faltes))}`)}>{t.ahigerAssistencia}</button>
+            </span>
+          )}
+        </div>
+      </Card>
+    )
+  }
 }

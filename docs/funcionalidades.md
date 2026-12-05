@@ -163,14 +163,16 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - **Avaloracion › Ajuda IA**: las evidencias de Scenaris del trimestre, seleccionables como las observaciones, anonimizadas igual.
 - **Preparar es informes de tota era classa** (menú de Alumnat): revisión de todo lo que se enviará (anonimizado y editable), una confirmación, cola cifrada que para en el límite gratuito («N de M preparats · era rèsta deman») y sigue mañana o con «Contunhar», y revisión uno a uno (Anterior, Següent, Acceptar, editar, Tornar a generar, Ometre). Nada se aplica sin aceptar.
 
-## Informe trimestrau (decisión 0035)
+## Informe, sesión de evaluación y estilo del tutor (decisión 0036; sustituye los enlaces de la 0035)
 
-- **Informe trimestrau** (barra lateral y menú de Alumnat): trimestre (1èr, 2au, 3au) y tipo: **escala** (Pòc · A viatges · Soent · Tostemp sobre la plantilla del centro, con Satisfaccion/Milhora) o **qualitatiu** (texto por secciones). Por defecto T1 y T3 escala, T2 cualitativo.
-- Escala: «Cargar era plantilha» (PDF en blanco del centro, 12 páginas; se guarda cifrada) y áreas que se autoevalúa el alumnado. Cualitativo: secciones editables (título, nivel, quién la rellena, orden) y nombre de la escuela para la portada.
-- **Especialistes**: nombre por área y un enlace privado por área (copiar, compartir, revocar, caducidad 15–90 días). **Alumnat e familhes**: un enlace por alumno (autoevaluación) y uno por familia.
-- **Qué manca**: cuadrícula alumno × Alumnat/Familhes/área (/Tutor/a en cualitativo) con lo hecho y lo que falta; «Recuperar respòstes» (también al abrir) y «Baishar tota era classa» (zip de PDF).
-- Ficha del alumno: portada con foto solo con la autorización «Fòto» en òc/tostemp (si no, aviso y portada neutra), todos los campos con filtro por grupo, «Ompliar dès de Scenaris», faltas → frase de asistencia, Ajuda IA por sección, «Veir eth PDF» y «Baishar eth PDF».
-- Página **/aportar** para los enlaces: sin cuenta, solo en aranés, solo su parte, botones grandes, guardado automático (también sin conexión) y cifrado de extremo a extremo.
+- **Informe** (barra lateral y menú de Alumnat): pestañas T1–T3 y lista del alumnado con «n/m redactades · k hètes». Enlaces a **Session d'avaloracion** y **Estil**.
+- **Informe de un alumno**: una caja por sección (COMA SÒ, ADAPTACION/TORNADA, ámbitos, UN DESIR…) con **Brolhon IA** (ejemplos del estilo del tutor + evidencias del alumno, sin salud), **Semblant a…**, **Copiar** y **Hèt**; «Ompliar dès de Scenaris» y faltas → frase de asistencia. **Copiar tot** junta las secciones en orden para pegar en Canva. Género **Alumna/Alumne** (se guarda en el alumno) para la concordancia. Los informes de escala antiguos muestran solo sus cajas Satisfaccion/Milhora.
+- **Semblant a…** (por sección o para todo el informe): buscar a un alumno de otros años por nombre o ver **Suggeriments** (los 3–5 más parecidos, con las palabras en común); su texto al lado del actual, con las frases de salud resaltadas; **Copiar** o **Adaptar damb IA** (anonimizado: [ALUMNE_A] → [ALUMNE]; los nombres vuelven en el aparato). **Adaptar tot er informe**: sección a sección, el tutor elige qué aplica.
+- **Session d'avaloracion**: curso, clase, tutor/a, fecha; OBSERVACIONS del grupo y observación por alumno con Brolhon IA y Semblant a…; **Acòrds** (nunca van a la IA); «Sonque damb tèxte / Toti»; **Copiar** y **Baishar .docx** (tabla Alumne | Observacion). Cifrada y sincronizada.
+- **Estil**: recuentos, filtros por sección, tipo y curso, eliminar uno o todo, «Aprendre des mèns tèxtes» (lo marcado como Hèt se guarda anonimizado como ejemplo), **Guida d'estil** editable con «Analizar eth mèn estil», y la lista del alumnado de otros años (con nombre, solo en el cuaderno cifrado).
+- **Importar informes**: PDF de Canva, Word o .zip de Drive con carpetas, leídos en el aparato. Revisión antes de guardar: ficheros, ejemplos por sección y tipo, nombres cambiados, nombres probables, frases de salud y datos quitados, repetidos, PDF de imagen; muestra con marcas resaltadas y «Ometre» por ejemplo o fichero.
+- Los borradores de evaluación y «Preparar es informes de tota era classa» también llevan unos pocos ejemplos de estilo y la guía.
+- **Cursos › Passar ath cors vienent**: crea el curso nuevo, pasa el alumnado con su historial y propone el grupo siguiente (4au B → 5au B).
 
 ## Rúbricas de Scenaris importadas de Word (decisión 0034)
 

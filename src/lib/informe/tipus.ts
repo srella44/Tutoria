@@ -1,6 +1,4 @@
-// Tipos del «Informe trimestrau» de Primaria (decisión 0035). Lógica pura: la usan la app, la página de
-// aportaciones (/aportar) y las pruebas.
-import type { SeccioInforme } from './seccions'
+// Tipos del «Informe trimestrau» de Primaria (decisiones 0035 y 0036). Lógica pura.
 
 export type Grop = 'alumnat' | 'mestres' | 'familhes'
 export const GROPS: Grop[] = ['alumnat', 'mestres', 'familhes']
@@ -66,30 +64,3 @@ export interface ValorInforme {
   de: string
 }
 export type ValorsAlumne = Record<string, ValorInforme>
-
-export type TipusEnllac = 'especialista' | 'alumne' | 'familha'
-
-/** Lo que puede ver y rellenar un enlace (va cifrado con la clave del fragmento). */
-export interface Abast {
-  v: 1
-  tipus: TipusEnllac
-  /** Título para la cabecera: «Música · 4au B». */
-  titol: string
-  curs: string
-  trimestre: 1 | 2 | 3
-  mode: ModeInforme
-  grops: Grop[]
-  parts: PartId[]
-  alumnes: { id: string; nom: string }[]
-  /** Modo cualitativo: secciones del trimestre (título, nivel, responsable…). */
-  seccions?: SeccioInforme[]
-  /** Clave pública ECDH (P-256) del tutor: las respuestas se cifran para ella. */
-  publica: JsonWebKey
-  expira: number
-}
-
-/** Lo que manda un aparato con un enlace: solo los campos tocados, con su momento. */
-export interface Aportacio {
-  v: 1
-  alumnes: Record<string, Record<string, [Nivell | string | null, number]>>
-}

@@ -33,16 +33,10 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
    `tutoria.pretzhet.app` y ruta `apple-touch-icon.png` (repetir para `favicon.svg` y `manifest.webmanifest`),
    con una política **Bypass › Everyone**. Son archivos públicos sin datos.
 
-6. **Enlaces del informe trimestrau (decisión 0035):** las páginas `/aportar` y su API las abren especialistas,
-   alumnado y familias sin cuenta. Crear **otra** aplicación *Self-hosted*:
-   - *Application name*: `TUTOR-ia aportar` · *Session duration*: la que venga.
-   - *Destinations / Public hostname*: subdominio `tutoria`, dominio `pretzhet.app`, **Path** `aportar` (sin barras).
-   - *Policies*: nueva política `Bypass` › *Action* **Bypass** › *Include* **Everyone**.
-   - Guardar. Comprobar en una ventana privada que `https://tutoria.pretzhet.app/aportar/` abre la página
-     («Enllaç non vàlid» sin fragmento) y que `https://tutoria.pretzhet.app/` y `/api/informe/respostes` **siguen
-     pidiendo el inicio de sesión de Access**. No poner ninguna otra ruta en esta aplicación.
-   - La base D1 necesita las tablas de `migrations/0002_aportacions.sql` (la API las crea sola la primera vez; también
-     se pueden pegar en la *Console* de D1).
+6. **Ya no hay enlaces de aportación (decisión 0036):** si se creó la aplicación de Access `TUTOR-ia aportar`
+   (Bypass de `/aportar`), **eliminarla** en Zero Trust › Access › Applications: la ruta ya no existe y así no queda
+   ninguna excepción al inicio de sesión. Si la base D1 tiene las tablas `aportacions_*`, se pueden borrar pegando
+   `migrations/0003_treure_aportacions.sql` en la *Console* de D1 (opcional).
 
 ## 4. Primer uso
 

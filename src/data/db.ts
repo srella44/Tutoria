@@ -5,7 +5,8 @@ import { cifrar, descifrar, generarLlaveDispositivo, type AccesoPin, type Candad
 import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
 import { CODIGO_VERSION } from '../lib/version'
 import * as demo from './demo'
-import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, FotoInforme, EnllacInforme, TrosPlantillaInforme } from './types'
+import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecuente, Profesional, Registro, SesionHorario, TipoAutorizacion, BorradorActa, PlantillaOficial, ActaFirmada, EnllacScenaris, DadesScenaris, AssignacioScenaris, InformeTrimestral, InformeAlumne, ActaAvaloracio } from './types'
+import type { AlumnePassat, ConfigEstil, ExempleEstil } from '../lib/estil/tipus'
 import type { LotInformes } from '../lib/colaInformes'
 import type { RubricaImportada } from '../lib/rubriquesWord'
 
@@ -31,12 +32,16 @@ export interface Datos {
   rubriquesScenaris: RubricaImportada[]
   /** Cola de borradores de informe de la clase: cifrada pero SOLO en este aparelh (no se sincroniza). */
   lotsInformes: LotInformes[]
-  /** Informe trimestrau (decisión 0035): configuración, valores por alumno, fotos de portada, enlaces y plantilla. */
+  /** Informe trimestrau (decisiones 0035 y 0036): configuración y textos por alumno. */
   informes: InformeTrimestral[]
   informesAlumnes: InformeAlumne[]
-  fotosInforme: FotoInforme[]
-  enllacosInforme: EnllacInforme[]
-  plantillesInforme: TrosPlantillaInforme[]
+  /** Estilo del tutor (decisión 0036): ejemplos anonimizados y ajustes (guía de estilo, aprender). */
+  exemplesEstil: ExempleEstil[]
+  configEstil: ConfigEstil[]
+  /** Alumnado de otros años (informes y actas importados, con nombre): «Semblant a…». */
+  alumnesPassats: AlumnePassat[]
+  /** Sesiones de evaluación por trimestre (decisión 0036). */
+  actesAvaloracio: ActaAvaloracio[]
 }
 
 export type Coleccion = keyof Datos
@@ -61,9 +66,10 @@ class TutoriaDB extends Dexie {
   lotsInformes!: Table<LotInformes, string>
   informes!: Table<InformeTrimestral, string>
   informesAlumnes!: Table<InformeAlumne, string>
-  fotosInforme!: Table<FotoInforme, string>
-  enllacosInforme!: Table<EnllacInforme, string>
-  plantillesInforme!: Table<TrosPlantillaInforme, string>
+  exemplesEstil!: Table<ExempleEstil, string>
+  configEstil!: Table<ConfigEstil, string>
+  alumnesPassats!: Table<AlumnePassat, string>
+  actesAvaloracio!: Table<ActaAvaloracio, string>
   rubriquesScenaris!: Table<RubricaImportada, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
@@ -89,6 +95,8 @@ class TutoriaDB extends Dexie {
     this.version(6).stores({ enllacos: 'id', scenaris: 'id', assignacionsScenaris: 'id', lotsInformes: 'id' })
     this.version(7).stores({ rubriquesScenaris: 'id' })
     this.version(8).stores({ informes: 'id', informesAlumnes: 'id', fotosInforme: 'id', enllacosInforme: 'id', plantillesInforme: 'id' })
+    // Decisión 0036: fuera los enlaces de aportación, las fotos de portada y la plantilla; entran el estilo y las actas.
+    this.version(9).stores({ fotosInforme: null, enllacosInforme: null, plantillesInforme: null, exemplesEstil: 'id', configEstil: 'id', alumnesPassats: 'id', actesAvaloracio: 'id' })
   }
 }
 
@@ -104,7 +112,7 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'fotosInforme', 'enllacosInforme', 'plantillesInforme', 'rubriquesScenaris']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'rubriquesScenaris', 'exemplesEstil', 'configEstil', 'alumnesPassats', 'actesAvaloracio']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
@@ -144,10 +152,11 @@ export function datosDemo(): Datos {
     lotsInformes: [],
     informes: [],
     informesAlumnes: [],
-    fotosInforme: [],
-    enllacosInforme: [],
-    plantillesInforme: [],
     rubriquesScenaris: [],
+    exemplesEstil: [],
+    configEstil: [],
+    alumnesPassats: [],
+    actesAvaloracio: [],
   }
 }
 
@@ -165,7 +174,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], fotosInforme: [], enllacosInforme: [], plantillesInforme: [], rubriquesScenaris: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], rubriquesScenaris: [], exemplesEstil: [], configEstil: [], alumnesPassats: [], actesAvaloracio: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────

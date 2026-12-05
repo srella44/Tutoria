@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { MAPA } from './mapa'
 import { campsDe, partsDeCaixa, totsElsCamps } from './model'
-import { celda } from './pdf'
 import type { Grop } from './tipus'
 
-const dins = (x: number, a: number, b: number) => x >= a && x <= b
 
 describe('mapa de la plantilla', () => {
   it('tiene 12 páginas apaisadas y 137 indicadores en 18 bloques', () => {
@@ -43,31 +41,6 @@ describe('mapa de la plantilla', () => {
         expect(xs[xs.length - 1]).toBeLessThan(MAPA.amplada)
       }
     }
-  })
-
-  it('cada celda de cada indicador, grupo, materia y nivel está dentro de la página y no se solapa', () => {
-    let n = 0
-    for (const b of MAPA.blocs) {
-      for (const grop of Object.keys(b.grops) as Grop[]) {
-        let anterior = Infinity
-        for (const ind of b.indicadors) {
-          const fila = ind.files[grop]!
-          expect(fila[1] - fila[0]).toBeGreaterThan(8)
-          expect(fila[1]).toBeLessThanOrEqual(anterior + 0.01) // de arriba abajo, sin solaparse
-          anterior = fila[0]
-          for (const m of b.materies.length ? b.materies : [null]) {
-            for (let nivell = 0; nivell < 4; nivell++) {
-              const [x0, y0, x1, y1] = celda(b, grop, m, ind.id, nivell)
-              expect(dins(x0, 0, MAPA.amplada) && dins(x1, 0, MAPA.amplada) && dins(y0, 0, MAPA.alcada) && dins(y1, 0, MAPA.alcada)).toBe(true)
-              expect(x1).toBeGreaterThan(x0)
-              n++
-            }
-          }
-        }
-      }
-    }
-    // 38 transversales × 3 grupos × 4 + 30 × 2 × 12 + 21 × 2 × 8 + 29 × 2 × 4 + 7 × 2 × 8 + 12 × 2 × 4
-    expect(n).toBe(38 * 12 + 30 * 24 + 21 * 16 + 29 * 8 + 7 * 16 + 12 * 8)
   })
 
   it('celdas grises: la primera fila de MÈSTRES y FAMILHES en la página 2 y cinco filas de FAMILHES en la 4', () => {

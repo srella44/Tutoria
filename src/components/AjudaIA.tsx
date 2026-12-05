@@ -1,14 +1,19 @@
 // Ayuda de IA (decisión 0028): 1) el tutor ve y puede editar el texto anonimizado que se enviará;
 // 2) la IA responde; 3) los nombres vuelven solo en el dispositivo y el tutor revisa antes de aplicar.
+import clsx from 'clsx'
 import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../data/store'
 import { anonimizar, personesDe, reidentificar } from '../lib/anonimizar'
 import { demanarIADetall, ErrorIA, notaFont, type TascaIA } from '../lib/ia'
 import { useI18n } from '../lib/i18n'
+import { treireSalut } from '../lib/estil/salut'
 import { Hoja } from './Hoja'
 
-export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }: {
+/** Lo que prepara quien llama cuando ya lo anonimiza a su manera (p. ej. «Adaptar» con [ALUMNE_A]). */
+export interface EnviamentPreparat { text: string; context: string; mapa: Record<string, string> }
+
+export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar, etiqueta, gran, permetBuit, senseSalut, preparar }: {
   text: string
   tasques: TascaIA[]
   /** Material de apoyo (p. ej. frases del banco); también se anonimiza. */
@@ -16,6 +21,16 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
   /** Nombres que no están en el cuaderno (alumnado de otros cursos…). */
   altres?: string[]
   onAplicar: (text: string) => void
+  /** Texto del botón (por defecto «Ajuda IA»). */
+  etiqueta?: string
+  /** Botón de 48 px con borde (pantallas del informe y del acta). */
+  gran?: boolean
+  /** Se puede abrir sin texto (el borrador sale del material de apoyo). */
+  permetBuit?: boolean
+  /** Quita las frases de salud del texto y del contexto antes de enseñarlos (decisión 0036). */
+  senseSalut?: boolean
+  /** Texto, contexto y marcas ya anonimizados por quien llama; se anonimizan otra vez con las personas del cuaderno. */
+  preparar?: () => EnviamentPreparat
 }) {
   const { t } = useI18n()
   const { alumnos, contactos, profesionales, curso } = useStore()
@@ -28,22 +43,33 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
   const [ocupat, setOcupat] = useState(false)
   const [font, setFont] = useState('')
   const [error, setError] = useState('')
-  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts, ordre: t.iaPunts, seccio: t.iaSeccio }
+  const [salut, setSalut] = useState(0)
+  const nomTasca: Record<TascaIA, string> = { corregir: t.iaCorregir, redactar: t.iaRedactar, informe: t.iaInforme, resumir: t.iaResumir, revisar: t.iaRevisar, punts: t.iaPunts, ordre: t.iaPunts, seccio: t.iaSeccio, acta: t.iaSeccio, adaptar: t.adaptarIA, estil: t.analizarEstil }
   // «Idees» no cambia el texto: solo se leen.
   const nomesLlegir = tasca === 'revisar'
   const errors: Record<string, string> = { 'sense-ia': t.iaSenseServei, limit: t.iaLimit, 'massa-long': t.iaMassaLong, 'dades-personaus': t.iaDadesPersonaus, xarxa: t.iaXarxa, ocupada: t.iaOcupada }
 
-  if (!text.trim()) return null
+  if (!text.trim() && !permetBuit && !preparar) return null
 
   const obrir = () => {
+    let base = { text, context, mapa: {} as Record<string, string> }
+    if (preparar) base = preparar()
+    let trets = 0
+    if (senseSalut) {
+      const a = treireSalut(base.text)
+      const b = treireSalut(base.context)
+      trets = a.trets + b.trets
+      base = { ...base, text: a.text, context: b.text }
+    }
+    setSalut(trets)
     const persones = personesDe({ alumnos, contactos, profesionales, tutor: curso.tutor, altres })
     // Texto y contexto con las mismas marcas: se anonimizan juntos y se separan después.
     const sep = '\n␞\n'
     // Las contraseñas y correos del ordenador del alumnado no salen nunca, aunque estén escritos en el texto.
     const secrets = alumnos.flatMap((x) => [x.contrasenhaEscolar ?? '', x.correuEscolar ?? ''])
-    const a = anonimizar(context ? `${text}${sep}${context}` : text, persones, secrets)
+    const a = anonimizar(base.context ? `${base.text}${sep}${base.context}` : base.text, persones, secrets)
     const [tx, cx = ''] = a.text.split(sep)
-    setEnvio(tx); setEnvioContext(cx); setMapa(a.mapa); setResultat(null); setError(''); setObert(true)
+    setEnvio(tx); setEnvioContext(cx); setMapa({ ...a.mapa, ...base.mapa }); setResultat(null); setError(''); setObert(true)
   }
   const enviar = async () => {
     setOcupat(true); setError('')
@@ -57,8 +83,9 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
 
   return (
     <>
-      <button type="button" onClick={obrir} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-accent hover:bg-bg">
-        <Sparkles size={15} aria-hidden />{t.iaAjuda}
+      <button type="button" onClick={obrir} className={clsx('inline-flex items-center gap-1.5 font-semibold text-accent',
+        gran ? 'min-h-12 justify-center rounded-xl border border-line bg-surface px-3 text-sm hover:bg-bg' : 'min-h-9 rounded-lg px-2 text-sm hover:bg-bg')}>
+        <Sparkles size={gran ? 18 : 15} aria-hidden />{etiqueta ?? t.iaAjuda}
       </button>
       {obert && (
         <Hoja titulo={t.iaAjuda} onClose={() => setObert(false)} puedeGuardar={!ocupat && (resultat !== null || envio.trim().length > 0)}
@@ -83,6 +110,7 @@ export function AjudaIA({ text, tasques, context = '', altres = [], onAplicar }:
                   <textarea value={envioContext} onChange={(e) => setEnvioContext(e.target.value)} rows={6} className="mt-1 block w-full rounded-xl border border-line bg-bg p-3 text-sm font-normal" />
                 </label>
               )}
+              {salut > 0 && <p className="rounded-xl bg-warn-soft p-3 text-xs font-semibold text-warn">{t.salutTreta.replace('{n}', String(salut))}</p>}
               <p className="rounded-xl bg-bg p-3 text-xs text-muted">{t.iaPrivacitat}</p>
             </> : <>
               <label className="block text-sm font-semibold">{t.iaResultat}

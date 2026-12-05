@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Card } from './ui'
 import { AjudaIA } from './AjudaIA'
 import { useStore } from '../data/store'
+import { useEstil } from '../data/useEstil'
 import { useScenaris } from '../data/useScenaris'
 import type { Registro } from '../data/types'
 import { contextInforme, textBorrador } from '../lib/borradorInforme'
+import { blocEstil } from '../lib/informe/borrador'
 import { fechaCorta } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 import { evidenciesScenaris } from '../lib/scenaris'
@@ -13,6 +15,7 @@ export function BorradorEvaluacion({ alumnoId, nombre, registros }: { alumnoId: 
   const { t, lang } = useI18n()
   const { frases } = useStore()
   const { dalumne } = useScenaris()
+  const estil = useEstil()
   const [trimestre, setTrimestre] = useState('')
   const [trimScenaris, setTrimScenaris] = useState('')
   const [seleccion, setSeleccion] = useState<string[]>([])
@@ -91,7 +94,7 @@ export function BorradorEvaluacion({ alumnoId, nombre, registros }: { alumnoId: 
         <>
           <textarea aria-label={t.dadesAval} value={texto} onChange={(e) => setTexto(e.target.value)}
             rows={9} className="block w-full rounded-xl border border-line bg-bg p-3" />
-          <AjudaIA text={texto} tasques={['informe', 'revisar', 'corregir']} onAplicar={setTexto} context={contextInforme(anteriors, frases)} />
+          <AjudaIA text={texto} tasques={['informe', 'revisar', 'corregir']} onAplicar={setTexto} context={[contextInforme(anteriors, frases), ...blocEstil(estil.exemplesPer({ seccio: 'informe', votz: 'mestre', text: texto, k: 3, max: 1500 }), estil.guia)].join('\n')} />
           <button type="button" className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold text-accent"
             onClick={() => {
               const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }))

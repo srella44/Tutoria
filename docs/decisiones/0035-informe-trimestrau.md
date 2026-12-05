@@ -1,6 +1,8 @@
 # 0035 · Informe trimestrau digital y enlaces privados de aportación
 
-**Estado:** aceptada · 2026-12-04 · usa la 0031 (actualización obligatoria) y la 0028/0033 (Ajuda IA).
+**Estado:** sustituida en parte por la 0036 (2026-12-05): ya no hay enlaces de aportación, página /aportar,
+plantilla PDF, fotos ni PDF; el informe se escribe en Tutoria y se pega en Canva. Sigue valiendo el modelo de secciones
+y de modos por trimestre. · aceptada · 2026-12-04 · usa la 0031 (actualización obligatoria) y la 0028/0033 (Ajuda IA).
 
 ## Contexto
 El tutor hace cada trimestre el informe de Primaria de toda la clase. En el T1 es la plantilla del centro (PDF de 12

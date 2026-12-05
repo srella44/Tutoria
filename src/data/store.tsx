@@ -5,7 +5,8 @@ import { separarPuntos } from '../lib/puntos'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
-import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type FotoInforme, type EnllacInforme, type TrosPlantillaInforme } from './types'
+import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type ActaAvaloracio } from './types'
+import { CONFIG_ESTIL, type AlumnePassat, type ConfigEstil, type ExempleEstil } from '../lib/estil/tipus'
 import type { ValorsAlumne } from '../lib/informe/tipus'
 import type { RubricaImportada } from '../lib/rubriquesWord'
 
@@ -106,15 +107,24 @@ interface Store {
   informesAlumnes: InformeAlumne[]
   /** Fusiona valores nuevos (por alumno) en el informe; crea la fila si falta. */
   guardarValorsInforme: (informeId: string, canvis: Record<string, ValorsAlumne>) => void
-  setPortadaInforme: (informeId: string, alumnoId: string, portada: 'foto' | 'neutra') => void
-  fotosInforme: FotoInforme[]
-  guardarFotoInforme: (id: string, jpeg: string | null) => void
-  enllacosInforme: EnllacInforme[]
-  guardarEnllacosInforme: (e: EnllacInforme[]) => void
-  borrarEnllacInforme: (id: string) => void
-  plantillesInforme: TrosPlantillaInforme[]
-  /** Sustituye la plantilla (todos sus trozos). */
-  guardarPlantillaInforme: (trossos: TrosPlantillaInforme[]) => void
+  /** Marca o desmarca un texto como hecho. */
+  setFetInforme: (informeId: string, alumnoId: string, clau: string, fet: boolean) => void
+  /** Estilo del tutor (decisión 0036). */
+  exemplesEstil: ExempleEstil[]
+  /** Añade o sustituye ejemplos (mismo id). */
+  guardarExemplesEstil: (e: ExempleEstil[]) => void
+  /** Elimina ejemplos; sin ids, todos. */
+  borrarExemplesEstil: (ids?: string[]) => void
+  configEstil: ConfigEstil
+  guardarConfigEstil: (c: Partial<Omit<ConfigEstil, 'id'>>) => void
+  /** Alumnado de otros años con su nombre y textos (decisión 0036). */
+  alumnesPassats: AlumnePassat[]
+  guardarAlumnesPassats: (a: AlumnePassat[]) => void
+  /** Elimina alumnos de otros años y sus ejemplos de estilo. */
+  borrarAlumnesPassats: (ids: string[]) => void
+  /** Sesiones de evaluación (decisión 0036). */
+  actesAvaloracio: ActaAvaloracio[]
+  guardarActaAvaloracio: (a: ActaAvaloracio) => void
   /** Rúbricas de Scenaris importadas de Word o escenarios a mano (decisión 0034): un trimestre por alumno. */
   rubriquesScenaris: RubricaImportada[]
   /** Guarda (sustituye las del mismo id `alumno:trimestre`). */
@@ -586,12 +596,14 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   usePersistir('informes', informes, guardar)
   const [informesAlumnes, setInformesAlumnes] = useState<InformeAlumne[]>(() => datos.informesAlumnes ?? [])
   usePersistir('informesAlumnes', informesAlumnes, guardar)
-  const [fotosInforme, setFotosInforme] = useState<FotoInforme[]>(() => datos.fotosInforme ?? [])
-  usePersistir('fotosInforme', fotosInforme, guardar)
-  const [enllacosInforme, setEnllacosInforme] = useState<EnllacInforme[]>(() => datos.enllacosInforme ?? [])
-  usePersistir('enllacosInforme', enllacosInforme, guardar)
-  const [plantillesInforme, setPlantillesInforme] = useState<TrosPlantillaInforme[]>(() => datos.plantillesInforme ?? [])
-  usePersistir('plantillesInforme', plantillesInforme, guardar)
+  const [exemplesEstil, setExemplesEstil] = useState<ExempleEstil[]>(() => datos.exemplesEstil ?? [])
+  usePersistir('exemplesEstil', exemplesEstil, guardar)
+  const [configsEstil, setConfigsEstil] = useState<ConfigEstil[]>(() => datos.configEstil ?? [])
+  usePersistir('configEstil', configsEstil, guardar)
+  const [alumnesPassats, setAlumnesPassats] = useState<AlumnePassat[]>(() => datos.alumnesPassats ?? [])
+  usePersistir('alumnesPassats', alumnesPassats, guardar)
+  const [actesAvaloracio, setActesAvaloracio] = useState<ActaAvaloracio[]>(() => datos.actesAvaloracio ?? [])
+  usePersistir('actesAvaloracio', actesAvaloracio, guardar)
   const guardarInforme = (i: InformeTrimestral) => setInformes((items) => upsert(items, i))
   const guardarValorsInforme = (informeId: string, canvis: Record<string, ValorsAlumne>) => setInformesAlumnes((items) => {
     let nous = items
@@ -602,17 +614,24 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
     }
     return nous
   })
-  const setPortadaInforme = (informeId: string, alumnoId: string, portada: 'foto' | 'neutra') => setInformesAlumnes((items) => {
+  const setFetInforme = (informeId: string, alumnoId: string, clau: string, fet: boolean) => setInformesAlumnes((items) => {
     const id = `${informeId}|${alumnoId}`
-    const actual = items.find((x) => x.id === id)
-    return upsert(items, actual ? { ...actual, portada } : { id, informeId, alumnoId, valors: {}, portada })
+    const actual = items.find((x) => x.id === id) ?? { id, informeId, alumnoId, valors: {} }
+    const fets = new Set(actual.fets ?? [])
+    if (fet) fets.add(clau)
+    else fets.delete(clau)
+    return upsert(items, { ...actual, fets: [...fets] })
   })
-  const guardarFotoInforme = (id: string, jpeg: string | null) =>
-    setFotosInforme((items) => (jpeg ? upsert(items, { id, jpeg }) : items.filter((f) => f.id !== id)))
-  const guardarEnllacosInforme = (nous: EnllacInforme[]) => setEnllacosInforme((items) => nous.reduce(upsert, items))
-  const borrarEnllacInforme = (id: string) => setEnllacosInforme((items) => items.filter((e) => e.id !== id))
-  const guardarPlantillaInforme = (trossos: TrosPlantillaInforme[]) => setPlantillesInforme((items) => [
-    ...items.filter((x) => !trossos.some((t) => t.plantillaId === x.plantillaId)), ...trossos])
+  const guardarExemplesEstil = (nous: ExempleEstil[]) => setExemplesEstil((items) => nous.reduce(upsert, items))
+  const borrarExemplesEstil = (ids?: string[]) => setExemplesEstil((items) => (ids ? items.filter((x) => !ids.includes(x.id)) : []))
+  const configEstil = configsEstil.find((c) => c.id === 'config') ?? CONFIG_ESTIL
+  const guardarConfigEstil = (c: Partial<Omit<ConfigEstil, 'id'>>) => setConfigsEstil((items) => upsert(items, { ...(items.find((x) => x.id === 'config') ?? CONFIG_ESTIL), ...c, id: 'config' }))
+  const guardarAlumnesPassats = (nous: AlumnePassat[]) => setAlumnesPassats((items) => nous.reduce(upsert, items))
+  const borrarAlumnesPassats = (ids: string[]) => {
+    setAlumnesPassats((items) => items.filter((x) => !ids.includes(x.id)))
+    setExemplesEstil((items) => items.filter((x) => !x.doc || !ids.includes(x.doc)))
+  }
+  const guardarActaAvaloracio = (a: ActaAvaloracio) => setActesAvaloracio((items) => upsert(items, a))
   // Rúbricas importadas de Word (decisión 0034): colección propia, cifrada y sincronizada; el enlace nunca la toca.
   const [rubriquesScenaris, setRubriques] = useState<RubricaImportada[]>(() => datos.rubriquesScenaris ?? [])
   usePersistir('rubriquesScenaris', rubriquesScenaris, guardar)
@@ -698,14 +717,17 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         guardarInforme,
         informesAlumnes,
         guardarValorsInforme,
-        setPortadaInforme,
-        fotosInforme,
-        guardarFotoInforme,
-        enllacosInforme,
-        guardarEnllacosInforme,
-        borrarEnllacInforme,
-        plantillesInforme,
-        guardarPlantillaInforme,
+        setFetInforme,
+        exemplesEstil,
+        guardarExemplesEstil,
+        borrarExemplesEstil,
+        configEstil,
+        guardarConfigEstil,
+        alumnesPassats,
+        guardarAlumnesPassats,
+        borrarAlumnesPassats,
+        actesAvaloracio,
+        guardarActaAvaloracio,
         rubriquesScenaris,
         guardarRubriques,
         borrarRubrica,

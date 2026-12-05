@@ -1,7 +1,7 @@
 // Cadena de proveedores de la ayuda de IA (decisión 0033): Gemini (gratis) → Gemini de reserva → Workers AI.
 // Todo simulado: ni red ni datos reales.
 import { describe, expect, it, vi } from 'vitest'
-import { demanar, GEMINI_MODEL, GEMINI_RESERVA, GEMINI_URL, llegirGemini, modelsGemini, onRequestPost, peticio } from '../../functions/api/ia'
+import { CAP_EXEMPLES, contextReserva, demanar, GEMINI_MODEL, MAX_CONTEXT, MAX_CONTEXT_RESERVA, GEMINI_RESERVA, GEMINI_URL, llegirGemini, modelsGemini, onRequestPost, peticio } from '../../functions/api/ia'
 
 const ok = (content: string, finish_reason = 'stop') => new Response(JSON.stringify({ choices: [{ message: { role: 'assistant', content }, finish_reason }] }), { status: 200 })
 const http = (status: number) => new Response('{}', { status })
@@ -124,5 +124,25 @@ describe('función /api/ia', () => {
   it('devuelve el texto y quién ha respondido', async () => {
     const r = await post({ tasca: 'corregir', text: 'Bon dia' }, { AI: workersAI(() => ({ response: 'Bon dia.' })) })
     expect(await r.json()).toEqual({ text: 'Bon dia.', font: { proveidor: 'cloudflare', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast' } })
+  })
+})
+
+describe('ejemplos de estilo en el contexto (decisión 0036)', () => {
+  const exemples = Array.from({ length: 6 }, (_, i) => `${i + 1}. ${`Exemple fictici ${i} `.repeat(60)}`)
+  const context = ['Seccion: ORTOGRAFIA.', 'Notes: escriu ben.', '', CAP_EXEMPLES, ...exemples].join('\n')
+  it('Gemini recibe más contexto; Workers AI, el mismo sin pasar de 2 ejemplos y del tope de reserva', () => {
+    expect(MAX_CONTEXT).toBeGreaterThan(MAX_CONTEXT_RESERVA)
+    const r = contextReserva(context)
+    expect(r.length).toBeLessThanOrEqual(MAX_CONTEXT_RESERVA)
+    expect(r).toContain('Notes: escriu ben.')
+    expect((r.match(/^\d\. /gm) ?? []).length).toBeLessThanOrEqual(2)
+  })
+  it('sin ejemplos, la reserva es el mismo contexto', () => expect(contextReserva('Seccion: X.')).toBe('Seccion: X.'))
+  it('la petición de Workers AI usa la versión corta', async () => {
+    const ai = workersAI(() => ({ response: 'Tèxte.' }))
+    const pet = { ...peticio('seccio', 'nòtes', context), usuariReserva: peticio('seccio', 'nòtes', contextReserva(context)).usuari }
+    await demanar({ AI: ai } as never, pet)
+    const missatges = (ai.run.mock.calls[0][1] as { messages: { content: string }[] }).messages
+    expect(missatges[1].content.length).toBeLessThan(pet.usuari.length)
   })
 })

@@ -9,6 +9,9 @@ import { useStore } from '../data/store'
 import type { CursoEscolar } from '../data/types'
 import { useI18n } from '../lib/i18n'
 
+/** Grupo del curso siguiente: «4au B» → «5au B» (si no hay número, el mismo). */
+const grupoSiguiente = (g: string) => g.replace(/\d+/, (n) => String(Number(n) + 1))
+
 function siguienteAnyo(cursos: CursoEscolar[]) {
   const inicio = Math.max(...cursos.map((c) => Number(c.anyo.slice(0, 4))).filter(Number.isFinite), new Date().getFullYear() - 1)
   return `${inicio + 1}-${String(inicio + 2).slice(2)}`
@@ -29,15 +32,16 @@ function FormCurso({ curso, onClose }: { curso?: CursoEscolar; onClose: () => vo
   const { t } = useI18n()
   const { cursos, alumnosActivos, guardarCurso, activarCurso, moverAlumnos } = useStore()
   const [anyo, setAnyo] = useState(curso?.anyo ?? siguienteAnyo(cursos))
-  const [grupos, setGrupos] = useState(curso?.grupos.join(', ') ?? '')
   const [logo, setLogo] = useState(curso?.logo ?? cursos.find((c) => c.estado === 'activo')?.logo)
   const [tutor, setTutor] = useState(curso?.tutor ?? cursos.find((c) => c.estado === 'activo')?.tutor ?? '')
   const [pasar, setPasar] = useState(!curso && alumnosActivos.length > 0)
-  const [grupoNuevo, setGrupoNuevo] = useState('')
+  const grupoActual = [...new Set(alumnosActivos.map((a) => a.grupo).filter(Boolean))]
+  const [grupoNuevo, setGrupoNuevo] = useState(grupoActual.length === 1 ? grupoSiguiente(grupoActual[0]!) : '')
+  const [grupos, setGrupos] = useState(curso?.grupos.join(', ') ?? grupoNuevo)
   const lista = grupos.split(',').map((g) => g.trim()).filter(Boolean)
   return (
     <Hoja
-      titulo={curso ? t.editar : t.cursoNuevo}
+      titulo={curso ? t.editar : alumnosActivos.length ? t.passarCorsVienent : t.cursoNuevo}
       onClose={onClose}
       puedeGuardar={anyo.trim() !== ''}
       onGuardar={() => {
@@ -109,10 +113,10 @@ export function Cursos() {
         right={
           <button
             onClick={() => setEditando('nuevo')}
-            aria-label={t.cursoNuevo}
+            aria-label={alumnos.some((a) => a.estado === 'activo') ? t.passarCorsVienent : t.cursoNuevo}
             className="flex items-center gap-1 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent"
           >
-            <Plus size={16} /> <span className="hidden sm:inline">{t.cursoNuevo}</span>
+            <Plus size={16} /> <span className="hidden sm:inline">{alumnos.some((a) => a.estado === 'activo') ? t.passarCorsVienent : t.cursoNuevo}</span>
           </button>
         }
       />

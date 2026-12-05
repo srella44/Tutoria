@@ -46,7 +46,7 @@ interface Registro { objetivo: string; intentos: number }
 
 export interface Opciones {
   version: string
-  /** Fichero de versión (por defecto `/version.json`; la página de aportaciones usa `/aportar/version.json`). */
+  /** Fichero de versión (por defecto `/version.json`). */
   ruta?: string
   pedir?: (url: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>
   almacen?: Almacen | null

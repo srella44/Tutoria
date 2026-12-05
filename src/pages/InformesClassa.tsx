@@ -14,6 +14,8 @@ import { useScenaris } from '../data/useScenaris'
 import { personesDe } from '../lib/anonimizar'
 import { useRetencion } from '../lib/actualizadorApp'
 import { anonimizarEnviament, contextInforme, textBorrador } from '../lib/borradorInforme'
+import { blocEstil } from '../lib/informe/borrador'
+import { useEstil } from '../data/useEstil'
 import { acabat, acceptar, crearLot, editar, enPausa, ometre, recompte, regenerar, textFinal, type ElementCua, type LotInformes } from '../lib/colaInformes'
 import { fechaCorta } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
@@ -42,6 +44,7 @@ function Preparacio() {
   const { alumnosActivos, alumnos, contactos, profesionales, curso, registros, frases } = useStore()
   // Trimestres del enlace y de las rúbricas importadas de Word (decisión 0034).
   const { dalumne, trimestres, darrerAmbDades } = useScenaris()
+  const estil = useEstil()
   const [triat, setTrimId] = useState('')
   const trimId = triat || (trimestres.length ? darrerAmbDades()?.id ?? '' : '')
   const [trimNom, setTrimNom] = useState('')
@@ -61,6 +64,8 @@ function Preparacio() {
     const persones = personesDe({ alumnos, contactos, profesionales, tutor: curso.tutor })
     const secrets = alumnos.flatMap((x) => [x.contrasenhaEscolar ?? '', x.correuEscolar ?? ''])
     const out: Entrada[] = []
+    // Estilo del tutor (decisión 0036): pocos ejemplos, ya anonimizados, iguales para toda la clase.
+    const estilCtx = blocEstil(estil.exemplesPer({ seccio: 'informe', votz: 'mestre', text: '', k: 3, max: 1200 }), estil.guia).join('\n')
     for (const a of alumnosActivos) {
       const propis = registros.filter((r) => r.alumnoIds.includes(a.id) && r.visibilidad !== 'protegido' && r.texto.trim())
       const observacions = propis.filter((r) => r.tipo === 'observacion' && r.fecha.slice(0, 10) >= desde).sort((x, y) => x.fecha.localeCompare(y.fecha))
@@ -70,7 +75,7 @@ function Preparacio() {
       const anteriors = propis.filter((r) => r.tipo === 'evaluacion' || r.tipo === 'informe').sort((x, y) => y.fecha.localeCompare(x.fecha)).slice(0, 2)
       const text = textBorrador({ titol: t.dadesAval, nombre: `${a.nombre} ${a.apellidos}`, trimestre: nomTrimestre, observacions, scenaris, propersPassos: t.proximosPasos, data: (f) => fechaCorta(f, lang) })
       // Menos frases que en el borrador de un alumno: cada palabra gasta cuota y aquí son muchos.
-      const an = anonimizarEnviament(text, contextInforme(anteriors, frases, 20), persones, secrets)
+      const an = anonimizarEnviament(text, [contextInforme(anteriors, frases, 20), estilCtx].filter(Boolean).join('\n'), persones, secrets)
       out.push({ alumnoId: a.id, envio: an.text, context: an.context, mapa: an.mapa })
     }
     setEntrades(out)
