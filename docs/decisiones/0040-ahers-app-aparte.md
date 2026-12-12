@@ -23,6 +23,9 @@ hacer en TUTOR-ia, y la app aparte no necesita los datos del alumnado.
   - Se entra con el mismo PIN («Ya uso TUTOR-ia en otro dispositivo»), como un aparato más (decisión 0012).
 - **Avisos solo desde Ahèrs:** es la única app que sube la lista de momentos de aviso (encargos con aviso y tareas del
   cole con fecha y hora) y la única donde se activan. TUTOR-ia no la sube; así una no borra la lista de la otra.
+- **Icono dentro de la página:** al construir, el icono de la pantalla de inicio y el favicon de `ahers/index.html` se
+  ponen como dirección `data:` (`vite.config.ts`). Al añadir la app, el iPhone pide el icono sin la sesión de Access y
+  recibía la página de acceso en lugar de la imagen; así no depende de ninguna regla *Bypass*.
 - Lengua aparte (`ahers.lang`), en castellano por defecto.
 
 ## Consecuencias
