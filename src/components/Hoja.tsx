@@ -88,6 +88,16 @@ export function Campo({ label, children, ayuda }: { label: string; children: Rea
   )
 }
 
+/** Como Campo, pero para un grupo de botones: un <label> daría su nombre al primer botón y lo pulsaría al tocar el título. */
+export function Grupo({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-1 block text-xs font-semibold uppercase text-muted">{label}</legend>
+      {children}
+    </fieldset>
+  )
+}
+
 export const claseInput = 'h-11 w-full rounded-xl border border-line bg-bg px-3 text-base outline-none focus:border-accent'
 export const claseTextarea = 'w-full rounded-xl border border-line bg-bg p-3 text-base outline-none focus:border-accent'
 

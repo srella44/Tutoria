@@ -1,0 +1,288 @@
+// PDF de un presupuesto, una propuesta de proyecto (presupuesto con imágenes del diseño) o una factura de Pretzhet
+// (decisión 0043). Sigue el estilo de las facturas hechas a mano: color de la marca, nombre comercial arriba, logo,
+// emisor y cliente en dos columnas, tabla con cabecera de color, despedida y firma. Se genera en el aparato con pdf-lib.
+import type { PDFFont, PDFImage, PDFPage, RGB } from 'pdf-lib'
+import type { DatosEmisor, DocumentoVenta, MarcaEmisor } from '../data/types'
+import { calcularTotales } from './facturacion'
+import { colorClaro } from './logos'
+
+export interface TextosPdf {
+  titulo: string
+  /** Título cuando el presupuesto lleva imágenes («Propuesta de proyecto»). */
+  propuesta: string
+  /** Encabezado de la tabla en una propuesta («Presupuesto»). */
+  presupuesto: string
+  numero: string
+  fecha: string
+  validoHasta: string
+  de: string
+  para: string
+  nif: string
+  concepto: string
+  cantidad: string
+  precio: string
+  importe: string
+  base: string
+  iva: string
+  irpf: string
+  total: string
+  notas: string
+  pago: string
+  pagoEn: string
+  dias: string
+  pagina: string
+  preciosSinIva: string
+}
+
+const ANCHO = 595.28
+const ALTO = 841.89
+const M = 50
+const ABAJO = 62
+export const COLOR_MARCA = '#357ca5'
+
+const aBytes = (dataUrl: string) => Uint8Array.from(atob(dataUrl.split(',')[1] ?? ''), (ch) => ch.charCodeAt(0))
+
+export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmisor, marca: MarcaEmisor | undefined, imagenes: string[], tx: TextosPdf, lang: 'oc' | 'es') {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
+  const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255)
+  const tinte = (c: RGB, k: number) => rgb(1 - (1 - c.red) * k, 1 - (1 - c.green) * k, 1 - (1 - c.blue) * k)
+  const colorMarca = /^#[0-9a-f]{6}$/i.test(marca?.color ?? '') ? marca!.color : COLOR_MARCA
+  const base = hex(colorMarca)
+  // Sobre colores claros (amarillo, cian) el texto va oscuro y los títulos de color, un poco más oscuros.
+  const claro = colorClaro(colorMarca)
+  const tinta = hex('#1f2933')
+  const c = {
+    tinta, gris: hex('#5b6573'), suave: hex('#8a94a1'), linea: hex('#d5dbe2'), marca: base, fondo: tinte(base, 0.08),
+    sobreMarca: claro ? tinta : rgb(1, 1, 1), tituloMarca: claro ? rgb(base.red * 0.62, base.green * 0.62, base.blue * 0.62) : base,
+  }
+  const nombreMarca = marca?.nombre || emisor.nombre
+  const local = lang === 'oc' ? 'ca-ES' : 'es-ES'
+  const eur = (n: number, max = 2) => n.toLocaleString(local, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: max })
+  const num = (n: number) => n.toLocaleString(local, { maximumFractionDigits: 2 })
+  const fecha = (f: string) => new Date(`${f.slice(0, 10)}T12:00`).toLocaleDateString(local, { day: 'numeric', month: 'numeric', year: 'numeric' })
+  const esPropuesta = doc.tipo === 'presupuesto' && imagenes.length > 0
+  const titulo = esPropuesta ? tx.propuesta : tx.titulo
+
+  const pdf = await PDFDocument.create()
+  pdf.setTitle(`${titulo} ${doc.numero}`)
+  pdf.setAuthor(nombreMarca)
+  pdf.setProducer('Ahèrs')
+  const normal = await pdf.embedFont(StandardFonts.Helvetica)
+  const negrita = await pdf.embedFont(StandardFonts.HelveticaBold)
+  const permitidos = new Set(normal.getCharacterSet())
+  // Helvetica estándar solo admite WinAnsi: lo demás (emojis…) se quita.
+  const limpio = (s: string) => [...s.normalize('NFC')].map((ch) => (ch === '\n' || permitidos.has(ch.codePointAt(0) ?? 0) ? ch : '')).join('')
+  const partir = (texto: string, fuente: PDFFont, tam: number, ancho: number) => {
+    const out: string[] = []
+    for (const parrafo of limpio(texto).split(/\r?\n/)) {
+      let linea = ''
+      for (const palabra of parrafo.split(/\s+/).filter(Boolean)) {
+        const cand = linea ? `${linea} ${palabra}` : palabra
+        if (linea && fuente.widthOfTextAtSize(cand, tam) > ancho) { out.push(linea); linea = palabra } else linea = cand
+      }
+      out.push(linea)
+    }
+    return out
+  }
+  const imagen = async (dataUrl?: string): Promise<PDFImage | undefined> => {
+    if (!dataUrl) return undefined
+    try {
+      return dataUrl.startsWith('data:image/png') ? await pdf.embedPng(aBytes(dataUrl)) : await pdf.embedJpg(aBytes(dataUrl))
+    } catch {
+      return undefined
+    }
+  }
+  const logo = await imagen(marca?.logo)
+  const firma = await imagen(emisor.firma)
+  const fotos = (await Promise.all(imagenes.map(imagen))).filter((x): x is PDFImage => Boolean(x))
+
+  const paginas: PDFPage[] = []
+  let p!: PDFPage
+  let y = 0
+  const texto = (s: string, x: number, yy: number, o: { fuente?: PDFFont; tam?: number; color?: RGB; derecha?: boolean } = {}) => {
+    const fuente = o.fuente ?? normal
+    const tam = o.tam ?? 10
+    const t = limpio(s)
+    p.drawText(t, { x: o.derecha ? x - fuente.widthOfTextAtSize(t, tam) : x, y: yy, size: tam, font: fuente, color: o.color ?? c.tinta })
+  }
+  const encajar = (img: PDFImage, ancho: number, alto: number) => {
+    const k = Math.min(ancho / img.width, alto / img.height)
+    return { width: img.width * k, height: img.height * k }
+  }
+  const nuevaPagina = () => {
+    p = pdf.addPage([ANCHO, ALTO])
+    paginas.push(p)
+    p.drawRectangle({ x: M, y: ALTO - 44, width: ANCHO - 2 * M, height: 3, color: c.marca })
+    y = ALTO - 70
+  }
+  const sitio = (alto: number) => { if (y - alto < ABAJO) nuevaPagina() }
+  nuevaPagina()
+
+  // Cabecera: el logo de la marca (o su nombre) a la izquierda; tipo de documento, número y fechas a la derecha.
+  const yCab = y
+  let altoLogo = 36
+  if (logo) {
+    const t = encajar(logo, 170, 92)
+    p.drawImage(logo, { x: M, y: yCab - t.height + 14, ...t })
+    altoLogo = t.height
+  } else {
+    partir(nombreMarca.toUpperCase(), negrita, 17, ANCHO / 2 - M).slice(0, 2).forEach((l, i) => texto(l, M, yCab - 6 - i * 20, { fuente: negrita, tam: 17, color: c.tituloMarca }))
+  }
+  const tamTitulo = titulo.length > 14 ? 20 : 26
+  texto(titulo.toUpperCase(), ANCHO - M, yCab - 8, { tam: tamTitulo, color: c.gris, derecha: true })
+  const meta: [string, string][] = [
+    [tx.numero, doc.numero], [tx.fecha, fecha(doc.fecha)],
+    ...(doc.validoHasta ? [[tx.validoHasta, fecha(doc.validoHasta)] as [string, string]] : []),
+  ]
+  meta.forEach(([k, v], i) => {
+    const yy = yCab - 30 - i * 14
+    texto(v, ANCHO - M, yy, { fuente: negrita, derecha: true })
+    texto(`${k}  `, ANCHO - M - negrita.widthOfTextAtSize(limpio(v), 10), yy, { color: c.gris, derecha: true })
+  })
+  y = yCab - Math.max(30 + meta.length * 14, altoLogo) - 22
+
+  // Emisor y cliente en dos columnas.
+  const anchoCol = (ANCHO - 2 * M - 24) / 2
+  const columna = (etiqueta: string, lineas: string[]) => {
+    const filas = lineas.filter(Boolean).flatMap((l, i) => partir(l, i === 0 ? negrita : normal, 10, anchoCol).map((t) => ({ t, b: i === 0 })))
+    return { alto: 18 + filas.length * 13.5, dibujar: (x: number) => {
+      texto(etiqueta.toUpperCase(), x, y, { fuente: negrita, tam: 8, color: c.tituloMarca })
+      filas.forEach((f, i) => texto(f.t, x, y - 16 - i * 13.5, { fuente: f.b ? negrita : normal }))
+    } }
+  }
+  const cl = doc.cliente
+  const de = columna(tx.de, [emisor.nombre, emisor.nif && `${tx.nif} ${emisor.nif}`, emisor.direccion, emisor.email ?? '', emisor.telefono ?? ''])
+  const para = columna(tx.para, [cl.nombre || '—', cl.nif ? `${tx.nif} ${cl.nif}` : '', cl.direccion ?? '', cl.email ?? ''])
+  de.dibujar(M)
+  para.dibujar(M + anchoCol + 24)
+  y -= Math.max(de.alto, para.alto) + 14
+
+  if (doc.asunto?.trim()) {
+    const lineas = partir(doc.asunto, negrita, 13, ANCHO - 2 * M)
+    lineas.forEach((t, i) => texto(t, M, y - i * 16, { fuente: negrita, tam: 13 }))
+    y -= lineas.length * 16 + 8
+  }
+
+  // Propuesta de proyecto: las imágenes del diseño, de dos en dos, en marcos con el color de la marca.
+  if (fotos.length) {
+    y -= 6
+    const anchoFoto = (ANCHO - 2 * M - 14) / 2
+    const altoFoto = fotos.length === 1 ? 260 : 190
+    for (let i = 0; i < fotos.length; i += 2) {
+      sitio(altoFoto + 14)
+      fotos.slice(i, i + 2).forEach((img, j) => {
+        const sola = fotos.length === 1
+        const ancho = sola ? ANCHO - 2 * M : anchoFoto
+        const x = M + j * (anchoFoto + 14)
+        p.drawRectangle({ x, y: y - altoFoto, width: ancho, height: altoFoto, color: c.fondo, borderColor: c.marca, borderWidth: 0.8 })
+        const t = encajar(img, ancho - 16, altoFoto - 16)
+        p.drawImage(img, { x: x + (ancho - t.width) / 2, y: y - altoFoto + (altoFoto - t.height) / 2, ...t })
+      })
+      y -= altoFoto + 14
+    }
+    sitio(60)
+    y -= 10
+    texto(tx.presupuesto.toUpperCase(), M, y, { fuente: negrita, tam: 13, color: c.gris })
+    y -= 14
+  }
+
+  // Tabla de conceptos.
+  const tot = calcularTotales(doc)
+  const col = { cant: ANCHO - M - 200, precio: ANCHO - M - 92, importe: ANCHO - M - 8 }
+  const anchoConcepto = col.cant - 56 - (M + 8)
+  const cabeceraTabla = () => {
+    p.drawRectangle({ x: M, y: y - 22, width: ANCHO - 2 * M, height: 22, color: c.marca })
+    texto(tx.concepto, M + 8, y - 15, { fuente: negrita, tam: 9.5, color: c.sobreMarca })
+    texto(tx.cantidad, col.cant, y - 15, { fuente: negrita, tam: 9.5, color: c.sobreMarca, derecha: true })
+    texto(tx.precio, col.precio, y - 15, { fuente: negrita, tam: 9.5, color: c.sobreMarca, derecha: true })
+    texto(tx.importe, col.importe, y - 15, { fuente: negrita, tam: 9.5, color: c.sobreMarca, derecha: true })
+    y -= 22
+  }
+  sitio(60)
+  cabeceraTabla()
+  tot.lineas.filter((l) => l.concepto.trim() || l.precio).forEach((l, i) => {
+    const lineas = partir(l.concepto || '—', normal, 10, anchoConcepto)
+    const alto = 10 + lineas.length * 13
+    if (y - alto < ABAJO + 20) { nuevaPagina(); cabeceraTabla() }
+    if (i % 2) p.drawRectangle({ x: M, y: y - alto, width: ANCHO - 2 * M, height: alto, color: c.fondo })
+    lineas.forEach((t, j) => texto(t, M + 8, y - 15 - j * 13))
+    texto(num(l.cantidad), col.cant, y - 15, { derecha: true })
+    // Sin IVA, el precio por unidad puede necesitar más de dos decimales para cuadrar con el importe.
+    texto(eur(l.precioSinIva, 4), col.precio, y - 15, { derecha: true })
+    texto(eur(l.importe), col.importe, y - 15, { derecha: true })
+    y -= alto
+  })
+  p.drawLine({ start: { x: M, y }, end: { x: ANCHO - M, y }, thickness: 1, color: c.tinta })
+  if (doc.preciosConIva && doc.iva) { y -= 12; texto(tx.preciosSinIva, M + 8, y, { tam: 8, color: c.suave }) }
+  y -= 14
+
+  // Totales: sin IVA ni IRPF, solo el total.
+  const filasTot: [string, string][] = [
+    ...(doc.iva || doc.irpf ? [[tx.base, eur(tot.base)] as [string, string]] : []),
+    ...(doc.iva ? [[`${tx.iva} ${num(doc.iva)} %`, eur(tot.cuotaIva)] as [string, string]] : []),
+    ...(doc.irpf ? [[`${tx.irpf} ${num(doc.irpf)} %`, `-${eur(tot.cuotaIrpf)}`] as [string, string]] : []),
+  ]
+  sitio(filasTot.length * 16 + 44)
+  const xTot = ANCHO - M - 230
+  filasTot.forEach(([k, v], i) => {
+    texto(k, xTot, y - 12 - i * 16, { color: c.gris })
+    texto(v, ANCHO - M - 8, y - 12 - i * 16, { derecha: true })
+  })
+  y -= filasTot.length * 16 + 6
+  p.drawRectangle({ x: xTot - 10, y: y - 30, width: ANCHO - M - xTot + 10, height: 30, color: c.marca })
+  texto(tx.total.toUpperCase(), xTot, y - 20, { fuente: negrita, tam: 11, color: c.sobreMarca })
+  texto(eur(tot.total), ANCHO - M - 8, y - 21, { fuente: negrita, tam: 15, color: c.sobreMarca, derecha: true })
+  y -= 52
+
+  // Forma de pago, notas, despedida y firma.
+  const bloque = (titulo: string, cuerpo: string) => {
+    const lineas = partir(cuerpo, normal, 10, ANCHO - 2 * M)
+    sitio(18 + lineas.length * 13)
+    if (titulo) { texto(titulo.toUpperCase(), M, y, { fuente: negrita, tam: 8, color: c.tituloMarca }); y -= 14 }
+    lineas.forEach((t, i) => texto(t, M, y - i * 13, { color: c.gris }))
+    y -= lineas.length * 13 + 14
+  }
+  const pago = [
+    emisor.iban && `IBAN ${emisor.iban}`,
+    doc.tipo === 'factura' && doc.diasPago ? `${tx.pagoEn} ${doc.diasPago} ${tx.dias}` : '',
+    emisor.pie,
+  ].filter(Boolean).join('\n')
+  if (pago) bloque(tx.pago, pago)
+  if (doc.notas?.trim()) bloque(tx.notas, doc.notas)
+  if (emisor.despedida?.trim()) bloque('', emisor.despedida)
+  if (firma) {
+    const t = encajar(firma, 170, 70)
+    sitio(t.height + 6)
+    p.drawImage(firma, { x: M, y: y - t.height + 6, ...t })
+    y -= t.height
+  }
+
+  paginas.forEach((pg, i) => {
+    p = pg
+    pg.drawRectangle({ x: M, y: 42, width: ANCHO - 2 * M, height: 1, color: c.marca })
+    texto([nombreMarca, emisor.nif && `${tx.nif} ${emisor.nif}`].filter(Boolean).join(' · '), M, 28, { tam: 8, color: c.suave })
+    texto(`${titulo} ${doc.numero}${paginas.length > 1 ? ` · ${tx.pagina} ${i + 1}/${paginas.length}` : ''}`, ANCHO - M, 28, { tam: 8, color: c.suave, derecha: true })
+  })
+  return pdf.save()
+}
+
+/** Comparte el PDF (WhatsApp, Mail…) si el aparato sabe; si no, lo descarga. */
+export async function compartirPdf(bytes: Uint8Array, nombre: string) {
+  const archivo = new File([bytes.slice().buffer as ArrayBuffer], nombre, { type: 'application/pdf' })
+  if (navigator.canShare?.({ files: [archivo] })) {
+    try {
+      await navigator.share({ files: [archivo], title: nombre.replace(/\.pdf$/, '') })
+      return
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return
+    }
+  }
+  const url = URL.createObjectURL(archivo)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nombre
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}

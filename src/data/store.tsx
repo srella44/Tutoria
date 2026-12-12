@@ -5,7 +5,7 @@ import { separarPuntos } from '../lib/puntos'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
-import { citaRealizada, ETAPAS, type Etapa, type Quehacer, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type ActaAvaloracio, type NotesFinals, type AreesNotes } from './types'
+import { citaRealizada, ETAPAS, type Etapa, type FilaFacturacion, type Quehacer, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion, type EnllacScenaris, type DadesScenaris, type AssignacioScenaris, type InformeTrimestral, type InformeAlumne, type ActaAvaloracio, type NotesFinals, type AreesNotes } from './types'
 import { CONFIG_ESTIL, type AlumnePassat, type ConfigEstil, type ExempleEstil } from '../lib/estil/tipus'
 import type { ValorsAlumne } from '../lib/informe/tipus'
 import type { AreaNota, Nota, ValorNota } from '../lib/notes/arees'
@@ -91,6 +91,10 @@ interface Store {
   borrarQuehacer: (id: string) => void
   /** Cambia de etapa y anota el momento en el historial. */
   moverQuehacer: (id: string, etapa: Etapa) => void
+  /** Ahèrs › Pretzhet: presupuestos, facturas y datos del emisor (decisión 0043). */
+  facturacion: FilaFacturacion[]
+  guardarFacturacion: (f: FilaFacturacion) => void
+  borrarFacturacion: (id: string) => void
   addAher: (texto: string, fecha?: string, detalle?: Pick<Aher, 'responsable' | 'origen' | 'hora' | 'clase' | 'color' | 'alumnoId'>) => void
   toggleAher: (id: string) => void
   toggleCita: (id: string) => void
@@ -495,6 +499,10 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   usePersistir('quehaceres', quehaceres, guardar)
   const guardarQuehacer = (q: Quehacer) => setQuehaceres((items) => upsert(items, q))
   const borrarQuehacer = (id: string) => setQuehaceres((items) => items.filter((q) => q.id !== id))
+  const [facturacion, setFacturacion] = useState<FilaFacturacion[]>(datos.facturacion ?? [])
+  usePersistir('facturacion', facturacion, guardar)
+  const guardarFacturacion = (f: FilaFacturacion) => setFacturacion((items) => upsert(items, f))
+  const borrarFacturacion = (id: string) => setFacturacion((items) => items.filter((f) => f.id !== id))
   const moverQuehacer = (id: string, etapa: Etapa) => setQuehaceres((items) => items.map((q) => {
     if (q.id !== id || q.etapa === etapa || !ETAPAS[etapa]) return q
     return { ...q, etapa, historial: { ...q.historial, [etapa]: new Date().toISOString() } }
@@ -741,6 +749,9 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         guardarQuehacer,
         borrarQuehacer,
         moverQuehacer,
+        facturacion,
+        guardarFacturacion,
+        borrarFacturacion,
         addAher,
         toggleAher,
         toggleCita,

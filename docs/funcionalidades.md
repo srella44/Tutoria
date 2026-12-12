@@ -202,6 +202,17 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
   tarjeta muestra «📦 Entrega: mañana», en rojo si ya pasó y no está terminado; la lista se ordena por fecha de entrega.
 - Pretzhet: cliente, precio de venta, coste de material y cobrado (aparte de entregado). Tarjeta de ventas del mes
   (cobrado, beneficio, por cobrar, entregados sin cobrar) con los últimos 6 meses y el año.
+- **Presupuestos y facturas** (Pretzhet, decisión 0043): en la sección Pretzhet, «🧾 Presupuestos y facturas», y en cada
+  encargo, «Hacer un presupuesto» y «Hacer la factura», que lo rellenan con el cliente y sus cosas con precio (o el título y el
+  precio). Numeración por tipo y año (P2026-001, F2026-001) que no deja repetir; cliente con NIF, dirección y correo (se
+  recuerdan por nombre); conceptos con cantidad y precio; IVA 21/10/4/0, retención de IRPF y «Los precios ya llevan el IVA»;
+  notas; validez del presupuesto o días para pagar la factura; proyecto (asunto); lengua del documento (aranés o
+  castellano). Un presupuesto con imágenes del diseño sale como «Propuesta de proyecto» (imágenes y luego el presupuesto).
+  Un presupuesto se convierte en factura con un toque. «Tus datos de facturación»: marcas (se sube el logo de cada una, se
+  recorta y se saca su color; en cada documento se elige la marca en un desplegable, y por defecto va la última usada con
+  ese cliente), nombre, NIF, dirección, contacto, IBAN, texto al pie, despedida, firma y valores por defecto. El PDF (A4,
+  con el logo y el color de la marca) se hace en el aparato y se comparte (WhatsApp, Mail…) o se descarga. Solo en Ahèrs,
+  cifrado y sincronizado entre sus aparatos.
 - Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda de TUTOR-ia.
 - Avisos en el iPhone con la app cerrada (en Ahèrs, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
   desactivar en cada aparato. Avisan los encargos el día de entrega (a su hora o a las 9:00) y las tareas del cole con fecha y hora. El aviso no lleva el texto.

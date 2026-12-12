@@ -8,15 +8,17 @@ import { VigilanteVersion } from './components/VigilanteVersion'
 import { StoreProvider } from './data/store'
 import { useProgramarAvisos } from './lib/avisos'
 import { I18nProvider } from './lib/i18n'
+import { Facturas } from './pages/Facturas'
 import { MisPendents } from './pages/MisPendents'
 
 function Pantalla() {
   useProgramarAvisos()
-  // Una sola página (así Cloudflare siempre sirve esta app): la configuración es «?ver=ajustes».
+  // Una sola página (así Cloudflare siempre sirve esta app): la configuración es «?ver=ajustes» y
+  // los presupuestos y facturas, «?ver=facturas» (decisión 0043).
   const [params] = useSearchParams()
   return (
     <main className="h-full overflow-y-auto">
-      {params.get('ver') === 'ajustes' ? <PaginaAjustes /> : <MisPendents />}
+      {params.get('ver') === 'ajustes' ? <PaginaAjustes /> : params.get('ver') === 'facturas' ? <Facturas /> : <MisPendents />}
     </main>
   )
 }
