@@ -23,6 +23,7 @@ primera página y el presupuesto quedaba solo en la segunda, con mucho espacio v
   ocupa el resto (tabla, totales, pago, notas, despedida y firma): si encogiendo las imágenes hasta el 60 % cabe todo en
   la página, se encogen lo justo; si no, el presupuesto pasa entero a la página siguiente y las imágenes crecen
   (hasta el doble) para llenar la suya.
+- La firma ocupa hasta 200 × 120 puntos (antes 170 × 70) para que quepa una firma con sello, que es casi cuadrada.
 
 ## Consecuencias
 

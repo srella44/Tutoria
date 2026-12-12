@@ -182,7 +182,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
     emisor.pie,
   ].filter(Boolean).join('\n')
   const altoBloque = (titulo: string, cuerpo: string) => (cuerpo.trim() ? (titulo ? 14 : 0) + partir(cuerpo, normal, 10, ANCHO - 2 * M).length * 13 + 14 : 0)
-  const altoFirma = firma ? encajar(firma, 170, 70).height : 0
+  const altoFirma = firma ? encajar(firma, 200, 120).height : 0
   const altoTabla = 22 + lineasTabla.reduce((s, l) => s + 10 + partir(l.concepto || '—', normal, 10, anchoConcepto).length * 13, 0)
     + (doc.preciosConIva && doc.iva ? 12 : 0) + 14
   const altoResto = altoTabla + filasTot.length * 16 + 58 + altoBloque(tx.pago, pago) + altoBloque(tx.notas, doc.notas ?? '')
@@ -289,7 +289,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   if (doc.notas?.trim()) bloque(tx.notas, doc.notas)
   if (emisor.despedida?.trim()) bloque('', emisor.despedida)
   if (firma) {
-    const t = encajar(firma, 170, 70)
+    const t = encajar(firma, 200, 120)
     sitio(t.height + 6)
     p.drawImage(firma, { x: M, y: y - t.height + 6, ...t })
     y -= t.height
