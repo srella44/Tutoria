@@ -1,0 +1,39 @@
+# Publica el Worker «tutoria-avisos» (envía los avisos de Ahèrs cada minuto; decisiones 0039 y 0041).
+# Necesita el secreto del repositorio CLOUDFLARE_API_TOKEN (docs/despliegue.md §5). Sin él, no hace nada.
+name: Worker de avisos
+
+on:
+  push:
+    branches: [claude/escola-garona-workspace-wzcvfw]
+    paths: ['workers/avisos/**', 'servidor/**', '.github/workflows/worker-avisos.yml']
+  workflow_dispatch:
+
+concurrency: worker-avisos
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: ¿Hay token de Cloudflare?
+        id: token
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Falta el secreto CLOUDFLARE_API_TOKEN (docs/despliegue.md §5): no se publica el Worker."
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.hay == 'si'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.hay == 'si'
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        if: steps.token.outputs.hay == 'si'
+      - name: Publicar el Worker
+        if: steps.token.outputs.hay == 'si'
+        run: npx wrangler deploy -c workers/avisos/wrangler.toml

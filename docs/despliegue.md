@@ -45,22 +45,24 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
 3. En cada aparato nuevo: código del correo de Cloudflare › **Ja utilizi TUTOR-ia en un aute dispositiu** ›
    el mismo PIN. (Si el aparato ya tenía su propio PIN, Ajustes › Activar lo lleva a esa pantalla.)
 
-## 5. Avisos en el iPhone (Ahèrs, decisión 0039)
+## 5. Avisos en el iPhone (Ahèrs, decisiones 0039 y 0041)
 
-1. **Base de datos:** consola de D1 › pega `migrations/0004_avisos.sql` › *Execute*.
-2. **Claves VAPID** (una sola vez, en el ordenador): `node scripts/claves-vapid.mjs`.
-   - Copia `VAPID_PUBLICA` en `wrangler.toml` y en `workers/avisos/wrangler.toml` (no es secreta) y haz commit.
-   - La privada **no** va al repositorio: en Pages › **Settings › Variables and Secrets › Add › Secret**
-     `VAPID_PRIVADA` (solo para el aviso de prueba) y en el Worker (paso 3). Vuelve a desplegar Pages.
-3. **Worker con cron** (envía los avisos cada minuto):
-   ```
-   npx wrangler login
-   npx wrangler deploy -c workers/avisos/wrangler.toml
-   npx wrangler secret put VAPID_PRIVADA -c workers/avisos/wrangler.toml
-   ```
-   Queda en **Workers & Pages › tutoria-avisos** (plan gratuito). No tiene dirección pública (`workers_dev = false`).
-4. **Access:** no hace falta tocar nada; los avisos salen del Worker hacia Apple, no entran por `tutoria.pretzhet.app`.
-5. **En el iPhone:** los avisos se activan en la app Ahèrs (§6, paso 4).
+Las tablas y las claves VAPID las crea el servidor solo (no hay que generar ni copiar ninguna clave). Solo falta que
+GitHub pueda publicar el Worker que envía los avisos cada minuto. Se hace una vez, y se puede hacer desde el iPhone:
+
+1. **Token de Cloudflare:** dash.cloudflare.com › icono de perfil › **My Profile › API Tokens › Create Token** ›
+   plantilla **Edit Cloudflare Workers** › *Use template*. En *Account Resources* elige tu cuenta; en *Zone Resources*,
+   *All zones* vale. **Continue to summary › Create Token** y copia el token (solo se ve una vez).
+2. **Secreto en GitHub:** github.com › repositorio **Tutoria › Settings › Secrets and variables › Actions ›
+   New repository secret** › nombre `CLOUDFLARE_API_TOKEN`, valor: el token. *Add secret*.
+3. **Publicar el Worker:** repositorio › **Actions › Worker de avisos › Run workflow** (rama de producción). Al acabar
+   en verde, aparece en Cloudflare › **Workers & Pages › tutoria-avisos** (plan gratuito, sin dirección pública).
+   Después se vuelve a publicar solo cuando cambian `workers/avisos/` o `servidor/`.
+4. **En el iPhone:** Ahèrs › Configuración › **Avisos en el iPhone › Activar los avisos** › permitir › **Enviar un aviso
+   de prueba**.
+
+A mano, desde un ordenador (en lugar de 1-3): `npx wrangler login` y `npx wrangler deploy -c workers/avisos/wrangler.toml`.
+Access no se toca: los avisos salen del Worker hacia Apple.
 
 ## 6. App Ahèrs en ahers.pretzhet.app (decisión 0040)
 
@@ -73,8 +75,7 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
    `ahers/icono-192.png`.
 3. **En el iPhone:** Safari › `https://ahers.pretzhet.app` (se va sola a `/ahers/`) › Compartir › **Añadir a pantalla
    de inicio**. Abrir Ahèrs desde el icono › «Ya uso TUTOR-ia en otro dispositivo» › PIN.
-4. **Avisos:** en Ahèrs › Configuración › **Avisos en el iPhone › Activar los avisos** › permitir › **Enviar un aviso
-   de prueba** (necesita el §5 hecho).
+4. **Avisos:** ver §5.
 
 ## Empezar de cero (solo sin datos reales)
 

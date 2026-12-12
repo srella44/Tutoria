@@ -194,8 +194,8 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
       de Access y dejar sin sesión `ahers/manifest.webmanifest` y los iconos de `/ahers/`.
 - [ ] Instalar Ahèrs en el iPhone: Safari › `ahers.pretzhet.app` › Compartir › Añadir a pantalla de inicio; entrar con
       «Ya uso TUTOR-ia en otro dispositivo» y el PIN.
-- [ ] Poner en marcha los avisos en Cloudflare (docs/despliegue.md §5): migración `0004_avisos.sql`, claves VAPID,
-      Worker `tutoria-avisos` y probar el aviso de prueba en el iPhone con la app añadida a la pantalla de inicio.
+- [ ] Avisos (docs/despliegue.md §5): token de Cloudflare como secreto `CLOUDFLARE_API_TOKEN` en GitHub, «Run workflow»
+      de *Worker de avisos* y aviso de prueba en Ahèrs. Tablas y claves ya no hacen falta (decisión 0041).
 - [ ] Probar en el iPhone real: activar avisos, aviso de prueba, un pendiente con aviso dentro de 2 minutos y un Ahèr
       con fecha y hora.
 - [ ] Opcional: importar los pendientes que hubiera en el artefacto de Claude «Mis pendientes», si se usó.
