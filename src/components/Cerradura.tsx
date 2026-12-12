@@ -7,7 +7,7 @@ import { abrirConPin, abrirDesdeServidor, abrirSesion, cambiarPin as recambiarPi
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
 import { CaraEtapa } from './CaraEtapa'
-import { APP_PENDIENTES } from '../lib/modoApp'
+import { APP_AHERS } from '../lib/modoApp'
 
 const pinValido = (pin: string) => /^\d{4,8}$/.test(pin)
 
@@ -160,7 +160,7 @@ export function Cerradura({ children }: { children: ReactNode }) {
   return (
     <div className="pt-safe pb-safe grid min-h-full place-items-center bg-bg px-4 py-8">
       <div className="w-full max-w-sm">
-        {APP_PENDIENTES ? (
+        {APP_AHERS ? (
           // App aparte Mis pendientes (decisión 0039): misma cuenta y mismo PIN que TUTOR-ia.
           <div className="mb-8 text-center">
             <CaraEtapa etapa={3} size={64} className="mx-auto" />

@@ -3,7 +3,6 @@ import { Building2, CalendarClock, CalendarDays, ClipboardList, Handshake, Plus,
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useStore } from '../data/store'
-import { useProgramarAvisos } from '../lib/avisos'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
 import { QuickCapture, type TipusCaptura } from './QuickCapture'
@@ -16,8 +15,6 @@ export function Layout() {
   const [captura, setCaptura] = useState<{ dia?: string; tipo?: TipusCaptura } | null>(null)
   // Día que se mira en la Agenda: el «+» lo usa como fecha.
   const [diaAgenda, fixarDiaAgenda] = useState<string>()
-  // Momentos de aviso de Mis pendientes al servidor, esté donde esté el tutor (decisión 0039).
-  useProgramarAvisos()
 
   const items = [
     { to: '/alumnado', label: t.alumnado, icon: Users },

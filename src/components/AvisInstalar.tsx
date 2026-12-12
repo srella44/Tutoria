@@ -8,15 +8,15 @@ import { createPortal } from 'react-dom'
 import { pantallaVisible } from '../lib/actualizacion'
 import { actualizador, useActualizacion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
-import { APP_PENDIENTES } from '../lib/modoApp'
+import { APP_AHERS } from '../lib/modoApp'
 import {
   alCambiarEventoInstalar, avisoInstalarVisible, detectarPlataforma, estaInstalada, eventoInstalar, guardarNoMostrar, leerNoMostrar, pedirInstalacion,
 } from '../lib/instalar'
 
 const almacen = () => { try { return localStorage } catch { return null } }
 // La app Mis pendientes (decisión 0039) se instala aparte: su propio icono y su propio «no mostrar».
-const CLAVE = APP_PENDIENTES ? 'pendientes-instalar-no-mostrar' : undefined
-const ICONO = APP_PENDIENTES ? '/pendientes/icono-180.png' : '/apple-touch-icon.png'
+const CLAVE = APP_AHERS ? 'ahers-instalar-no-mostrar' : undefined
+const ICONO = APP_AHERS ? '/ahers/icono-180.png' : '/apple-touch-icon.png'
 
 function useFirmaAbierta() {
   return useSyncExternalStore(actualizador.suscribir, () => actualizador.retenido('firma'), () => false)
@@ -53,7 +53,7 @@ export function AvisInstalar() {
         <div className="px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-3">
             <img src={ICONO} alt="" className="size-14 shrink-0 rounded-[14px] border border-line" />
-            <h2 id="instalar-titulo" className="text-xl leading-tight font-bold text-balance">{t.instalarTitulo.replace('TUTOR-ia', APP_PENDIENTES ? t.mpTitulo : 'TUTOR\u2011ia')}</h2>
+            <h2 id="instalar-titulo" className="text-xl leading-tight font-bold text-balance">{t.instalarTitulo.replace('TUTOR-ia', APP_AHERS ? t.mpTitulo : 'TUTOR\u2011ia')}</h2>
           </div>
           <p className="mt-3 text-[15px] text-muted">{t.instalarIntro}</p>
 

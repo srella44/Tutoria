@@ -85,7 +85,7 @@ export function MisPendents() {
           ))}
         </nav>
 
-        <AvisoAvisos hayAvisos={quehaceres.some((q) => q.aviso && quehacerAbierto(q)) || ahers.some((a) => !a.completado && a.hora)} />
+        <AvisoAvisos hayAvisos={quehaceres.some((q) => q.aviso && quehacerAbierto(q)) || tareasCole.some((a) => !a.completado && a.hora)} />
 
         {conEtapas && (
           <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">

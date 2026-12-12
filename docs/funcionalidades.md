@@ -189,11 +189,12 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - Se guardan cifradas y sincronizadas en su propia colección; el enlace con Scenaris nunca las cambia ni las borra. Si el enlace tiene ese trimestre con escenarios, se muestra el enlace.
 - **Ficha › Scenaris**: el trimestre importado se ve como el del enlace, con la etiqueta «Importat»; resumen y evidencias del informe iguales. «Ahíger scenaris a man», editar los escenarios de cada turno (sin rúbrica) y eliminar un trimestre importado.
 
-## Es mèns pendents y avisos (decisión 0039)
+## Ahèrs: encargos y avisos (decisiones 0039 y 0040)
 
-- App aparte **Mis pendientes** en `/pendientes/`, con su propio icono en la pantalla de inicio. Mismos datos, PIN y
-  sincronización que TUTOR-ia; la primera vez en el iPhone se entra con «Ya uso TUTOR-ia en otro dispositivo».
-  TUTOR-ia no tiene ya pantalla de Mis pendientes: lo del cole se ve en su Agenda.
+- App aparte **Ahèrs** en `ahers.pretzhet.app` (página `/ahers/`), con su propio icono en la pantalla de inicio.
+  Mismo PIN que TUTOR-ia («Ya uso TUTOR-ia en otro dispositivo»), pero solo comparte con ella lo del cole:
+  las tareas del cole van y vienen entre las dos; Pretzhet y Día a día solo están en Ahèrs; Ahèrs no descarga el resto de
+  datos de TUTOR-ia. TUTOR-ia no tiene pantalla de Ahèrs: lo del cole se ve en su Agenda.
 - Secciones Tot · Pretzhet · Escòla · Dia a dia, con buscador y «Veir es acabats».
 - Pretzhet y Dia a dia: proceso en cinco etapas con caritas (demanat, dessenhat, començat, acabat, liurat); botón para
   pasar a la siguiente, barra de 5 pasos que se puede tocar, filtro por etapa y vista de lista o de tablero por etapas.
@@ -201,6 +202,6 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - Pretzhet: cliente, precio de venta, coste de material y cobrado (aparte de entregado). Tarjeta de ventas del mes
   (cobrado, beneficio, por cobrar, entregados sin cobrar) con los últimos 6 meses y el año.
 - Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda de TUTOR-ia.
-- Avisos en el iPhone con la app cerrada (en Mis pendientes, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
-  desactivar en cada aparato. Avisan los pendientes con aviso y los Ahèrs con fecha y hora. El aviso no lleva el texto.
+- Avisos en el iPhone con la app cerrada (en Ahèrs, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
+  desactivar en cada aparato. Avisan los encargos con aviso y las tareas del cole con fecha y hora. El aviso no lleva el texto.
 

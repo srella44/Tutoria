@@ -8,7 +8,7 @@ import type { TipoRegistro, Visibilidad } from '../data/types'
 import { Ajustes } from './Ajustes'
 import { IconoTutoria } from './MarcaTutoria'
 import { CaraEtapa } from './CaraEtapa'
-import { APP_PENDIENTES } from '../lib/modoApp'
+import { APP_AHERS, RAIZ_AHERS } from '../lib/modoApp'
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -40,9 +40,9 @@ export function PageHeader({ title, right, icon: Icono, color = 'menta', amplio 
       <div className={clsx('mx-auto flex min-h-16 items-center justify-between gap-2 px-3 sm:px-6', amplio ? 'max-w-6xl' : 'max-w-3xl')}>
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           {/* Móvil: el logo lleva a Inici (la barra inferior ya no tiene esa pestaña). */}
-          {APP_PENDIENTES ? (
-            // App aparte Mis pendientes (decisión 0039): la carita lleva a la lista.
-            <Link to="/pendientes/" aria-label={t.mpTitulo} className="-ml-1.5 grid size-10 shrink-0 place-items-center rounded-xl hover:bg-bg">
+          {APP_AHERS ? (
+            // App aparte Ahèrs (decisión 0040): la carita lleva a la lista.
+            <Link to={RAIZ_AHERS} aria-label={t.mpTitulo} className="-ml-1.5 grid size-10 shrink-0 place-items-center rounded-xl hover:bg-bg">
               <CaraEtapa etapa={3} size={30} />
             </Link>
           ) : (

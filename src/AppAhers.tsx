@@ -1,5 +1,5 @@
-// Mis pendientes como app aparte (decisión 0039): solo esta página, sin la navegación de TUTOR-ia.
-// Los datos, el PIN y la sincronización son los mismos; lo de la escuela son los Ahèrs de la Agenda de TUTOR-ia.
+// Ahèrs, app aparte (decisión 0040): solo esta página, sin la navegación de TUTOR-ia.
+// Mismo PIN que TUTOR-ia; con ella solo comparte lo del cole, que son los Ahèrs de su Agenda.
 import { BrowserRouter, Route, Routes, useSearchParams } from 'react-router-dom'
 import { PaginaAjustes } from './components/Ajustes'
 import { AvisInstalar } from './components/AvisInstalar'
@@ -21,14 +21,14 @@ function Pantalla() {
   )
 }
 
-export default function AppPendientes() {
+export default function AppAhers() {
   return (
     <I18nProvider>
       <VigilanteVersion />
       <AvisInstalar />
       <Cerradura>
         <StoreProvider>
-          {/* Sin «basename»: así la dirección siempre es /pendientes/, dentro del alcance de la app instalada. */}
+          {/* Sin «basename»: así la dirección siempre es /ahers/, dentro del alcance de la app instalada. */}
           <BrowserRouter>
             <Routes>
               <Route path="*" element={<Pantalla />} />

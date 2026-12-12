@@ -8,20 +8,8 @@ día y cosas del cole) y quería: que lo que apunta en TUTOR-ia apareciera allí
 estuviera cerrada. La app aparte no podía hacer ninguna de las dos cosas.
 
 ## Decisión
-- **App aparte «Mis pendientes» en `/pendientes/`**, con su propio icono en la pantalla de inicio (carita naranja sobre
-  menta), su manifiesto (`public/pendientes/manifest.webmanifest`, alcance `/pendientes/`) y su entrada
-  (`pendientes/index.html` › `src/main-pendientes.tsx` › `src/AppPendientes.tsx`). El tutor la quería separada de
-  TUTOR-ia, pero viendo lo del cole en TUTOR-ia. Comparte código, datos cifrados, PIN y sincronización con TUTOR-ia:
-  no es otro producto, es otra puerta a los mismos datos. Secciones: Todo · Pretzhet · Cole · Día a día.
-  - TUTOR-ia no tiene ya pantalla ni enlace de Mis pendientes; lo del cole se ve en su Agenda.
-  - `src/lib/modoApp.ts` (`APP_PENDIENTES`) adapta lo compartido: la cabecera lleva la carita y no hay navegación de
-    TUTOR-ia; la configuración se abre en la misma página (`?ver=ajustes`) sin cursos, frases ni autorizaciones; la
-    pantalla del PIN recuerda que es el mismo PIN; la lengua se guarda aparte y empieza en castellano; el aviso de
-    instalación es el de esta app.
-  - Una sola página, sin rutas: Cloudflare Pages siempre sirve `pendientes/index.html` y la dirección no sale del
-    alcance de la app instalada.
-  - En el iPhone cada app de la pantalla de inicio tiene su propio almacenamiento: la primera vez se entra con «Ya uso
-    TUTOR-ia en otro dispositivo» y el PIN, como en otro aparato (decisión 0012).
+- **App aparte:** ahora es «Ahèrs», en `ahers.pretzhet.app`, y solo comparte con TUTOR-ia lo del cole (decisión 0040).
+  Secciones: Todo · Pretzhet · Cole · Día a día.
 - **Colección nueva `quehaceres`** (`Quehacer` en `src/data/types.ts`): encargos de Pretzhet y cosas del día a día, con
   proceso en cinco etapas (demanat, dessenhat, començat, acabat, liurat), pasos, aviso, fijado y, en Pretzhet, cliente,
   precio, coste de material y fecha de cobro. Se cifra y se sincroniza como el resto (`db.ts`, `functions/api/sync.ts`).
@@ -39,9 +27,8 @@ estuviera cerrada. La app aparte no podía hacer ninguna de las dos cosas.
     cron; el Worker usa la misma base D1. Es gratis (Workers y D1 en plan gratuito).
   - **El aviso viaja sin contenido** (sin cifrado de carga útil): el servidor nunca conoce el texto. El service worker
     (`public/avisos-sw.js`, cargado con `importScripts` desde la PWA) muestra un texto genérico que la app deja en la
-    caché `tutoria-avisos` en el idioma elegido («As un avís: tòca entà veder-lo.»). Al tocarlo se abre `/pendientes/`.
-  - Los avisos se activan solo en la app Mis pendientes (Configuración › Avisos en el iPhone), para que no lleguen
-    repetidos; TUTOR-ia sigue subiendo los momentos de aviso de sus Ahèrs.
+    caché `tutoria-avisos` en el idioma elegido («As un avís: tòca entà veder-lo.»). Al tocarlo se abre `/ahers/`.
+  - Los avisos se activan y se programan solo en la app Ahèrs (decisión 0040).
   - Claves VAPID: la pública en `wrangler.toml` (Pages y Worker); la privada solo como secreto en Cloudflare
     (`scripts/claves-vapid.mjs`, docs/despliegue.md §5).
 

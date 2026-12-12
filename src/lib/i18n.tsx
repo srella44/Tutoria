@@ -3,7 +3,7 @@
 // validarse según la normativa del Institut d'Estudis Aranesi (docs/pendientes.md).
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { TipoRegistro } from '../data/types'
-import { APP_PENDIENTES } from './modoApp'
+import { APP_AHERS } from './modoApp'
 
 export type Lang = 'oc' | 'es'
 
@@ -863,8 +863,8 @@ const oc = {
   notesDeIA: 'IA',
   notesActa: 'Alumnes damb ua alerta enes nòtes finaus',
   // Mis pendientes y avisos (decisión 0039)
-  mpTitulo: 'Es mèns pendents',
-  mpMismoPin: 'Damb es madeishes donades e eth madeish PIN que TUTOR-ia. Se ja l’emplegues, tria',
+  mpTitulo: 'Ahèrs',
+  mpMismoPin: 'Damb eth madeish PIN que TUTOR-ia; damb era sonque se partatge çò dera escòla. Se ja emplegues TUTOR-ia, tria',
   mpTodo: 'Tot',
   mpPretzhet: 'Pretzhet',
   mpCole: 'Escòla',
@@ -904,7 +904,7 @@ const oc = {
   mpBuscar: 'Cercar',
   mpFijados: 'Fixats',
   mpOtros: 'Auti',
-  avisoTitulo: 'Es mèns pendents',
+  avisoTitulo: 'Ahèrs',
   avisoCuerpo: 'As un avís: tòca entà veder-lo.',
   avisosTitulo: 'Avisi en iPhone',
   avisosActivar: 'Activar es avisi',
@@ -912,9 +912,9 @@ const oc = {
   avisosProbar: 'Enviar un avís de pròva',
   avisosPruebaOk: 'Avís enviat: deuria arribar en pòqui segons.',
   avisosDesactivar: 'Desactivar en aguest aparelh',
-  avisosInstalar: 'Entà recéber avisi en iPhone, apond Es mèns pendents ara pantalha d’inici (Compartir › Apondre ara pantalha d’inici) e daurís-la d’aquiu.',
+  avisosInstalar: 'Entà recéber avisi en iPhone, apond Ahèrs ara pantalha d’inici (Compartir › Apondre ara pantalha d’inici) e daurís-la d’aquiu.',
   avisosNoSoportado: 'Aguest navegador non pòt recéber avisi.',
-  avisosDenegado: 'As blocat es avisi. Activa-les en Configuracion › Notificacions › Pendientes.',
+  avisosDenegado: 'As blocat es avisi. Activa-les en Configuracion › Notificacions › Ahèrs.',
   avisosSinConfigurar: 'Eth servidor encara non a es claus des avisi (docs/despliegue.md).',
   avisosSinServidor: 'Non s’a pogut contactar damb eth servidor.',
   avisosSinSync: 'Es avisi demanen era sincronizacion activada.',
@@ -1781,8 +1781,8 @@ const es: Dict = {
   notesDeIA: 'IA',
   notesActa: 'Alumnos con una alerta en las notas finales',
   // Mis pendientes y avisos (decisión 0039)
-  mpTitulo: 'Mis pendientes',
-  mpMismoPin: 'Con los mismos datos y el mismo PIN que TUTOR-ia. Si ya la usas, elige',
+  mpTitulo: 'Ahèrs',
+  mpMismoPin: 'Con el mismo PIN que TUTOR-ia; con ella solo se comparte lo del cole. Si ya usas TUTOR-ia, elige',
   mpTodo: 'Todo',
   mpPretzhet: 'Pretzhet',
   mpCole: 'Cole',
@@ -1822,7 +1822,7 @@ const es: Dict = {
   mpBuscar: 'Buscar',
   mpFijados: 'Fijados',
   mpOtros: 'Otros',
-  avisoTitulo: 'Mis pendientes',
+  avisoTitulo: 'Ahèrs',
   avisoCuerpo: 'Tienes un aviso: toca para verlo.',
   avisosTitulo: 'Avisos en el iPhone',
   avisosActivar: 'Activar los avisos',
@@ -1830,9 +1830,9 @@ const es: Dict = {
   avisosProbar: 'Enviar un aviso de prueba',
   avisosPruebaOk: 'Aviso enviado: debería llegar en unos segundos.',
   avisosDesactivar: 'Desactivar en este aparato',
-  avisosInstalar: 'Para recibir avisos en el iPhone, añade Mis pendientes a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y ábrela desde allí.',
+  avisosInstalar: 'Para recibir avisos en el iPhone, añade Ahèrs a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y ábrela desde allí.',
   avisosNoSoportado: 'Este navegador no puede recibir avisos.',
-  avisosDenegado: 'Has bloqueado los avisos. Actívalos en Ajustes › Notificaciones › Pendientes.',
+  avisosDenegado: 'Has bloqueado los avisos. Actívalos en Ajustes › Notificaciones › Ahèrs.',
   avisosSinConfigurar: 'El servidor aún no tiene las claves de los avisos (docs/despliegue.md).',
   avisosSinServidor: 'No se ha podido contactar con el servidor.',
   avisosSinSync: 'Los avisos necesitan la sincronización activada.',
@@ -1889,8 +1889,8 @@ interface Ctx {
 const I18nCtx = createContext<Ctx | null>(null)
 
 // La app Mis pendientes (decisión 0039) recuerda su lengua aparte y empieza en castellano.
-const CLAVE_LANG = APP_PENDIENTES ? 'pendientes.lang' : 'tutoria.lang'
-const LANG_INICIAL: Lang = APP_PENDIENTES ? 'es' : 'oc'
+const CLAVE_LANG = APP_AHERS ? 'ahers.lang' : 'tutoria.lang'
+const LANG_INICIAL: Lang = APP_AHERS ? 'es' : 'oc'
 
 function readLang(): Lang {
   try {
