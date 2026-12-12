@@ -490,7 +490,10 @@ export interface ImagenDocumento {
   /** data URL JPEG, como mucho 1200 px. */
   datos: string
   orden: number
+  /** Tamaño en el PDF: un tercio, la mitad o todo el ancho. Sin él, se reparte solo según cuántas imágenes haya. */
+  tamano?: TamanoImagen
 }
+export type TamanoImagen = 'pequena' | 'mediana' | 'grande'
 /** Cliente registrado: sus datos se rellenan solos en los presupuestos y facturas. */
 export interface ClienteRegistrado {
   id: Id
