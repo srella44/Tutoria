@@ -1,7 +1,7 @@
 // Mis pendientes (decisión 0039): encargos de Pretzhet con su proceso y sus ventas, cosas del día a día
 // y lo de la escuela, que son los Ahèrs de la Agenda (lo que se apunta en un sitio aparece en el otro).
 import clsx from 'clsx'
-import { ArrowRight, BellRing, CalendarDays, Check, ChevronDown, Columns3, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, ChevronDown, Columns3, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CaraEtapa, COLOR_ETAPA } from '../components/CaraEtapa'
@@ -196,17 +196,19 @@ function Grupo({ titulo, children }: { titulo?: ReactNode; children: ReactNode }
   )
 }
 
-function textoAviso(aviso: string, lang: 'oc' | 'es', t: ReturnType<typeof useI18n>['t']) {
-  const d = diasDesdeHoy(aviso)
-  const dia = d === 0 ? t.hoyTxt : d === 1 ? t.mananaTxt : fechaCorta(aviso, lang)
-  return `${dia} ${aviso.slice(11, 16)}`
+/** «Entrega: mañana 10:00». La hora es opcional. */
+function textoEntrega(entrega: string, lang: 'oc' | 'es', t: ReturnType<typeof useI18n>['t']) {
+  const d = diasDesdeHoy(entrega.slice(0, 10))
+  const dia = d === 0 ? t.hoyTxt : d === 1 ? t.mananaTxt : fechaCorta(entrega.slice(0, 10), lang)
+  return `${t.mpEntregaCorta}: ${dia}${entrega.length > 10 ? ` ${entrega.slice(11, 16)}` : ''}`
 }
 
 function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; onEditar: (q: Quehacer) => void; compacta?: boolean; verSeccion?: boolean }) {
   const { t, lang } = useI18n()
   const { guardarQuehacer, moverQuehacer } = useStore()
   const venta = q.seccion === 'pretzhet' && (q.precio ?? 0) > 0
-  const pasado = q.aviso && quehacerAbierto(q) && new Date(q.aviso).getTime() < Date.now()
+  // Vencida: pasó el día (o la hora, si la tiene) y aún está abierta.
+  const pasado = q.aviso && quehacerAbierto(q) && (q.aviso.length > 10 ? new Date(q.aviso).getTime() < Date.now() : diasDesdeHoy(q.aviso) < 0)
   const etapas = etapasDe(q.seccion)
   const siguiente = etapas.find((e) => e > q.etapa) ?? null
   const sub = [q.cliente && `👤 ${q.cliente}`, verSeccion && ETIQUETA_SECCION[q.seccion](t)].filter(Boolean).join(' · ')
@@ -235,8 +237,8 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           )}
           {q.aviso && (
             <span className={clsx('flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold',
-              pasado ? 'bg-danger-soft text-danger' : diasDesdeHoy(q.aviso) <= 1 ? 'bg-(--mp-verde) text-white' : 'bg-ink/[0.06] text-ink')}>
-              <BellRing size={13} aria-hidden /> {textoAviso(q.aviso, lang, t)}
+              pasado ? 'bg-danger-soft text-danger' : diasDesdeHoy(q.aviso.slice(0, 10)) <= 1 ? 'bg-(--mp-verde) text-white' : 'bg-ink/[0.06] text-ink')}>
+              <span aria-hidden>📦</span> {textoEntrega(q.aviso, lang, t)}
             </span>
           )}
         </div>
@@ -433,7 +435,7 @@ function EditorCole({ inicial, onClose }: { inicial: Aher; onClose: () => void }
         <Campo label={t.mpProceso}>
           <SelectorEstado valor={estado} onCambiar={(v) => cambiar({ completado: v === 2, iniciado: v === 1 || undefined })} />
         </Campo>
-        <Campo label={t.mpAviso}>
+        <Campo label={t.mpEntrega}>
           <span className="flex gap-1.5">
             <input type="date" value={a.fecha ?? ''} onChange={(e) => cambiar({ fecha: e.target.value || undefined, ...(!e.target.value && { hora: undefined }) })} className={`${claseInput} min-w-0`} />
             <input type="time" value={a.hora ?? ''} disabled={!a.fecha} onChange={(e) => cambiar({ hora: e.target.value || undefined })} className={`${claseInput} w-32 min-w-0 disabled:opacity-40`} />
@@ -530,8 +532,9 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
     })
     onClose()
   }
+  // Fecha de entrega (se guarda en `aviso`): la hora es opcional.
   const [fecha, horaAviso] = q.aviso ? [q.aviso.slice(0, 10), q.aviso.slice(11, 16)] : ['', '']
-  const fijarAviso = (f: string, h: string) => cambiar({ aviso: f ? `${f}T${h || '09:00'}` : undefined })
+  const fijarAviso = (f: string, h: string) => cambiar({ aviso: f ? (h ? `${f}T${h}` : f) : undefined })
 
   return (
     <Hoja titulo={existe ? t.mpEditar : t.mpNuevo} onClose={onClose} onGuardar={guardar} puedeGuardar={Boolean(q.titulo.trim())}
@@ -601,7 +604,7 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
           </div>
         )}
 
-        <Campo label={t.mpAviso} ayuda={t.mpAvisoAyuda}>
+        <Campo label={t.mpEntrega} ayuda={t.mpEntregaAyuda}>
           <span className="flex gap-1.5">
             <input type="date" value={fecha} onChange={(e) => fijarAviso(e.target.value, horaAviso)} className={`${claseInput} min-w-0`} />
             <input type="time" value={horaAviso} disabled={!fecha} onChange={(e) => fijarAviso(fecha, e.target.value)} className={`${claseInput} w-32 min-w-0 disabled:opacity-40`} />

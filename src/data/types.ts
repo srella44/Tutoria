@@ -374,7 +374,10 @@ export interface Quehacer {
   historial?: Partial<Record<Etapa, string>>
   /** Pasos sueltos (lista de comprobación). */
   pasos?: Paso[]
-  /** Aviso: fecha y hora locales «AAAA-MM-DDTHH:MM». El servidor solo conoce el momento, nunca el texto. */
+  /**
+   * Fecha de entrega, local: «AAAA-MM-DD» o, con hora, «AAAA-MM-DDTHH:MM». Ese día llega un aviso al iPhone
+   * (a las 9:00 sin hora). Se llama `aviso` porque así se guardó al principio. El servidor solo conoce el momento.
+   */
   aviso?: string
   fijado?: boolean
   // Solo Pretzhet
@@ -390,4 +393,6 @@ export interface Quehacer {
 }
 
 /** Sigue a la vista mientras no esté entregado, o entregado pero sin cobrar. */
+/** Momento del aviso de una fecha de entrega: a su hora o, sin hora, a las 9:00 de ese día. */
+export const momentoEntrega = (fecha: string, hora?: string) => new Date(`${fecha.slice(0, 10)}T${hora || fecha.slice(11, 16) || '09:00'}`)
 export const quehacerAbierto = (q: Quehacer) => q.etapa < ULTIMA_ETAPA || (q.seccion === 'pretzhet' && (q.precio ?? 0) > 0 && !q.cobrado)
