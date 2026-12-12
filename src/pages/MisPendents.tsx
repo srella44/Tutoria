@@ -12,6 +12,7 @@ import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
 import { esTarea, etapasDe, leePaso, totalPasos, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
 import { diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
+import { clientesConocidos } from '../lib/facturacion'
 import { useI18n } from '../lib/i18n'
 
 type Seccion = 'todo' | SeccionQuehacer | 'cole'
@@ -448,7 +449,7 @@ function Dato({ valor, nombre, className, extra }: { valor: string; nombre: stri
 
 function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () => void }) {
   const { t } = useI18n()
-  const { quehaceres, guardarQuehacer, borrarQuehacer } = useStore()
+  const { quehaceres, guardarQuehacer, borrarQuehacer, facturacion } = useStore()
   const navigate = useNavigate()
   const existe = quehaceres.some((q) => q.id === inicial.id)
   const [q, setQ] = useState(inicial)
@@ -528,7 +529,10 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
 
         {q.seccion === 'pretzhet' && (
           <div className="grid grid-cols-2 gap-3 rounded-2xl bg-(--mp-acento)/[0.07] p-3">
-            <div className="col-span-2"><Campo label={t.mpCliente}><input value={q.cliente ?? ''} onChange={(e) => cambiar({ cliente: e.target.value || undefined })} className={claseInput} /></Campo></div>
+            <div className="col-span-2"><Campo label={t.mpCliente}>
+              <input list="clientes-encargo" value={q.cliente ?? ''} onChange={(e) => cambiar({ cliente: e.target.value || undefined })} className={claseInput} />
+              <datalist id="clientes-encargo">{clientesConocidos(facturacion).map((c) => <option key={c.nombre} value={c.nombre} />)}</datalist>
+            </Campo></div>
             <Campo label={t.mpPrecio} ayuda={totalPasos(q.pasos) !== undefined ? (q.precioFijo ? t.mpPrecioElegido : t.mpTotalCalculado) : undefined}>
               <InputDecimal valor={q.precioFijo || totalPasos(q.pasos) === undefined ? q.precio : totalPasos(q.pasos)}
                 onCambiar={(precio) => cambiar({ precio, precioFijo: totalPasos(q.pasos) !== undefined && precio !== undefined || undefined })}

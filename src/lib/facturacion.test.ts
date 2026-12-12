@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { DocumentoVenta, FilaFacturacion, Quehacer } from '../data/types'
-import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, facturaDePresupuesto, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
+import type { ClienteRegistrado, DocumentoVenta, FilaFacturacion, Quehacer } from '../data/types'
+import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
 
 const doc = (x: Partial<DocumentoVenta>): DocumentoVenta => ({
   id: crypto.randomUUID(), tipo: 'factura', numero: 'F2026-001', fecha: '2026-12-12', cliente: { nombre: 'Cliente' },
@@ -122,5 +122,33 @@ describe('marcas', () => {
     expect(marcaDe(emisor, { marcaId: 'laser' })?.nombre).toBe('Làser')
     expect(marcaDe(emisor, { marcaId: 'borrada' })?.nombre).toBe('Ink')
     expect(marcaDe(undefined, {})).toBeUndefined()
+  })
+})
+
+describe('clientes registrados', () => {
+  const ana: ClienteRegistrado = { id: 'c-ana', tipo: 'cliente', nombre: 'Ana', nif: 'A1', direccion: 'Carrèr 1', telefono: '600' }
+  it('los registrados van primero en los conocidos y llevan su id', () => {
+    const cs = clientesConocidos([ana, doc({ cliente: { nombre: 'ana', nif: 'VIEJO' } }), doc({ cliente: { nombre: 'Bea', email: 'b@x' } })])
+    expect(cs).toEqual([{ id: 'c-ana', nombre: 'Ana', nif: 'A1', direccion: 'Carrèr 1' }, { nombre: 'Bea', email: 'b@x' }])
+  })
+  it('al guardar un documento, un cliente nuevo queda registrado', () => {
+    const r = registrarCliente([ana], { nombre: ' Bea ', email: 'b@x' })
+    expect(r.fila).toMatchObject({ tipo: 'cliente', nombre: 'Bea', email: 'b@x' })
+    expect(r.cliente.id).toBe(r.fila!.id)
+  })
+  it('a uno ya registrado se le completan los datos, sin perder los que no están en el documento', () => {
+    const r = registrarCliente([ana], { nombre: 'ana', email: 'ana@x' })
+    expect(r.fila).toMatchObject({ id: 'c-ana', nombre: 'ana', nif: 'A1', direccion: 'Carrèr 1', email: 'ana@x', telefono: '600' })
+    expect(registrarCliente([ana], { id: 'c-ana', nombre: 'Ana', nif: 'A1' }).fila).toBeUndefined()
+    expect(registrarCliente([ana], { nombre: '  ' })).toEqual({ cliente: { nombre: '  ' } })
+  })
+  it('documentos de un cliente: por id y, los de antes, por nombre', () => {
+    const d1 = doc({ cliente: { id: 'c-ana', nombre: 'Ana María' } })
+    const d2 = doc({ cliente: { nombre: 'ANA' } })
+    const d3 = doc({ cliente: { id: 'otro', nombre: 'Ana' } })
+    expect(documentosDeCliente([ana, d1, d2, d3], ana)).toEqual([d1, d2])
+  })
+  it('un documento nuevo para un cliente registrado lleva sus datos', () => {
+    expect(documentoNuevo('presupuesto', [ana], undefined, '2026-12-13', 'es', ana).cliente).toEqual({ id: 'c-ana', nombre: 'Ana', nif: 'A1', direccion: 'Carrèr 1' })
   })
 })

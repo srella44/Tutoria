@@ -38,6 +38,8 @@ const ANCHO = 595.28
 const ALTO = 841.89
 const M = 50
 const ABAJO = 62
+/** Lo que ocupa el título «Presupuesto» de una propuesta. */
+const ALTO_TITULO = 24
 export const COLOR_MARCA = '#357ca5'
 
 const aBytes = (dataUrl: string) => Uint8Array.from(atob(dataUrl.split(',')[1] ?? ''), (ch) => ch.charCodeAt(0))
@@ -122,7 +124,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   const yCab = y
   let altoLogo = 36
   if (logo) {
-    const t = encajar(logo, 170, 92)
+    const t = encajar(logo, 160, 80)
     p.drawImage(logo, { x: M, y: yCab - t.height + 14, ...t })
     altoLogo = t.height
   } else {
@@ -163,33 +165,79 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
     y -= lineas.length * 16 + 8
   }
 
-  // Propuesta de proyecto: las imágenes del diseño, de dos en dos, en marcos con el color de la marca.
+  // Medidas de lo que va después de las imágenes (tabla, totales, pago, notas, despedida y firma), para decidir
+  // si cabe todo en la página: así se encogen un poco las imágenes o se pasa entero a la página siguiente.
+  const tot = calcularTotales(doc)
+  const col = { cant: ANCHO - M - 200, precio: ANCHO - M - 92, importe: ANCHO - M - 8 }
+  const anchoConcepto = col.cant - 56 - (M + 8)
+  const lineasTabla = tot.lineas.filter((l) => l.concepto.trim() || l.precio)
+  const filasTot: [string, string][] = [
+    ...(doc.iva || doc.irpf ? [[tx.base, eur(tot.base)] as [string, string]] : []),
+    ...(doc.iva ? [[`${tx.iva} ${num(doc.iva)} %`, eur(tot.cuotaIva)] as [string, string]] : []),
+    ...(doc.irpf ? [[`${tx.irpf} ${num(doc.irpf)} %`, `-${eur(tot.cuotaIrpf)}`] as [string, string]] : []),
+  ]
+  const pago = [
+    emisor.iban && `IBAN ${emisor.iban}`,
+    doc.tipo === 'factura' && doc.diasPago ? `${tx.pagoEn} ${doc.diasPago} ${tx.dias}` : '',
+    emisor.pie,
+  ].filter(Boolean).join('\n')
+  const altoBloque = (titulo: string, cuerpo: string) => (cuerpo.trim() ? (titulo ? 14 : 0) + partir(cuerpo, normal, 10, ANCHO - 2 * M).length * 13 + 14 : 0)
+  const altoFirma = firma ? encajar(firma, 170, 70).height : 0
+  const altoTabla = 22 + lineasTabla.reduce((s, l) => s + 10 + partir(l.concepto || '—', normal, 10, anchoConcepto).length * 13, 0)
+    + (doc.preciosConIva && doc.iva ? 12 : 0) + 14
+  const altoResto = altoTabla + filasTot.length * 16 + 58 + altoBloque(tx.pago, pago) + altoBloque(tx.notas, doc.notas ?? '')
+    + altoBloque('', emisor.despedida ?? '') + altoFirma
+
+  // Propuesta de proyecto: las imágenes del diseño en marcos del color de la marca. Una sola ocupa el ancho; dos o
+  // cuatro van de dos en dos; tres, cinco o más, de tres en tres. Cada fila mide lo que piden sus imágenes.
   if (fotos.length) {
-    y -= 6
-    const anchoFoto = (ANCHO - 2 * M - 14) / 2
-    const altoFoto = fotos.length === 1 ? 260 : 190
-    for (let i = 0; i < fotos.length; i += 2) {
-      sitio(altoFoto + 14)
-      fotos.slice(i, i + 2).forEach((img, j) => {
-        const sola = fotos.length === 1
-        const ancho = sola ? ANCHO - 2 * M : anchoFoto
-        const x = M + j * (anchoFoto + 14)
-        p.drawRectangle({ x, y: y - altoFoto, width: ancho, height: altoFoto, color: c.fondo, borderColor: c.marca, borderWidth: 0.8 })
-        const t = encajar(img, ancho - 16, altoFoto - 16)
-        p.drawImage(img, { x: x + (ancho - t.width) / 2, y: y - altoFoto + (altoFoto - t.height) / 2, ...t })
-      })
-      y -= altoFoto + 14
+    const n = fotos.length
+    const cols = n === 1 ? 1 : n === 2 || n === 4 ? 2 : 3
+    const hueco = 10
+    const marco = 6
+    const anchoCelda = (ANCHO - 2 * M - (cols - 1) * hueco) / cols
+    const maximo = cols === 1 ? 300 : cols === 2 ? 200 : 140
+    const filas: { imgs: PDFImage[]; alto: number; natural: number }[] = []
+    for (let i = 0; i < n; i += cols) {
+      const imgs = fotos.slice(i, i + cols)
+      const natural = Math.max(...imgs.map((img) => (img.height / img.width) * (anchoCelda - 2 * marco))) + 2 * marco
+      filas.push({ imgs, alto: Math.min(maximo, natural), natural })
     }
-    sitio(60)
+    const altoFila = (f: (typeof filas)[number], e: number) => Math.max(70, Math.min(f.natural, f.alto * e))
+    const altoFotos = (e: number) => filas.reduce((s, f) => s + altoFila(f, e) + hueco, 0)
+    // Si encogiendo las imágenes (hasta el 60 %) cabe todo en esta página, se encogen lo justo. Si ni así cabe, el
+    // presupuesto pasa entero a la página siguiente y las imágenes crecen para llenar la suya.
+    const cabe = (e: number) => 6 + altoFotos(e) + ALTO_TITULO + altoResto + 10 <= y - ABAJO
+    const llena = (e: number) => 6 + altoFotos(e) + 10 <= y - ABAJO
+    const escala = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6].find(cabe) ?? [2, 1.8, 1.6, 1.4, 1.2].find(llena) ?? 1
+    y -= 6
+    for (const fila of filas) {
+      const alto = altoFila(fila, escala)
+      const ancho = cols === 1 ? Math.min(ANCHO - 2 * M, anchoCelda * escala) : anchoCelda
+      sitio(alto + hueco)
+      fila.imgs.forEach((img, j) => {
+        // Una última fila incompleta va centrada.
+        const x = cols === 1 ? (ANCHO - ancho) / 2 : M + ((cols - fila.imgs.length) / 2 + j) * (anchoCelda + hueco)
+        const t = encajar(img, ancho - 2 * marco, alto - 2 * marco)
+        // El marco se ajusta a la imagen y queda centrado en su sitio de la fila.
+        const anchoMarco = t.width + 2 * marco
+        const altoMarco = t.height + 2 * marco
+        const xMarco = x + (ancho - anchoMarco) / 2
+        const yMarco = y - alto + (alto - altoMarco) / 2
+        p.drawRectangle({ x: xMarco, y: yMarco, width: anchoMarco, height: altoMarco, color: c.fondo, borderColor: c.marca, borderWidth: 0.8 })
+        p.drawImage(img, { x: xMarco + marco, y: yMarco + marco, ...t })
+      })
+      y -= alto + hueco
+    }
+    // El presupuesto va entero en una página si cabe en una: no se parte entre la de las imágenes y la siguiente.
+    if (y - ALTO_TITULO - altoResto - 10 < ABAJO && ALTO_TITULO + altoResto + 10 <= ALTO - 70 - ABAJO) nuevaPagina()
+    else sitio(60)
     y -= 10
     texto(tx.presupuesto.toUpperCase(), M, y, { fuente: negrita, tam: 13, color: c.gris })
     y -= 14
   }
 
   // Tabla de conceptos.
-  const tot = calcularTotales(doc)
-  const col = { cant: ANCHO - M - 200, precio: ANCHO - M - 92, importe: ANCHO - M - 8 }
-  const anchoConcepto = col.cant - 56 - (M + 8)
   const cabeceraTabla = () => {
     p.drawRectangle({ x: M, y: y - 22, width: ANCHO - 2 * M, height: 22, color: c.marca })
     texto(tx.concepto, M + 8, y - 15, { fuente: negrita, tam: 9.5, color: c.sobreMarca })
@@ -200,7 +248,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   }
   sitio(60)
   cabeceraTabla()
-  tot.lineas.filter((l) => l.concepto.trim() || l.precio).forEach((l, i) => {
+  lineasTabla.forEach((l, i) => {
     const lineas = partir(l.concepto || '—', normal, 10, anchoConcepto)
     const alto = 10 + lineas.length * 13
     if (y - alto < ABAJO + 20) { nuevaPagina(); cabeceraTabla() }
@@ -217,11 +265,6 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   y -= 14
 
   // Totales: sin IVA ni IRPF, solo el total.
-  const filasTot: [string, string][] = [
-    ...(doc.iva || doc.irpf ? [[tx.base, eur(tot.base)] as [string, string]] : []),
-    ...(doc.iva ? [[`${tx.iva} ${num(doc.iva)} %`, eur(tot.cuotaIva)] as [string, string]] : []),
-    ...(doc.irpf ? [[`${tx.irpf} ${num(doc.irpf)} %`, `-${eur(tot.cuotaIrpf)}`] as [string, string]] : []),
-  ]
   sitio(filasTot.length * 16 + 44)
   const xTot = ANCHO - M - 230
   filasTot.forEach(([k, v], i) => {
@@ -242,11 +285,6 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
     lineas.forEach((t, i) => texto(t, M, y - i * 13, { color: c.gris }))
     y -= lineas.length * 13 + 14
   }
-  const pago = [
-    emisor.iban && `IBAN ${emisor.iban}`,
-    doc.tipo === 'factura' && doc.diasPago ? `${tx.pagoEn} ${doc.diasPago} ${tx.dias}` : '',
-    emisor.pie,
-  ].filter(Boolean).join('\n')
   if (pago) bloque(tx.pago, pago)
   if (doc.notas?.trim()) bloque(tx.notas, doc.notas)
   if (emisor.despedida?.trim()) bloque('', emisor.despedida)
