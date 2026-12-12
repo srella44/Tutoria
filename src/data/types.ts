@@ -134,6 +134,16 @@ export function esClaustre(tipo: TipoRegistro) {
   return tiposClaustre.some((item) => item === tipo)
 }
 
+/** Una cosa dentro de una tarea, con cantidad opcional: «100 imanes». */
+export interface Paso { id: Id; texto: string; hecho: boolean; cantidad?: number }
+
+/** «100 imanes» → cantidad 100 y texto «imanes»; sin número delante, solo texto. */
+export const leePaso = (escrito: string): Paso | undefined => {
+  const m = escrito.trim().match(/^(\d+)\s*[x×]?\s+(.+)$/i)
+  const texto = (m ? m[2] : escrito).trim()
+  return texto ? { id: crypto.randomUUID(), texto, hecho: false, ...(m && { cantidad: Number(m[1]) }) } : undefined
+}
+
 export interface Aher {
   id: Id
   texto: string
@@ -141,6 +151,10 @@ export interface Aher {
   /** Hora opcional (HH:MM) dentro del día de la fecha. */
   hora?: string
   completado: boolean
+  /** Ahèrs (Cole): empezado pero sin completar. Solo cuenta mientras no esté completado. */
+  iniciado?: boolean
+  /** Ahèrs (Cole): varias cosas dentro de la tarea, marcables una a una. */
+  pasos?: Paso[]
   responsable?: string
   origen?: { citaId: Id; puntoId: Id }
   /** En la Agenda: sin valor es una tarea; «nota» es una anotación del día y «data» una fecha del curso (decisión 0020).
@@ -324,10 +338,13 @@ export const ETAPAS = ['pedido', 'disenyado', 'iniciado', 'completado', 'entrega
 export type Etapa = 0 | 1 | 2 | 3 | 4
 export const ULTIMA_ETAPA: Etapa = 4
 
-export type SeccionQuehacer = 'pretzhet' | 'dia'
+export type SeccionQuehacer = 'pretzhet' | 'dia' | 'emma'
 
-/** Día a día funciona como Cole, sin etapas: pendiente (0) o hecho (última etapa). */
-export const etapasDe = (s: SeccionQuehacer): Etapa[] => (s === 'dia' ? [0, ULTIMA_ETAPA] : [0, 1, 2, 3, 4])
+/** Solo Pretzhet pasa por las cinco etapas. Día a día y Emma funcionan como Cole: pendiente (0), iniciado (2) o completado. */
+export const etapasDe = (s: SeccionQuehacer): Etapa[] => (s === 'pretzhet' ? [0, 1, 2, 3, 4] : [0, 2, ULTIMA_ETAPA])
+
+/** Estado sencillo de Cole y Día a día: 0 pendiente · 1 iniciado · 2 completado. */
+export type EstadoSimple = 0 | 1 | 2
 
 export interface Quehacer {
   id: Id
@@ -340,7 +357,7 @@ export interface Quehacer {
   /** Momento (ISO) en que llegó a cada etapa. */
   historial?: Partial<Record<Etapa, string>>
   /** Pasos sueltos (lista de comprobación). */
-  pasos?: { id: Id; texto: string; hecho: boolean }[]
+  pasos?: Paso[]
   /** Aviso: fecha y hora locales «AAAA-MM-DDTHH:MM». El servidor solo conoce el momento, nunca el texto. */
   aviso?: string
   fijado?: boolean

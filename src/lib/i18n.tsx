@@ -869,6 +869,7 @@ const oc = {
   mpPretzhet: 'Pretzhet',
   mpCole: 'Escòla',
   mpDia: 'Dia a dia',
+  mpEmma: 'Emma',
   mpNuevo: 'Pendent nau',
   mpEditar: 'Editar pendent',
   mpQueHacer: 'Qué cau hèr?',
@@ -876,12 +877,13 @@ const oc = {
   mpSeccion: 'Seccion',
   mpProceso: 'Procès',
   mpNotas: 'Nòtes',
-  mpPasos: 'Passi',
-  mpNuevoPaso: 'Apondre un pas',
+  mpPasos: 'Causes de hèr',
+  mpNuevoPaso: 'Apondre (p. ex. 100 imants)',
   mpAviso: 'Avís',
   mpAvisoAyuda: 'Eth iPhone t’avisarà encara qu’era aplicacion sigue barrada.',
   mpQuitarAviso: 'Treir er avís',
   mpCliente: 'Client',
+  mpCantidad: 'Quantitat',
   mpPrecio: 'Prètz de venda (€)',
   mpCoste: 'Còst de material (€)',
   mpCobrado: 'Cobrat',
@@ -921,6 +923,7 @@ const oc = {
   avisosSinEntrega: 'Eth servidor non a pogut entregar er avís.',
   avisosPrivacidad: 'Eth servidor sonque sap a quina ora cau avisar, jamès de qué tracte.',
   mpEtapas: ['Demanat', 'Dessenhat', 'Començat', 'Acabat', 'Liurat'],
+  mpEstadosSimples: ['Pendent', 'Començat', 'Acabat'],
 }
 
 export type Dict = typeof oc
@@ -1787,6 +1790,7 @@ const es: Dict = {
   mpPretzhet: 'Pretzhet',
   mpCole: 'Cole',
   mpDia: 'Día a día',
+  mpEmma: 'Emma',
   mpNuevo: 'Pendiente nuevo',
   mpEditar: 'Editar pendiente',
   mpQueHacer: '¿Qué hay que hacer?',
@@ -1794,12 +1798,13 @@ const es: Dict = {
   mpSeccion: 'Sección',
   mpProceso: 'Proceso',
   mpNotas: 'Notas',
-  mpPasos: 'Pasos',
-  mpNuevoPaso: 'Añadir paso',
+  mpPasos: 'Cosas que hacer',
+  mpNuevoPaso: 'Añadir (p. ej. 100 imanes)',
   mpAviso: 'Aviso',
   mpAvisoAyuda: 'El iPhone te avisará aunque la app esté cerrada.',
   mpQuitarAviso: 'Quitar el aviso',
   mpCliente: 'Cliente',
+  mpCantidad: 'Cantidad',
   mpPrecio: 'Precio de venta (€)',
   mpCoste: 'Coste de material (€)',
   mpCobrado: 'Cobrado',
@@ -1839,6 +1844,7 @@ const es: Dict = {
   avisosSinEntrega: 'El servidor no ha podido entregar el aviso.',
   avisosPrivacidad: 'El servidor solo sabe a qué hora avisar, nunca de qué trata.',
   mpEtapas: ['Pedido', 'Diseñado', 'Iniciado', 'Completado', 'Entregado'],
+  mpEstadosSimples: ['Pendiente', 'Iniciado', 'Completado'],
 }
 
 export const tipoLabel: Record<Lang, Record<TipoRegistro, string>> = {

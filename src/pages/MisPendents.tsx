@@ -9,23 +9,26 @@ import { BotoTreureHora, Campo, claseInput, claseTextarea, Hoja } from '../compo
 import { AvisoAvisos } from '../components/PanelAvisos'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
-import { esTarea, etapasDe, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type Etapa, type Quehacer, type SeccionQuehacer } from '../data/types'
+import { esTarea, etapasDe, leePaso, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
 import { diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 
-type Seccion = 'todo' | 'pretzhet' | 'cole' | 'dia'
+type Seccion = 'todo' | SeccionQuehacer | 'cole'
 const SECCIONES: { id: Seccion; emoji: string }[] = [
-  { id: 'todo', emoji: '🗂️' }, { id: 'pretzhet', emoji: '🧩' }, { id: 'cole', emoji: '🎒' }, { id: 'dia', emoji: '🌷' },
+  { id: 'todo', emoji: '🗂️' }, { id: 'pretzhet', emoji: '🧩' }, { id: 'cole', emoji: '🎒' }, { id: 'dia', emoji: '🌷' }, { id: 'emma', emoji: '💜' },
 ]
 const EMOJIS = ['🧩', '🔑', '🪵', '📦', '🎁', '✂️', '🖼️', '🧸', '🏷️', '💡', '🦷', '🛒', '📞', '🧾', '🌷', '⭐']
 const ETAPAS_LISTA = ETAPAS.map((_, i) => i as Etapa)
+const ETIQUETA_SECCION: Record<SeccionQuehacer, (t: ReturnType<typeof useI18n>['t']) => string> = {
+  pretzhet: (t) => `🧩 ${t.mpPretzhet}`, dia: (t) => `🌷 ${t.mpDia}`, emma: (t) => `💜 ${t.mpEmma}`,
+}
 
 const eur = (n: number, lang: string) => n.toLocaleString(lang === 'oc' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' })
 const mismoMes = (iso: string, d: Date) => { const x = new Date(iso); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() }
 
 function useNombreSeccion() {
   const { t } = useI18n()
-  return (s: Seccion) => ({ todo: t.mpTodo, pretzhet: t.mpPretzhet, cole: t.mpCole, dia: t.mpDia })[s]
+  return (s: Seccion) => ({ todo: t.mpTodo, pretzhet: t.mpPretzhet, cole: t.mpCole, dia: t.mpDia, emma: t.mpEmma })[s]
 }
 
 export function MisPendents() {
@@ -59,11 +62,11 @@ export function MisPendents() {
       .sort((a, b) => Number(a.completado) - Number(b.completado) || (a.fecha ?? '9').localeCompare(b.fecha ?? '9'))
     : []
   // Cole y Día a día son listas sencillas (pendiente o hecho), sin etapas.
-  const conEtapas = seccion !== 'cole' && seccion !== 'dia'
+  const conEtapas = seccion === 'pretzhet' || seccion === 'todo'
 
   const nuevo = () => {
     if (seccion === 'cole') { document.getElementById('nuevo-cole')?.focus(); return }
-    setEditando({ id: crypto.randomUUID(), seccion: seccion === 'dia' ? 'dia' : 'pretzhet', titulo: '', etapa: 0, creado: new Date().toISOString(), historial: { 0: new Date().toISOString() } })
+    setEditando({ id: crypto.randomUUID(), seccion: seccion === 'todo' ? 'pretzhet' : seccion, titulo: '', etapa: 0, creado: new Date().toISOString(), historial: { 0: new Date().toISOString() } })
   }
   const fijados = lista.filter((q) => q.fijado)
   const otros = lista.filter((q) => !q.fijado)
@@ -211,7 +214,7 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
   const pasado = q.aviso && quehacerAbierto(q) && new Date(q.aviso).getTime() < Date.now()
   const etapas = etapasDe(q.seccion)
   const siguiente = etapas.find((e) => e > q.etapa) ?? null
-  const sub = [q.cliente && `👤 ${q.cliente}`, verSeccion && (q.seccion === 'pretzhet' ? `🧩 ${t.mpPretzhet}` : `🌷 ${t.mpDia}`)].filter(Boolean).join(' · ')
+  const sub = [q.cliente && `👤 ${q.cliente}`, verSeccion && ETIQUETA_SECCION[q.seccion](t)].filter(Boolean).join(' · ')
   return (
     <article className={clsx('rounded-3xl border bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]', q.fijado ? 'border-(--mp-acento)/40' : 'border-line')}>
       <div className="flex items-start gap-3">
@@ -219,25 +222,13 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           {q.emoji || '📝'}
         </button>
         <button onClick={() => onEditar(q)} className="min-w-0 flex-1 pt-0.5 text-left">
-          <h3 className={clsx('leading-snug font-semibold', q.seccion === 'dia' && q.etapa === ULTIMA_ETAPA && 'text-muted line-through')}>{q.titulo || '—'}</h3>
+          <h3 className={clsx('leading-snug font-semibold', q.seccion !== 'pretzhet' && q.etapa === ULTIMA_ETAPA && 'text-muted line-through')}>{q.titulo || '—'}</h3>
           {sub && <p className="truncate text-sm text-muted">{sub}</p>}
         </button>
         {q.fijado && <Pin size={16} className="mt-1 shrink-0 text-(--mp-acento)" aria-label={t.fixats} />}
       </div>
       {!compacta && q.notas && <p className="mt-2 line-clamp-2 text-[15px] text-ink/80">{q.notas}</p>}
-      {!compacta && !!q.pasos?.length && (
-        <ul className="mt-2 space-y-0.5">
-          {q.pasos.map((p) => (
-            <li key={p.id}>
-              <label className="flex min-h-8 items-start gap-2.5 text-[15px]">
-                <input type="checkbox" checked={p.hecho} className="mt-0.5 size-[18px] shrink-0 accent-(--mp-acento)"
-                  onChange={() => guardarQuehacer({ ...q, pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, hecho: !x.hecho } : x) })} />
-                <span className={p.hecho ? 'text-muted line-through' : undefined}>{p.texto}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      )}
+      {!compacta && <ListaPasos className="mt-2" pasos={q.pasos} onCambiar={(pasos) => guardarQuehacer({ ...q, pasos })} />}
       {(venta || q.aviso) && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {venta && (
@@ -255,12 +246,9 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           )}
         </div>
       )}
-      {q.seccion === 'dia' ? (
-        <label className="mt-3 flex min-h-10 cursor-pointer items-center gap-2.5 text-sm font-semibold">
-          <input type="checkbox" checked={q.etapa === ULTIMA_ETAPA} onChange={() => moverQuehacer(q.id, q.etapa === ULTIMA_ETAPA ? 0 : ULTIMA_ETAPA)}
-            className="size-5 shrink-0 accent-(--mp-verde)" />
-          {t.hecho}
-        </label>
+      {q.seccion !== 'pretzhet' ? (
+        <SelectorEstado className="mt-3" valor={q.etapa === ULTIMA_ETAPA ? 2 : q.etapa > 0 ? 1 : 0}
+          onCambiar={(v) => moverQuehacer(q.id, etapasDe(q.seccion)[v])} />
       ) : (
       <div className="mt-3 flex items-center gap-2.5">
         <CaraEtapa etapa={q.etapa} size={compacta ? 30 : 36} className="shrink-0" />
@@ -285,19 +273,74 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
   )
 }
 
+/** Cosas dentro de una tarea («100 imanes»), cada una con su casilla. Con onAnadir, también se pueden añadir aquí. */
+function ListaPasos({ pasos, onCambiar, conAnadir, className }: { pasos?: Paso[]; onCambiar: (p: Paso[] | undefined) => void; conAnadir?: boolean; className?: string }) {
+  const { t } = useI18n()
+  const [nuevo, setNuevo] = useState('')
+  if (!pasos?.length && !conAnadir) return null
+  const hechos = pasos?.filter((p) => p.hecho).length ?? 0
+  return (
+    <div className={className}>
+      {!!pasos?.length && (
+        <ul className="space-y-0.5">
+          {pasos.map((p) => (
+            <li key={p.id}>
+              <label className="flex min-h-8 items-start gap-2.5 text-[15px]">
+                <input type="checkbox" checked={p.hecho} className="mt-0.5 size-[18px] shrink-0 accent-(--mp-verde)"
+                  onChange={() => onCambiar(pasos.map((x) => x.id === p.id ? { ...x, hecho: !x.hecho } : x))} />
+                <span className={p.hecho ? 'text-muted line-through' : undefined}>{p.cantidad && <b className="tabular-nums">{p.cantidad} </b>}{p.texto}</span>
+              </label>
+            </li>
+          ))}
+          {pasos.length > 1 && <li className="pl-7 text-xs text-muted tabular-nums">{hechos}/{pasos.length}</li>}
+        </ul>
+      )}
+      {conAnadir && (
+        <form className="mt-1 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); const p = leePaso(nuevo); if (p) { onCambiar([...(pasos ?? []), p]); setNuevo('') } }}>
+          <Plus size={16} className="shrink-0 text-muted" aria-hidden />
+          <input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder={t.mpNuevoPaso} aria-label={t.mpNuevoPaso}
+            className="h-9 min-w-0 flex-1 bg-transparent text-[15px] outline-none" />
+          {nuevo.trim() && <button className="rounded-full bg-ink px-3 py-1 text-sm font-semibold text-white">{t.guardar}</button>}
+        </form>
+      )}
+    </div>
+  )
+}
+
+/** Pendiente · Iniciado · Completado, para Cole, Día a día y Emma. */
+function SelectorEstado({ valor, onCambiar, className }: { valor: EstadoSimple; onCambiar: (v: EstadoSimple) => void; className?: string }) {
+  const { t } = useI18n()
+  const colores = ['var(--color-ink)', '#f59e0b', 'var(--mp-verde)']
+  return (
+    <div className={clsx('flex gap-1 rounded-full bg-ink/[0.05] p-1', className)} role="group" aria-label={t.mpProceso}>
+      {([0, 1, 2] as EstadoSimple[]).map((v) => (
+        <button key={v} type="button" onClick={() => onCambiar(v)} aria-pressed={valor === v}
+          className={clsx('min-h-8 flex-1 rounded-full px-2 text-[13px] font-semibold', valor === v ? 'text-white shadow-sm' : 'text-muted')}
+          style={valor === v ? { background: colores[v] } : undefined}>
+          {t.mpEstadosSimples[v]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function FilaCole({ a }: { a: Aher }) {
   const { lang } = useI18n()
-  const { toggleAher } = useStore()
+  const { guardarAher } = useStore()
+  const estado: EstadoSimple = a.completado ? 2 : a.iniciado ? 1 : 0
   const tarde = !a.completado && a.fecha && diasDesdeHoy(a.fecha) < 0
   return (
     <li className="border-b border-line last:border-0">
-      <label className="flex min-h-12 cursor-pointer items-start gap-3 px-4 py-3">
-        <input type="checkbox" checked={a.completado} onChange={() => toggleAher(a.id)} className="mt-0.5 size-5 shrink-0 accent-(--mp-verde)" />
-        <span className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+        <span className="min-w-0 flex-1 basis-40">
           <span className={a.completado ? 'text-muted line-through' : undefined}>{a.texto}</span>
           {a.fecha && <span className={clsx('block text-xs', tarde ? 'text-danger' : 'text-muted')}>{[fechaCorta(a.fecha, lang), a.hora].filter(Boolean).join(' · ')}</span>}
         </span>
-      </label>
+        <SelectorEstado className="w-full sm:w-auto sm:min-w-72" valor={estado}
+          onCambiar={(v) => guardarAher({ ...a, completado: v === 2, iniciado: v === 1 || undefined })} />
+        <ListaPasos className="w-full" pasos={a.pasos} conAnadir={!a.completado}
+          onCambiar={(pasos) => guardarAher({ ...a, pasos: pasos?.length ? pasos : undefined })} />
+      </div>
     </li>
   )
 }
@@ -374,7 +417,8 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
   const cambiar = (c: Partial<Quehacer>) => setQ((x) => ({ ...x, ...c }))
   const numero = (v: string) => (v.trim() === '' ? undefined : Math.max(0, Number(v.replace(',', '.')) || 0))
   const guardar = () => {
-    const pasos = [...(q.pasos ?? []), ...(paso.trim() ? [{ id: crypto.randomUUID(), texto: paso.trim(), hecho: false }] : [])]
+    const nuevo = leePaso(paso)
+    const pasos = [...(q.pasos ?? []), ...(nuevo ? [nuevo] : [])].filter((x) => x.texto.trim())
     const historial = q.etapa !== inicial.etapa ? { ...q.historial, [q.etapa]: new Date().toISOString() } : q.historial
     guardarQuehacer({
       ...q, titulo: q.titulo.trim(), pasos: pasos.length ? pasos : undefined, historial,
@@ -415,17 +459,17 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
 
         <Campo label={t.mpSeccion}>
           <div className="flex gap-2">
-            {(['pretzhet', 'dia'] as SeccionQuehacer[]).map((s) => (
-              <button key={s} type="button" onClick={() => cambiar({ seccion: s, ...(s === 'dia' && q.etapa !== ULTIMA_ETAPA && { etapa: 0 }) })}
+            {(['pretzhet', 'dia', 'emma'] as SeccionQuehacer[]).map((s) => (
+              <button key={s} type="button" onClick={() => cambiar({ seccion: s, ...(s !== 'pretzhet' && q.etapa !== ULTIMA_ETAPA && q.etapa !== 2 && { etapa: 0 }) })}
                 className={clsx('flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border font-semibold',
                   q.seccion === s ? 'border-ink bg-ink text-white' : 'border-line bg-surface')}>
-                {s === 'pretzhet' ? `🧩 ${t.mpPretzhet}` : `🌷 ${t.mpDia}`}
+                {ETIQUETA_SECCION[s](t)}
               </button>
             ))}
           </div>
         </Campo>
 
-        {q.seccion !== 'dia' && <Campo label={t.mpProceso}>
+        {q.seccion === 'pretzhet' && <Campo label={t.mpProceso}>
           <div className="grid grid-cols-5 gap-1.5">
             {ETAPAS_LISTA.map((e) => (
               <button key={e} type="button" onClick={() => cambiar({ etapa: e })} aria-pressed={q.etapa === e}
@@ -467,7 +511,10 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
             {q.pasos?.map((p) => (
               <li key={p.id} className="flex items-center gap-2">
                 <input type="checkbox" checked={p.hecho} onChange={() => cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, hecho: !x.hecho } : x) })} className="size-5 shrink-0 accent-(--mp-acento)" />
-                <input value={p.texto} onChange={(e) => cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, texto: e.target.value } : x) })} className={`${claseInput} h-10`} />
+                <input inputMode="numeric" aria-label={t.mpCantidad} placeholder="—" value={p.cantidad ?? ''}
+                  onChange={(e) => { const n = parseInt(e.target.value, 10); cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, cantidad: n > 0 ? n : undefined } : x) }) }}
+                  className={`${claseInput} h-10 w-16 shrink-0 text-right tabular-nums`} />
+                <input value={p.texto} onChange={(e) => cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, texto: e.target.value } : x) })} className={`${claseInput} h-10 min-w-0`} />
                 <button type="button" onClick={() => cambiar({ pasos: q.pasos!.filter((x) => x.id !== p.id) })} aria-label={t.borrar} className="grid size-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={17} /></button>
               </li>
             ))}
@@ -475,7 +522,7 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
           <div className="mt-1 flex items-center gap-2">
             <Plus size={18} className="shrink-0 text-muted" aria-hidden />
             <input value={paso} onChange={(e) => setPaso(e.target.value)} placeholder={t.mpNuevoPaso}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (paso.trim()) { cambiar({ pasos: [...(q.pasos ?? []), { id: crypto.randomUUID(), texto: paso.trim(), hecho: false }] }); setPaso('') } } }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const nuevo = leePaso(paso); if (nuevo) { cambiar({ pasos: [...(q.pasos ?? []), nuevo] }); setPaso('') } } }}
               className={`${claseInput} h-10`} />
           </div>
         </div>
