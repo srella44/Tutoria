@@ -10,6 +10,7 @@ import type { Acuerdo, Aher, Alumno, ContactoFamiliar, CursoEscolar, FraseFrecue
 import type { AlumnePassat, ConfigEstil, ExempleEstil } from '../lib/estil/tipus'
 import type { LotInformes } from '../lib/colaInformes'
 import type { RubricaImportada } from '../lib/rubriquesWord'
+import type { Quehacer } from './types'
 
 export interface Datos {
   cursos: CursoEscolar[]
@@ -45,6 +46,7 @@ export interface Datos {
   actesAvaloracio: ActaAvaloracio[]
   notesFinals: NotesFinals[]
   areesNotes: AreesNotes[]
+  quehaceres: Quehacer[]
 }
 
 export type Coleccion = keyof Datos
@@ -76,6 +78,7 @@ class TutoriaDB extends Dexie {
   notesFinals!: Table<NotesFinals, string>
   areesNotes!: Table<AreesNotes, string>
   rubriquesScenaris!: Table<RubricaImportada, string>
+  quehaceres!: Table<Quehacer, string>
   meta!: Table<{ clave: string; valor: unknown }, string>
   /** Cambios pendientes de subir al servidor (solo con la sincronización activa). */
   cola!: Table<Pendiente, string>
@@ -118,6 +121,8 @@ class TutoriaDB extends Dexie {
     })
     // Decisión 0038: notas finales del T3 (Esfer@) y sus áreas, por curso escolar.
     this.version(11).stores({ notesFinals: 'id', areesNotes: 'id' })
+    // Decisión 0039: Mis pendientes.
+    this.version(12).stores({ quehaceres: 'id' })
   }
 }
 
@@ -133,7 +138,7 @@ export interface Pendiente {
 
 export const db = new TutoriaDB()
 
-const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'rubriquesScenaris', 'exemplesEstil', 'configEstil', 'alumnesPassats', 'actesAvaloracio', 'notesFinals', 'areesNotes']
+const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'rubriquesScenaris', 'exemplesEstil', 'configEstil', 'alumnesPassats', 'actesAvaloracio', 'notesFinals', 'areesNotes', 'quehaceres']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
 
@@ -180,6 +185,7 @@ export function datosDemo(): Datos {
     actesAvaloracio: [],
     notesFinals: demo.notesFinalsDemo,
     areesNotes: [],
+    quehaceres: demo.quehaceres,
   }
 }
 
@@ -197,7 +203,7 @@ export function datosVacios(): Datos {
     grupos: [],
     estado: 'activo',
   }
-  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], rubriquesScenaris: [], exemplesEstil: [], configEstil: [], alumnesPassats: [], actesAvaloracio: [], notesFinals: [], areesNotes: [] }
+  return { cursos: [curso], alumnos: [], contactos: [], profesionales: [], registros: [], acuerdos: [], ahers: [], frases: demo.frases, autorizaciones: AUTORIZACIONES_INICIALES, horario: [], borradores: [], plantillas: [], actas: [], enllacos: [], scenaris: [], assignacionsScenaris: [], lotsInformes: [], informes: [], informesAlumnes: [], rubriquesScenaris: [], exemplesEstil: [], configEstil: [], alumnesPassats: [], actesAvaloracio: [], notesFinals: [], areesNotes: [], quehaceres: [] }
 }
 
 // ── Cifrado ───────────────────────────────────────────────────────────────

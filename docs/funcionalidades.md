@@ -188,3 +188,17 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - **Importar rubriques de Scenaris (Word)** (menú de Alumnat y pestaña Scenaris de la ficha): varios .docx o el .zip de Google Drive con una carpeta por alumno; se leen en el dispositivo. Revisión antes de guardar: alumno (automático solo si es único), trimestre (1 por defecto), escenarios por turno normalizados y número de marcas; avisos de escenario sin marcas («sense rubrica»), marcas sin escenario (omitidas salvo que se escriba el nombre), dos «x» en un indicador y trimestre ya importado (Remplaçar / Ometre).
 - Se guardan cifradas y sincronizadas en su propia colección; el enlace con Scenaris nunca las cambia ni las borra. Si el enlace tiene ese trimestre con escenarios, se muestra el enlace.
 - **Ficha › Scenaris**: el trimestre importado se ve como el del enlace, con la etiqueta «Importat»; resumen y evidencias del informe iguales. «Ahíger scenaris a man», editar los escenarios de cada turno (sin rúbrica) y eliminar un trimestre importado.
+
+## Es mèns pendents y avisos (decisión 0039)
+
+- Pantalla `/pendents`, desde Inici (tarjeta con lo que hay en marcha) y la barra lateral.
+- Secciones Tot · Pretzhet · Escòla · Dia a dia, con buscador y «Veir es acabats».
+- Pretzhet y Dia a dia: proceso en cinco etapas con caritas (demanat, dessenhat, començat, acabat, liurat); botón para
+  pasar a la siguiente, barra de 5 pasos que se puede tocar, filtro por etapa y vista de lista o de tablero por etapas.
+- Cada pendiente: icono (emoji), título, notas, pasos con casillas, aviso (fecha y hora), fijado.
+- Pretzhet: cliente, precio de venta, coste de material y cobrado (aparte de entregado). Tarjeta de ventas del mes
+  (cobrado, beneficio, por cobrar, entregados sin cobrar) con los últimos 6 meses y el año.
+- Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda.
+- Avisos en el iPhone con la app cerrada (Configuracion › Avisi en iPhone): activar, enviar un aviso de prueba y
+  desactivar en cada aparato. Avisan los pendientes con aviso y los Ahèrs con fecha y hora. El aviso no lleva el texto.
+
