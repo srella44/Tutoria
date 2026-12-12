@@ -49,7 +49,7 @@ PWA para un solo usuario, en `tutoria.pretzhet.app`, sin cuotas.
 src/
   App.tsx              rutas
   components/          Layout (barra inferior / lateral), Ajustes, QuickCapture, RegistroItem, ui
-  pages/               MisPendents (Pretzhet, Escòla, Dia a dia; decisión 0039), Inicio (horario, pòst-its, hoy), Agenda (calendario, Apunts y Pendents), Alumnado, AlumnoFicha, Reuniones, Reunion (modo reunión)
+  pages/               MisPendents (app aparte en /pendientes/: AppPendientes.tsx, main-pendientes.tsx; decisión 0039), Inicio (horario, pòst-its, hoy), Agenda (calendario, Apunts y Pendents), Alumnado, AlumnoFicha, Reuniones, Reunion (modo reunión)
   data/types.ts        modelo de datos
   data/demo.ts         alumnado ficticio (fechas relativas a hoy)
   data/store.tsx       estado y ciclo de sincronización

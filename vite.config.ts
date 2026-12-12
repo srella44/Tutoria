@@ -20,6 +20,18 @@ const ficheroVersion = (): Plugin => ({
   },
 })
 
+/** vite-plugin-pwa pone el manifiesto de TUTOR-ia en todas las páginas: Mis pendientes lleva el suyo (decisión 0039). */
+const manifiestoPendientes = (): Plugin => ({
+  name: 'pendientes-manifiesto',
+  enforce: 'post',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, ctx) => ctx.path.startsWith('/pendientes/')
+      ? html.replace(/\s*<link rel="manifest" href="\/manifest\.webmanifest"[^>]*>/, '')
+      : html,
+  },
+})
+
 export default defineConfig(({ mode }) => {
   if (mode === 'singlefile') {
     return {
@@ -30,6 +42,8 @@ export default defineConfig(({ mode }) => {
   }
   return {
     define: { __VERSION__: JSON.stringify(version), __BUILD_ID__: JSON.stringify(buildId) },
+    // Dos apps con el mismo código y los mismos datos: TUTOR-ia y Mis pendientes en /pendientes/ (decisión 0039).
+    build: { rollupOptions: { input: { main: 'index.html', pendientes: 'pendientes/index.html' } } },
     plugins: [
       react(),
       ficheroVersion(),
@@ -57,7 +71,7 @@ export default defineConfig(({ mode }) => {
         },
         // Con Cloudflare Access delante, el manifiesto se pide con la cookie de sesión.
         useCredentials: true,
-        includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pretzhet-digitau.webp'],
+        includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pretzhet-digitau.webp', 'pendientes/*'],
         manifest: {
           name: 'TUTOR-ia',
           short_name: 'TUTOR-ia',
@@ -73,6 +87,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
       }),
+      manifiestoPendientes(),
     ],
   }
 })

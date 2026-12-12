@@ -13,7 +13,6 @@ import { Alumnado } from './pages/Alumnado'
 import { Agenda } from './pages/Agenda'
 import { InformesPrivados } from './pages/InformesPrivados'
 import { Inicio } from './pages/Inicio'
-import { MisPendents } from './pages/MisPendents'
 import { Reunion } from './pages/Reunion'
 import { PaginaAjustes } from './components/Ajustes'
 import { Autorizaciones } from './pages/Autorizaciones'
@@ -54,7 +53,6 @@ export default function App() {
               <Route element={<Layout />}>
                 <Route index element={<Inicio />} />
                 <Route path="agenda" element={<Agenda />} />
-                <Route path="pendents" element={<MisPendents />} />
                 <Route path="uei" element={<Navigate to="/agenda" replace />} />
                 <Route path="alumnado" element={<Alumnado />} />
                 <Route path="alumnado/:id" element={<FichaConLista />} />

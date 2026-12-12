@@ -20,7 +20,7 @@
 - [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
 - [x] Pendiente de comprobar: «Desfixar».
 
-- [ ] Validar los textos nuevos de **Es mèns pendents y avisos** (2026-12-12, `mp*` y `avisos*` en `src/lib/i18n.tsx`): «Es mèns pendents», «Escòla», «Dia a dia», las etapas «Demanat», «Dessenhat», «Començat», «Acabat», «Liurat», «Pendent nau», «Qué cau hèr?», «Icona», «Procès», «Passi», «Apondre un pas», «Avís», «Avisi», «Treir er avís», «Prètz de venda», «Còst de material», «Cobrat», «Per cobrar», «Benefici», «Vendes de», «Liurats sense cobrar», «Veir es mesi e er an», «Mercar com hèt», «Veir es acabats», «Tablèr», «en marcha», «As un avís: tòca entà veder-lo.» y los textos de ayuda de los avisos.
+- [ ] Validar los textos nuevos de **Es mèns pendents y avisos** (2026-12-12, `mp*` y `avisos*` en `src/lib/i18n.tsx`): «Es mèns pendents», «Escòla», «Dia a dia», las etapas «Demanat», «Dessenhat», «Començat», «Acabat», «Liurat», «Pendent nau», «Qué cau hèr?», «Icona», «Procès», «Passi», «Apondre un pas», «Avís», «Avisi», «Treir er avís», «Prètz de venda», «Còst de material», «Cobrat», «Per cobrar», «Benefici», «Vendes de», «Liurats sense cobrar», «Veir es mesi e er an», «Mercar com hèt», «Veir es acabats», «Tablèr», «As un avís: tòca entà veder-lo.», «Tanben ena Agenda de TUTOR-ia», «Damb es madeishes donades e eth madeish PIN que TUTOR-ia. Se ja l’emplegues, tria» y los textos de ayuda de los avisos.
 
 Todos los textos en aranés del prototipo son **provisionales** y deben revisarse según la normativa del IEA:
 
@@ -189,6 +189,10 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 
 ## Es mèns pendents y avisos (decisión 0039)
 
+- [ ] Access: permitir sin sesión el icono y el manifiesto de la app Mis pendientes (docs/despliegue.md §3.5:
+      `pendientes/manifest.webmanifest`, `pendientes/icono-180.png`, `pendientes/icono-192.png`, `pendientes/icono.svg`).
+- [ ] Instalar Mis pendientes en el iPhone: Safari › `tutoria.pretzhet.app/pendientes/` › Compartir › Añadir a
+      pantalla de inicio; entrar con «Ya uso TUTOR-ia en otro dispositivo» y el PIN.
 - [ ] Poner en marcha los avisos en Cloudflare (docs/despliegue.md §5): migración `0004_avisos.sql`, claves VAPID,
       Worker `tutoria-avisos` y probar el aviso de prueba en el iPhone con la app añadida a la pantalla de inicio.
 - [ ] Probar en el iPhone real: activar avisos, aviso de prueba, un pendiente con aviso dentro de 2 minutos y un Ahèr

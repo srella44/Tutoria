@@ -31,7 +31,9 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
 5. **Icono del iPhone:** al añadir a la pantalla de inicio, iOS pide `/apple-touch-icon.png` sin la sesión de Access y
    recibe la página de acceso, así que pone una «T». Crear otra aplicación *Self-hosted* con dominio
    `tutoria.pretzhet.app` y ruta `apple-touch-icon.png` (repetir para `favicon.svg` y `manifest.webmanifest`),
-   con una política **Bypass › Everyone**. Son archivos públicos sin datos.
+   con una política **Bypass › Everyone**. Son archivos públicos sin datos. Lo mismo para la app Mis pendientes
+   (decisión 0039): `pendientes/manifest.webmanifest`, `pendientes/icono-180.png`, `pendientes/icono-192.png` y
+   `pendientes/icono.svg`.
 
 6. **Ya no hay enlaces de aportación (decisión 0036):** si se creó la aplicación de Access `TUTOR-ia aportar`
    (Bypass de `/aportar`), **eliminarla** en Zero Trust › Access › Applications: la ruta ya no existe y así no queda
@@ -60,8 +62,9 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
    ```
    Queda en **Workers & Pages › tutoria-avisos** (plan gratuito). No tiene dirección pública (`workers_dev = false`).
 4. **Access:** no hace falta tocar nada; los avisos salen del Worker hacia Apple, no entran por `tutoria.pretzhet.app`.
-5. **En el iPhone:** abrir TUTOR-ia desde la pantalla de inicio › Configuracion › **Avisi en iPhone › Activar es avisi**
-   › permitir › **Enviar un avís de pròva**.
+5. **En el iPhone:** en Safari, abrir `https://tutoria.pretzhet.app/pendientes/` › Compartir › **Añadir a pantalla de
+   inicio**. Abrir **Mis pendientes** desde la pantalla de inicio › «Ya uso TUTOR-ia en otro dispositivo» › PIN ›
+   Configuración › **Avisos en el iPhone › Activar los avisos** › permitir › **Enviar un aviso de prueba**.
 
 ## Empezar de cero (solo sin datos reales)
 

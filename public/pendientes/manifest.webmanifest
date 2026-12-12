@@ -1,0 +1,17 @@
+{
+  "id": "/pendientes/",
+  "name": "Mis pendientes",
+  "short_name": "Pendientes",
+  "description": "Encargos de Pretzhet, cosas del cole y del día a día",
+  "lang": "es",
+  "start_url": "/pendientes/",
+  "scope": "/pendientes/",
+  "display": "standalone",
+  "theme_color": "#dff8eb",
+  "background_color": "#f3fbf6",
+  "icons": [
+    { "src": "/pendientes/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/pendientes/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pendientes/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

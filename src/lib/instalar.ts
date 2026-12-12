@@ -31,11 +31,11 @@ export function avisoInstalarVisible(op: {
   return !!op.plataforma && !op.instalada && !op.noMostrar && !op.aplazado && !op.bloqueado
 }
 
-export function leerNoMostrar(almacen: Pick<Storage, 'getItem'> | null | undefined): boolean {
-  try { return almacen?.getItem(CLAVE_NO_MOSTRAR) === '1' } catch { return false }
+export function leerNoMostrar(almacen: Pick<Storage, 'getItem'> | null | undefined, clave = CLAVE_NO_MOSTRAR): boolean {
+  try { return almacen?.getItem(clave) === '1' } catch { return false }
 }
-export function guardarNoMostrar(almacen: Pick<Storage, 'setItem'> | null | undefined) {
-  try { almacen?.setItem(CLAVE_NO_MOSTRAR, '1') } catch { /* sin almacenamiento: solo hasta la próxima apertura */ }
+export function guardarNoMostrar(almacen: Pick<Storage, 'setItem'> | null | undefined, clave = CLAVE_NO_MOSTRAR) {
+  try { almacen?.setItem(clave, '1') } catch { /* sin almacenamiento: solo hasta la próxima apertura */ }
 }
 
 // ── Android: el navegador ofrece instalar con `beforeinstallprompt` (se captura en cuanto carga la app) ──

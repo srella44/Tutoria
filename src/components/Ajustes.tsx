@@ -12,12 +12,14 @@ import { Campo, Hoja } from './Hoja'
 import { useI18n } from '../lib/i18n'
 import { PageHeader } from './ui'
 import { PanelAvisos } from './PanelAvisos'
+import { APP_PENDIENTES } from '../lib/modoApp'
 
 /** Engranaje que lleva a la consola de ajustes. */
 export function Ajustes() {
   const { t } = useI18n()
   return (
-    <Link to="/ajustes" aria-label={t.ajustes} title={t.ajustes}
+    // En la app Mis pendientes (decisión 0039) la configuración se abre en la misma página.
+    <Link to={APP_PENDIENTES ? { search: '?ver=ajustes' } : '/ajustes'} aria-label={t.ajustes} title={t.ajustes}
       className="ajustes-boton flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-surface">
       <Settings size={20} />
     </Link>
@@ -76,11 +78,14 @@ export function PaginaAjustes() {
               ))}
             </div>
           </div>
-          <FilaEnlace to="/cursos" icono={CalendarRange}>{t.cursos}</FilaEnlace>
-          <FilaEnlace to="/frases" icono={MessageSquareQuote}>{t.frases}</FilaEnlace>
-          <FilaEnlace to="/profesionales" icono={BriefcaseBusiness}>{t.profesionales}</FilaEnlace>
-          <FilaEnlace to="/scenaris" icono={Link2}>{t.enllacScenaris}</FilaEnlace>
-          <FilaEnlace to="/autorizaciones" icono={ShieldCheck}>{t.autorizaciones}</FilaEnlace>
+          {/* La app Mis pendientes (decisión 0039) no tiene cursos, frases ni autorizaciones. */}
+          {!APP_PENDIENTES && (<>
+            <FilaEnlace to="/cursos" icono={CalendarRange}>{t.cursos}</FilaEnlace>
+            <FilaEnlace to="/frases" icono={MessageSquareQuote}>{t.frases}</FilaEnlace>
+            <FilaEnlace to="/profesionales" icono={BriefcaseBusiness}>{t.profesionales}</FilaEnlace>
+            <FilaEnlace to="/scenaris" icono={Link2}>{t.enllacScenaris}</FilaEnlace>
+            <FilaEnlace to="/autorizaciones" icono={ShieldCheck}>{t.autorizaciones}</FilaEnlace>
+          </>)}
         </Apartado>
 
         {cerradura.activa && (
@@ -133,7 +138,8 @@ export function PaginaAjustes() {
           </Apartado>
         )}
 
-        {sync.disponible && cerradura.activa && (
+        {/* Los avisos se activan en la app Mis pendientes: así no llegan repetidos (decisión 0039). */}
+        {APP_PENDIENTES && sync.disponible && cerradura.activa && (
           <Apartado titulo={t.avisosTitulo} icono={BellRing}>
             <PanelAvisos />
           </Apartado>
