@@ -1,7 +1,7 @@
 // Ajustes: el engranaje (arriba a la derecha en todas las secciones) abre la consola de ajustes,
 // una página con apartados: General, Seguretat, Sincronizacion e Donades.
 import clsx from 'clsx'
-import { BriefcaseBusiness, CalendarRange, ChevronRight, CloudUpload, Database, Download, Globe, KeyRound, Lock, MessageSquareQuote, RefreshCw, Settings, ShieldCheck, Trash2, Upload } from 'lucide-react'
+import { BellRing, BriefcaseBusiness, CalendarRange, ChevronRight, CloudUpload, Database, Download, Globe, KeyRound, Lock, MessageSquareQuote, RefreshCw, Settings, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { OPCIONES_BLOQUEO } from '../data/db'
@@ -11,6 +11,7 @@ import { useCerradura } from './Cerradura'
 import { Campo, Hoja } from './Hoja'
 import { useI18n } from '../lib/i18n'
 import { PageHeader } from './ui'
+import { PanelAvisos } from './PanelAvisos'
 
 /** Engranaje que lleva a la consola de ajustes. */
 export function Ajustes() {
@@ -128,6 +129,12 @@ export function PaginaAjustes() {
                 <RefreshCw size={18} className="shrink-0 text-muted" aria-hidden /> {t.volverAEntrar}
               </button>
             )}
+          </Apartado>
+        )}
+
+        {sync.disponible && cerradura.activa && (
+          <Apartado titulo={t.avisosTitulo} icono={BellRing}>
+            <PanelAvisos />
           </Apartado>
         )}
 

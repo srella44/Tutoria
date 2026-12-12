@@ -7,6 +7,8 @@
 
 - [ ] Validar los textos nuevos de la **Agenda** (2026-11-28): «Agenda», «Setmana anteriora», «Setmana seguenta», «Anotar en», «Nòta», «Nòtes», «Data deth cors», «Sense data», «Arren anotat. Tòca «Anotar» entà apondre.», «I a ua version naua dera aplicacion.», «Actualizar», «Triar mes», «Cambiar de tipe», «Treir», «Cercar per nòm o nombre de lista», «Quan», «Treir era ora», «Tornar a aué», «Apunts», «Cercar en apunts…», «Fixats», «Fixar», «Desfixar», «Veir mès», «Aguesta setmana», «Setmana passada», «Setmana deth», «Arren trobat.», «Tot», «Cau hèr seguiment», «Sense seguiment», «Data de seguiment (opcionau)», «Seguiment:», «Hèr seguiment», «Firmar actes», «Cargar» (Apunts).
 
+- [ ] Validar los textos nuevos de **Es mèns pendents y avisos** (2026-12-12, `mp*` y `avisos*` en `src/lib/i18n.tsx`): «Es mèns pendents», «Escòla», «Dia a dia», las etapas «Demanat», «Dessenhat», «Començat», «Acabat», «Liurat», «Pendent nau», «Qué cau hèr?», «Icona», «Procès», «Passi», «Apondre un pas», «Avís», «Avisi», «Treir er avís», «Prètz de venda», «Còst de material», «Cobrat», «Per cobrar», «Benefici», «Vendes de», «Liurats sense cobrar», «Veir es mesi e er an», «Mercar com hèt», «Veir es acabats», «Tablèr», «en marcha», «As un avís: tòca entà veder-lo.» y los textos de ayuda de los avisos.
+
 Todos los textos en aranés del prototipo son **provisionales** y deben revisarse según la normativa del IEA:
 
 - [x] Etiquetas de interfaz en `src/lib/i18n.tsx` (objeto `oc`), en especial: «Enregistrar» (guardar), «Registre nau», «Donades», «Tipe», «Escríuer», «Trucar», «Neishement», «Pròximes amassades», «Daurir amassada», «Toti», «Inici», «Amassada naua», «Passades», «Pendents», «Ajustaments», «Data», «Ora», «vençut», «Bon dia», «Ahèrs pendents». **Validado por Sergio (27/11/2026) y aplicado.**
@@ -144,3 +146,12 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - «Tornar naut» (botón del pie para volver arriba), indicado por Sergio.
 
 - Validar «Calendaris que se veden» y «principau» (selector de calendarios de Google en la Agenda).
+
+## Es mèns pendents y avisos (decisión 0028)
+
+- [ ] Poner en marcha los avisos en Cloudflare (docs/despliegue.md §5): migración `0002_avisos.sql`, claves VAPID,
+      Worker `tutoria-avisos` y probar el aviso de prueba en el iPhone con la app añadida a la pantalla de inicio.
+- [ ] Probar en el iPhone real: activar avisos, aviso de prueba, un pendiente con aviso dentro de 2 minutos y un Ahèr
+      con fecha y hora.
+- [ ] Opcional: importar los pendientes que hubiera en la app aparte «Mis pendientes» (artefacto de Claude), si se usó.
+

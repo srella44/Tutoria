@@ -218,3 +218,43 @@ export interface ActaFirmada {
   /** PDF en base64. */
   pdf: string
 }
+
+// ── Mis pendientes (decisión 0028) ──────────────────────────────────────
+// Encargos de Pretzhet (con precio y cobro) y cosas del día a día, con su proceso por etapas.
+// Lo de Cole no se guarda aquí: son los Ahèrs de la Agenda, que se ven también en esta pantalla.
+
+/** 0 pedido · 1 diseñado · 2 iniciado · 3 completado · 4 entregado. */
+export const ETAPAS = ['pedido', 'disenyado', 'iniciado', 'completado', 'entregado'] as const
+export type Etapa = 0 | 1 | 2 | 3 | 4
+export const ULTIMA_ETAPA: Etapa = 4
+
+export type SeccionQuehacer = 'pretzhet' | 'dia'
+
+export interface Quehacer {
+  id: Id
+  seccion: SeccionQuehacer
+  titulo: string
+  notas?: string
+  /** Un emoji para reconocerlo de un vistazo. */
+  emoji?: string
+  etapa: Etapa
+  /** Momento (ISO) en que llegó a cada etapa. */
+  historial?: Partial<Record<Etapa, string>>
+  /** Pasos sueltos (lista de comprobación). */
+  pasos?: { id: Id; texto: string; hecho: boolean }[]
+  /** Aviso: fecha y hora locales «AAAA-MM-DDTHH:MM». El servidor solo conoce el momento, nunca el texto. */
+  aviso?: string
+  fijado?: boolean
+  // Solo Pretzhet
+  cliente?: string
+  /** Precio de venta (€). */
+  precio?: number
+  /** Coste de material (€). */
+  coste?: number
+  /** Fecha (ISO) en que se cobró; sin valor = por cobrar. */
+  cobrado?: string
+  creado: string
+}
+
+/** Sigue a la vista mientras no esté entregado, o entregado pero sin cobrar. */
+export const quehacerAbierto = (q: Quehacer) => q.etapa < ULTIMA_ETAPA || (q.seccion === 'pretzhet' && (q.precio ?? 0) > 0 && !q.cobrado)
