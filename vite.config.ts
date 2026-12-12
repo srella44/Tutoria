@@ -44,6 +44,8 @@ export default defineConfig(({ mode }) => {
           navigateFallback: null,
           // pdf.js (decisión 0036) solo se descarga al importar informes en PDF: fuera de la precaché.
           globIgnores: ['**/pdf-*.js', '**/pdf.worker*'],
+          // Avisos de Mis pendientes en el iPhone (decisión 0039).
+          importScripts: ['avisos-sw.js'],
           runtimeCaching: [
             {
               // Ni la API ni las páginas de Cloudflare Access (/cdn-cgi/) pasan por el service worker.

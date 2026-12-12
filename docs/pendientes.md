@@ -20,6 +20,8 @@
 - [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
 - [x] Pendiente de comprobar: «Desfixar».
 
+- [ ] Validar los textos nuevos de **Es mèns pendents y avisos** (2026-12-12, `mp*` y `avisos*` en `src/lib/i18n.tsx`): «Es mèns pendents», «Escòla», «Dia a dia», las etapas «Demanat», «Dessenhat», «Començat», «Acabat», «Liurat», «Pendent nau», «Qué cau hèr?», «Icona», «Procès», «Passi», «Apondre un pas», «Avís», «Avisi», «Treir er avís», «Prètz de venda», «Còst de material», «Cobrat», «Per cobrar», «Benefici», «Vendes de», «Liurats sense cobrar», «Veir es mesi e er an», «Mercar com hèt», «Veir es acabats», «Tablèr», «en marcha», «As un avís: tòca entà veder-lo.» y los textos de ayuda de los avisos.
+
 Todos los textos en aranés del prototipo son **provisionales** y deben revisarse según la normativa del IEA:
 
 - [x] Etiquetas de interfaz en `src/lib/i18n.tsx` (objeto `oc`), en especial: «Enregistrar» (guardar), «Registre nau», «Donades», «Tipe», «Escríuer», «Trucar», «Neishement», «Pròximes amassades», «Daurir amassada», «Toti», «Inici», «Amassada naua», «Passades», «Pendents», «Ajustaments», «Data», «Ora», «vençut», «Bon dia», «Ahèrs pendents». **Validado por Sergio (27/11/2026) y aplicado.**
@@ -184,3 +186,12 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
   - Textos del T2: comunicación oral, comprensión lectora, expresión escrita y ortografía → las tres lenguas; lenguas extranjeras → inglés y francés; EXPLORAMAT → matemáticas; INVESTIGAM y proyecto → medi natural y social; música y plástica → artística; educación física → física.
   - Umbrales (media 0–3): < 0,75 NA · < 1,6 AS · < 2,4 AN · AE. Religión/Valores y Competència digital casi nunca tienen evidencias («—»).
 - [ ] Validar en aranés los textos nuevos (`src/lib/i18n.tsx`, bloque «decision 0038»): «Nòtes finaus», «Qualificacions finaus entà Esfer@…», «{n} de {m} alumnes complèts», «Prepausa», «Per qué», «Acceptar era prepausa», «Deishar vueta», «Non i a pro evidéncies entà prepausar ua nòta», «Acceptar totes es prepauses», «Se meteràn {n} nòtes prepausades enes cases vueites…», «Prepausa IA», «Era IA recep sonque evidéncies anonimizades…», «Acceptar es prepauses dera IA (cases vueites)», «Taula copiada: empega-la en un huelh de calcul», «Baishar CSV», «Imprimir», «Arees», «Nòm en aranés», «Nòm oficiau (catalan)», «Opcionau (non toti es alumnes l’an)», «Ahíger ua area», «Tornar as arees per defècte», «Trèir era area», «Ena session d’avaloracion», «Alumnes damb un NA o damb ua nòta fòrça diferenta des evidéncies», «Cap d’alerta…», «Ahíger ara acta», «Alertes entara session: {n}», «Tèxtes deth 3au trimèstre (anteriors)», «Tornar as nòtes finaus», «Barrar»; los nombres de las áreas en aranés y los cortos de la tabla (`src/lib/notes/arees.ts`); y la instrucción `notes` de `functions/api/ia.ts`.
+
+## Es mèns pendents y avisos (decisión 0039)
+
+- [ ] Poner en marcha los avisos en Cloudflare (docs/despliegue.md §5): migración `0004_avisos.sql`, claves VAPID,
+      Worker `tutoria-avisos` y probar el aviso de prueba en el iPhone con la app añadida a la pantalla de inicio.
+- [ ] Probar en el iPhone real: activar avisos, aviso de prueba, un pendiente con aviso dentro de 2 minutos y un Ahèr
+      con fecha y hora.
+- [ ] Opcional: importar los pendientes que hubiera en la app aparte «Mis pendientes» (artefacto de Claude), si se usó.
+

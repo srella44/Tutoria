@@ -45,6 +45,24 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
 3. En cada aparato nuevo: código del correo de Cloudflare › **Ja utilizi TUTOR-ia en un aute dispositiu** ›
    el mismo PIN. (Si el aparato ya tenía su propio PIN, Ajustes › Activar lo lleva a esa pantalla.)
 
+## 5. Avisos en el iPhone (Mis pendientes, decisión 0039)
+
+1. **Base de datos:** consola de D1 › pega `migrations/0004_avisos.sql` › *Execute*.
+2. **Claves VAPID** (una sola vez, en el ordenador): `node scripts/claves-vapid.mjs`.
+   - Copia `VAPID_PUBLICA` en `wrangler.toml` y en `workers/avisos/wrangler.toml` (no es secreta) y haz commit.
+   - La privada **no** va al repositorio: en Pages › **Settings › Variables and Secrets › Add › Secret**
+     `VAPID_PRIVADA` (solo para el aviso de prueba) y en el Worker (paso 3). Vuelve a desplegar Pages.
+3. **Worker con cron** (envía los avisos cada minuto):
+   ```
+   npx wrangler login
+   npx wrangler deploy -c workers/avisos/wrangler.toml
+   npx wrangler secret put VAPID_PRIVADA -c workers/avisos/wrangler.toml
+   ```
+   Queda en **Workers & Pages › tutoria-avisos** (plan gratuito). No tiene dirección pública (`workers_dev = false`).
+4. **Access:** no hace falta tocar nada; los avisos salen del Worker hacia Apple, no entran por `tutoria.pretzhet.app`.
+5. **En el iPhone:** abrir TUTOR-ia desde la pantalla de inicio › Configuracion › **Avisi en iPhone › Activar es avisi**
+   › permitir › **Enviar un avís de pròva**.
+
 ## Empezar de cero (solo sin datos reales)
 
 Si el servidor queda con una cuenta a la que ningún aparato puede entrar: consola de D1 ›

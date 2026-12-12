@@ -12,6 +12,7 @@ import type {
   InformeTrimestral,
   NotesFinals,
   Profesional,
+  Quehacer,
   Registro,
   SesionHorario,
 } from './types'
@@ -153,4 +154,18 @@ export function informesAlumnesDemo(): InformeAlumne[] {
 export const notesFinalsDemo: NotesFinals[] = [
   { id: `${curso.id}:a1`, cursoId: curso.id, alumnoId: 'a1', notes: { aranes: { v: 'AN', t: 0, de: 'tutor' }, catalan: { v: 'AN', t: 0, de: 'tutor' }, matematiques: { v: 'AE', t: 0, de: 'tutor' } } },
   { id: `${curso.id}:a2`, cursoId: curso.id, alumnoId: 'a2', notes: { aranes: { v: 'NA', t: 0, de: 'tutor' }, angles: { v: 'AS', t: 0, de: 'tutor' } } },
+]
+
+/** Encargos y cosas del día a día de ejemplo (Mis pendientes). Clientes inventados. */
+const avisoEn = (dias: number, hora: string) => `${diaLocal(new Date(Date.now() + dias * 86_400_000))}T${hora}`
+const hace = (dias: number) => new Date(Date.now() - dias * 86_400_000).toISOString()
+export const quehaceres: Quehacer[] = [
+  { id: 'q1', seccion: 'pretzhet', titulo: 'Llaveros de madera (12 uds)', emoji: '🔑', etapa: 1, cliente: 'Mercadillo', precio: 30, coste: 6,
+    pasos: [{ id: 'p1', texto: 'Diseño', hecho: true }, { id: 'p2', texto: 'Prueba de potencia', hecho: false }, { id: 'p3', texto: 'Cortar y lijar', hecho: false }],
+    aviso: avisoEn(1, '10:00'), fijado: true, creado: hace(3) },
+  { id: 'q2', seccion: 'pretzhet', titulo: 'Cartel grabado «Bienvenidos»', emoji: '🪵', etapa: 0, cliente: 'Casa rural', precio: 45, coste: 9, notas: '60 × 20 cm, madera de pino.', creado: hace(1) },
+  { id: 'q3', seccion: 'pretzhet', titulo: '3 posavasos con nombre', emoji: '🧩', etapa: 2, cliente: 'Tienda del barrio', precio: 24, coste: 4, creado: hace(5) },
+  { id: 'q4', seccion: 'pretzhet', titulo: 'Caja de recuerdos', emoji: '📦', etapa: 4, cliente: 'Ana', precio: 35, coste: 8, creado: hace(12) },
+  { id: 'q5', seccion: 'pretzhet', titulo: 'Puzle infantil', emoji: '🧸', etapa: 4, cliente: 'Luis', precio: 28, coste: 5, cobrado: hace(2), creado: hace(20) },
+  { id: 'q6', seccion: 'dia', titulo: 'Pedir cita del dentista', emoji: '🦷', etapa: 0, aviso: avisoEn(0, '18:00'), creado: hace(0) },
 ]
