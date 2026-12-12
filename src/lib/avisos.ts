@@ -3,7 +3,7 @@
 // El aviso llega sin contenido y el service worker (public/avisos-sw.js) muestra los textos que se dejan aquí.
 import { useEffect, useRef } from 'react'
 import { useSincronizacion, useStore } from '../data/store'
-import { esTarea, quehacerAbierto } from '../data/types'
+import { esTarea, momentoEntrega, quehacerAbierto } from '../data/types'
 import { diaLocal } from './fechas'
 import { useI18n } from './i18n'
 
@@ -82,7 +82,8 @@ async function huella(id: string) {
 
 let ultimaLista = ''
 /**
- * Mantiene en el servidor la lista de momentos de aviso: los encargos con aviso y lo del cole con fecha y hora.
+ * Mantiene en el servidor la lista de momentos de aviso: los encargos con fecha de entrega (a su hora o a las 9:00)
+ * y lo del cole con fecha y hora.
  * Solo la monta la app Ahèrs (decisión 0040): es la que recibe los avisos y la única que sube la lista entera.
  * Solo con la sincronización activa.
  */
@@ -103,7 +104,7 @@ export function useProgramarAvisos() {
     if (estado !== 'ok' || import.meta.env.VITE_SINGLEFILE) return
     const desde = Date.now() - 12 * 3600_000
     const momentos = [
-      ...quehaceres.filter((q) => q.aviso && quehacerAbierto(q)).map((q) => ({ id: q.id, cuando: new Date(q.aviso!).getTime() })),
+      ...quehaceres.filter((q) => q.aviso && quehacerAbierto(q)).map((q) => ({ id: q.id, cuando: momentoEntrega(q.aviso!).getTime() })),
       ...ahers.filter((a) => esTarea(a) && !a.responsable && !a.completado && a.fecha && a.hora)
         .map((a) => ({ id: a.id, cuando: new Date(`${diaLocal(a.fecha!)}T${a.hora}`).getTime() })),
     ].filter((m) => Number.isFinite(m.cuando) && m.cuando > desde).sort((a, b) => a.id.localeCompare(b.id))
