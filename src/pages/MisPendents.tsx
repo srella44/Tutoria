@@ -9,7 +9,7 @@ import { BotoTreureHora, Campo, claseInput, claseTextarea, Hoja } from '../compo
 import { AvisoAvisos } from '../components/PanelAvisos'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
-import { esTarea, etapasDe, leePaso, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
+import { esTarea, etapasDe, leePaso, totalPasos, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
 import { diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 
@@ -269,20 +269,30 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
 }
 
 /** Las cosas de una tarea en el editor: cantidad, texto y casilla. */
-function EditorPasos({ pasos, onCambiar, paso, setPaso }: { pasos?: Paso[]; onCambiar: (p: Paso[]) => void; paso: string; setPaso: (s: string) => void }) {
-  const { t } = useI18n()
+function EditorPasos({ pasos, onCambiar, paso, setPaso, conPrecio, onUsarTotal }: { pasos?: Paso[]; onCambiar: (p: Paso[]) => void; paso: string; setPaso: (s: string) => void; conPrecio?: boolean; onUsarTotal?: (total: number) => void }) {
+  const { t, lang } = useI18n()
+  const total = totalPasos(pasos)
   return (
     <div>
       <span className="mb-1 block text-xs font-semibold uppercase text-muted">{t.mpPasos}</span>
       <ul className="space-y-1">
         {pasos?.map((p) => (
-          <li key={p.id} className="flex items-center gap-2">
+          <li key={p.id} className="flex flex-wrap items-center gap-2">
             <input type="checkbox" checked={p.hecho} onChange={() => onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, hecho: !x.hecho } : x))} className="size-5 shrink-0 accent-(--mp-acento)" />
             <input inputMode="numeric" aria-label={t.mpCantidad} placeholder="—" value={p.cantidad ?? ''}
               onChange={(e) => { const n = parseInt(e.target.value, 10); onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, cantidad: n > 0 ? n : undefined } : x)) }}
               className={clsx(claseInput, 'h-10 !w-16 shrink-0 text-right tabular-nums')} />
             <input value={p.texto} onChange={(e) => onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, texto: e.target.value } : x))} className={clsx(claseInput, 'h-10 min-w-0 flex-1')} />
             <button type="button" onClick={() => onCambiar(pasos!.filter((x) => x.id !== p.id))} aria-label={t.borrar} className="grid size-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={17} /></button>
+            {conPrecio && (
+              <div className="flex w-full items-center gap-2 pl-7 text-sm text-muted">
+                <span>× </span>
+                <InputDecimal valor={p.precio} aria-label={t.mpPrecioUnidad} onCambiar={(precio) => onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, precio } : x))}
+                  className={clsx(claseInput, 'h-9 !w-20 shrink-0 text-right tabular-nums')} />
+                <span>{t.mpPrecioUnidad}</span>
+                {p.precio !== undefined && <span className="ml-auto font-semibold text-ink tabular-nums">{eur((p.cantidad ?? 1) * p.precio, lang)}</span>}
+              </div>
+            )}
           </li>
         ))}
       </ul>
@@ -292,7 +302,31 @@ function EditorPasos({ pasos, onCambiar, paso, setPaso }: { pasos?: Paso[]; onCa
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const nuevo = leePaso(paso); if (nuevo) { onCambiar([...(pasos ?? []), nuevo]); setPaso('') } } }}
           className={`${claseInput} h-10`} />
       </div>
+      {conPrecio && total !== undefined && (
+        <p className="mt-2 flex items-center gap-2 rounded-xl bg-(--mp-acento)/[0.07] px-3 py-2 font-semibold">
+          <span>{t.mpTotalCalculado}</span><span className="ml-auto tabular-nums">{eur(total, lang)}</span>
+          {onUsarTotal && <button type="button" onClick={() => onUsarTotal(total)} className="rounded-full bg-ink px-3 py-1 text-sm text-white">{t.mpUsarCalculado}</button>}
+        </p>
+      )}
     </div>
+  )
+}
+
+/** Campo de euros que deja escribir «1,5» sin perder la coma mientras se escribe. */
+function InputDecimal({ valor, onCambiar, className, ...rest }: { valor?: number; onCambiar: (n: number | undefined) => void; className?: string; 'aria-label'?: string }) {
+  const aTexto = (n?: number) => (n === undefined ? '' : String(n).replace('.', ','))
+  const [texto, setTexto] = useState(aTexto(valor))
+  const [enfocado, setEnfocado] = useState(false)
+  // Si el valor cambia desde fuera (p. ej. el total calculado) y no se está escribiendo, se muestra el nuevo.
+  const mostrado = enfocado ? texto : aTexto(valor)
+  return (
+    <input inputMode="decimal" value={mostrado} className={className} {...rest}
+      onFocus={() => { setTexto(aTexto(valor)); setEnfocado(true) }} onBlur={() => setEnfocado(false)}
+      onChange={(e) => {
+        setTexto(e.target.value)
+        const n = Number(e.target.value.replace(',', '.'))
+        onCambiar(e.target.value.trim() === '' || Number.isNaN(n) ? undefined : Math.max(0, n))
+      }} />
   )
 }
 
@@ -488,8 +522,10 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
     const nuevo = leePaso(paso)
     const pasos = [...(q.pasos ?? []), ...(nuevo ? [nuevo] : [])].filter((x) => x.texto.trim())
     const historial = q.etapa !== inicial.etapa ? { ...q.historial, [q.etapa]: new Date().toISOString() } : q.historial
+    const total = q.seccion === 'pretzhet' && !q.precioFijo ? totalPasos(pasos) : undefined
     guardarQuehacer({
       ...q, titulo: q.titulo.trim(), pasos: pasos.length ? pasos : undefined, historial,
+      ...(total !== undefined && { precio: total }),
       ...(q.seccion !== 'pretzhet' && { cliente: undefined, precio: undefined, coste: undefined, cobrado: undefined }),
     })
     onClose()
@@ -552,7 +588,11 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
         {q.seccion === 'pretzhet' && (
           <div className="grid grid-cols-2 gap-3 rounded-2xl bg-(--mp-acento)/[0.07] p-3">
             <div className="col-span-2"><Campo label={t.mpCliente}><input value={q.cliente ?? ''} onChange={(e) => cambiar({ cliente: e.target.value || undefined })} className={claseInput} /></Campo></div>
-            <Campo label={t.mpPrecio}><input inputMode="decimal" value={q.precio ?? ''} onChange={(e) => cambiar({ precio: numero(e.target.value) })} className={claseInput} /></Campo>
+            <Campo label={t.mpPrecio} ayuda={totalPasos(q.pasos) !== undefined ? (q.precioFijo ? t.mpPrecioElegido : t.mpTotalCalculado) : undefined}>
+              <InputDecimal valor={q.precioFijo || totalPasos(q.pasos) === undefined ? q.precio : totalPasos(q.pasos)}
+                onCambiar={(precio) => cambiar({ precio, precioFijo: totalPasos(q.pasos) !== undefined && precio !== undefined || undefined })}
+                className={clsx(claseInput, 'font-semibold')} />
+            </Campo>
             <Campo label={t.mpCoste}><input inputMode="decimal" value={q.coste ?? ''} onChange={(e) => cambiar({ coste: numero(e.target.value) })} className={claseInput} /></Campo>
             <label className="col-span-2 flex min-h-11 items-center gap-2.5 font-semibold">
               <input type="checkbox" checked={Boolean(q.cobrado)} onChange={(e) => cambiar({ cobrado: e.target.checked ? new Date().toISOString() : undefined })} className="size-5 accent-(--mp-verde)" />
@@ -573,7 +613,8 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
           <textarea value={q.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value || undefined })} rows={3} className={claseTextarea} />
         </Campo>
 
-        <EditorPasos pasos={q.pasos} onCambiar={(pasos) => cambiar({ pasos })} paso={paso} setPaso={setPaso} />
+        <EditorPasos pasos={q.pasos} onCambiar={(pasos) => cambiar({ pasos })} paso={paso} setPaso={setPaso} conPrecio={q.seccion === 'pretzhet'}
+          onUsarTotal={q.precioFijo ? (precio) => cambiar({ precio, precioFijo: undefined }) : undefined} />
       </div>
     </Hoja>
   )
