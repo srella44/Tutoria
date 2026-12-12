@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
@@ -20,14 +21,25 @@ const ficheroVersion = (): Plugin => ({
   },
 })
 
-/** vite-plugin-pwa pone el manifiesto de TUTOR-ia en todas las páginas: Ahèrs lleva el suyo (decisión 0040). */
+/** Un fichero de public/ como dirección data: (va dentro de la página). */
+const enLinea = (fichero: string, tipo: string) =>
+  `data:${tipo};base64,${readFileSync(new URL(`./public/${fichero}`, import.meta.url)).toString('base64')}`
+
+/**
+ * Página de Ahèrs (decisión 0040):
+ * - vite-plugin-pwa pone el manifiesto de TUTOR-ia en todas las páginas: Ahèrs lleva el suyo.
+ * - El icono va dentro de la página: al añadirla a la pantalla de inicio, el iPhone pide el icono sin la sesión de
+ *   Cloudflare Access y recibiría la página de acceso en lugar de la imagen.
+ */
 const manifiestoPendientes = (): Plugin => ({
-  name: 'ahers-manifiesto',
+  name: 'ahers-pagina',
   enforce: 'post',
   transformIndexHtml: {
     order: 'post',
     handler: (html, ctx) => ctx.path.startsWith('/ahers/')
       ? html.replace(/\s*<link rel="manifest" href="\/manifest\.webmanifest"[^>]*>/, '')
+        .replace('href="/ahers/icono-180.png"', () => `href="${enLinea('ahers/icono-180.png', 'image/png')}"`)
+        .replace('href="/ahers/icono.svg"', () => `href="${enLinea('ahers/icono.svg', 'image/svg+xml')}"`)
       : html,
   },
 })
