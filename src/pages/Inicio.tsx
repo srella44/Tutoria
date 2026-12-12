@@ -5,11 +5,13 @@ import { CalendarClock, ChevronRight, FileLock2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Ajustes } from '../components/Ajustes'
+import { FormAher } from '../components/Formularios'
 import { MarcaTutoria } from '../components/MarcaTutoria'
 import { Postits } from '../components/Postits'
+import { TarjetaCole } from '../components/TarjetaCole'
 import type { TipusCaptura } from '../components/QuickCapture'
 import { useStore } from '../data/store'
-import { citaRealizada, esTarea } from '../data/types'
+import { citaRealizada, esTarea, type Aher } from '../data/types'
 import { ocurreEnDia } from '../lib/calendario'
 import { diaLocal, diasDesdeHoy, fechaCorta, hora } from '../lib/fechas'
 import { listarMesGoogle, type EventoGoogle } from '../lib/googleCalendar'
@@ -47,7 +49,12 @@ export function Inicio() {
 
   const nombre = (id: string) => alumnos.find((a) => a.id === id)?.nombre ?? '?'
   const citasHoy = registros.filter((r) => r.programada && !citaRealizada(r) && diasDesdeHoy(r.fecha) === 0)
-  const misAhers = ahers.filter((a) => esTarea(a) && !a.completado && !a.responsable)
+  // Tareas del cole: las mismas que en Ahèrs, con Pendiente · Iniciado · Completado (decisión 0042).
+  // Primero las que tienen fecha (la más cercana arriba) y después las que no.
+  const tareasCole = ahers
+    .filter((a) => esTarea(a) && !a.completado && !a.responsable)
+    .sort((a, b) => (a.fecha ? 0 : 1) - (b.fecha ? 0 : 1) || (a.fecha ?? '').localeCompare(b.fecha ?? '') || (a.hora ?? '').localeCompare(b.hora ?? ''))
+  const [editant, setEditant] = useState<Aher>()
   const anotacionsHoy = ahers.filter((a) => a.clase && a.clase !== 'postit' && !a.responsable && a.fecha && diasDesdeHoy(a.fecha) === 0)
 
   const items: ItemDia[] = [
@@ -68,9 +75,6 @@ export function Inicio() {
         detalle: 'Google Calendar',
         origen: 'google' as const,
       })),
-    ...misAhers
-      .filter((a) => a.fecha && diasDesdeHoy(a.fecha) === 0)
-      .map((a) => ({ id: a.id, hora: a.hora, titulo: a.texto, detalle: t.acuerdos, origen: 'aher' as const, to: '/agenda' })),
     ...anotacionsHoy.map((a) => ({ id: a.id, hora: a.hora, titulo: a.texto, detalle: a.clase === 'data' ? t.dataCors : t.notaAgenda, origen: 'aher' as const, to: '/agenda' })),
   ]
   items.sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''))
@@ -149,6 +153,17 @@ export function Inicio() {
           </ul>
         )}
       </section>
+
+      {tareasCole.length > 0 && (
+        <section className="mis-pendents mt-5">
+          <div className="flex items-center justify-between gap-3 px-1 pb-2">
+            <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted"><span aria-hidden>🎒</span>{t.mpCole}</h2>
+            <Link to="/agenda" className="flex items-center gap-1 text-sm text-muted">{t.agenda}<ChevronRight size={15} aria-hidden /></Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">{tareasCole.map((a) => <TarjetaCole key={a.id} a={a} onEditar={setEditant} />)}</div>
+        </section>
+      )}
+      {editant && <FormAher aher={editant} onClose={() => setEditant(undefined)} />}
 
       {import.meta.env.VITE_SINGLEFILE && (
         <Link to="/informes" className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
