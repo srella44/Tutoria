@@ -58,8 +58,8 @@ export function MisPendents() {
     ? tareasCole.filter((a) => (verTerminados || !a.completado) && coincide(a.texto))
       .sort((a, b) => Number(a.completado) - Number(b.completado) || (a.fecha ?? '9').localeCompare(b.fecha ?? '9'))
     : []
-  const conEtapas = seccion !== 'cole'
-  const etapasSeccion = seccion === 'dia' ? etapasDe('dia') : ETAPAS_LISTA
+  // Cole y Día a día son listas sencillas (pendiente o hecho), sin etapas.
+  const conEtapas = seccion !== 'cole' && seccion !== 'dia'
 
   const nuevo = () => {
     if (seccion === 'cole') { document.getElementById('nuevo-cole')?.focus(); return }
@@ -90,7 +90,7 @@ export function MisPendents() {
 
         {conEtapas && (
           <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {etapasSeccion.map((e) => {
+            {ETAPAS_LISTA.map((e) => {
               const n = enSeccion(seccion).filter((q) => q.etapa === e && (e < ULTIMA_ETAPA || quehacerAbierto(q) || verTerminados)).length
               return (
                 <button key={e} onClick={() => setEtapaFiltro(etapaFiltro === e ? null : e)} aria-pressed={etapaFiltro === e}
@@ -132,7 +132,7 @@ export function MisPendents() {
 
         {conEtapas && vista === 'tablero' ? (
           <div className="-mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4">
-            {etapasSeccion.map((e) => {
+            {ETAPAS_LISTA.map((e) => {
               const col = lista.filter((q) => q.etapa === e)
               return (
                 <section key={e} className="w-[78vw] max-w-72 shrink-0 snap-start rounded-3xl bg-ink/[0.04] p-2.5">
@@ -150,7 +150,7 @@ export function MisPendents() {
           <div className="mt-4 pb-6">
             {lista.length === 0 && cole.length === 0 && seccion !== 'cole' && (
               <div className="rounded-3xl border border-dashed border-line px-6 py-10 text-center">
-                <div className="flex justify-center gap-1">{etapasSeccion.map((e) => <CaraEtapa key={e} etapa={e} size={34} />)}</div>
+                <div className="flex justify-center gap-1">{ETAPAS_LISTA.map((e) => <CaraEtapa key={e} etapa={e} size={34} />)}</div>
                 <p className="mt-3 font-semibold">{t.mpVacio}</p>
                 <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{t.mpVacioAyuda}</p>
                 <button onClick={nuevo} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-(--mp-acento) px-5 font-semibold text-white"><Plus size={18} />{t.mpNuevo}</button>
@@ -219,7 +219,7 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           {q.emoji || '📝'}
         </button>
         <button onClick={() => onEditar(q)} className="min-w-0 flex-1 pt-0.5 text-left">
-          <h3 className="leading-snug font-semibold">{q.titulo || '—'}</h3>
+          <h3 className={clsx('leading-snug font-semibold', q.seccion === 'dia' && q.etapa === ULTIMA_ETAPA && 'text-muted line-through')}>{q.titulo || '—'}</h3>
           {sub && <p className="truncate text-sm text-muted">{sub}</p>}
         </button>
         {q.fijado && <Pin size={16} className="mt-1 shrink-0 text-(--mp-acento)" aria-label={t.fixats} />}
@@ -255,6 +255,13 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           )}
         </div>
       )}
+      {q.seccion === 'dia' ? (
+        <label className="mt-3 flex min-h-10 cursor-pointer items-center gap-2.5 text-sm font-semibold">
+          <input type="checkbox" checked={q.etapa === ULTIMA_ETAPA} onChange={() => moverQuehacer(q.id, q.etapa === ULTIMA_ETAPA ? 0 : ULTIMA_ETAPA)}
+            className="size-5 shrink-0 accent-(--mp-verde)" />
+          {t.hecho}
+        </label>
+      ) : (
       <div className="mt-3 flex items-center gap-2.5">
         <CaraEtapa etapa={q.etapa} size={compacta ? 30 : 36} className="shrink-0" />
         <div className="min-w-0 flex-1">
@@ -273,6 +280,7 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           </button>
         )}
       </div>
+      )}
     </article>
   )
 }
@@ -408,7 +416,7 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
         <Campo label={t.mpSeccion}>
           <div className="flex gap-2">
             {(['pretzhet', 'dia'] as SeccionQuehacer[]).map((s) => (
-              <button key={s} type="button" onClick={() => cambiar({ seccion: s, ...(s === 'dia' && (q.etapa === 1 || q.etapa === 2) && { etapa: 0 }) })}
+              <button key={s} type="button" onClick={() => cambiar({ seccion: s, ...(s === 'dia' && q.etapa !== ULTIMA_ETAPA && { etapa: 0 }) })}
                 className={clsx('flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border font-semibold',
                   q.seccion === s ? 'border-ink bg-ink text-white' : 'border-line bg-surface')}>
                 {s === 'pretzhet' ? `🧩 ${t.mpPretzhet}` : `🌷 ${t.mpDia}`}
@@ -417,9 +425,9 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
           </div>
         </Campo>
 
-        <Campo label={t.mpProceso}>
-          <div className={clsx('grid gap-1.5', q.seccion === 'dia' ? 'grid-cols-3' : 'grid-cols-5')}>
-            {etapasDe(q.seccion).map((e) => (
+        {q.seccion !== 'dia' && <Campo label={t.mpProceso}>
+          <div className="grid grid-cols-5 gap-1.5">
+            {ETAPAS_LISTA.map((e) => (
               <button key={e} type="button" onClick={() => cambiar({ etapa: e })} aria-pressed={q.etapa === e}
                 className={clsx('flex flex-col items-center gap-0.5 rounded-2xl border-2 px-0.5 py-2 text-[11px] font-semibold sm:text-xs',
                   q.etapa === e ? 'border-ink bg-ink/[0.05]' : 'border-line')}>
@@ -427,7 +435,7 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
               </button>
             ))}
           </div>
-        </Campo>
+        </Campo>}
 
         {q.seccion === 'pretzhet' && (
           <div className="grid grid-cols-2 gap-3 rounded-2xl bg-(--mp-acento)/[0.07] p-3">
