@@ -1,8 +1,9 @@
 import clsx from 'clsx'
-import { Building2, CalendarClock, CalendarDays, Handshake, Plus, Settings, Users } from 'lucide-react'
+import { Building2, CalendarClock, CalendarDays, Handshake, ListTodo, Plus, Settings, Users } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useStore } from '../data/store'
+import { useProgramarAvisos } from '../lib/avisos'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
 import { QuickCapture, type TipusCaptura } from './QuickCapture'
@@ -15,6 +16,8 @@ export function Layout() {
   const [captura, setCaptura] = useState<{ dia?: string; tipo?: TipusCaptura } | null>(null)
   // Día que se mira en la Agenda: el «+» lo usa como fecha.
   const [diaAgenda, fixarDiaAgenda] = useState<string>()
+  // Momentos de aviso de Mis pendientes al servidor, esté donde esté el tutor (decisión 0032).
+  useProgramarAvisos()
 
   const items = [
     { to: '/alumnado', label: t.alumnado, icon: Users },
@@ -41,7 +44,7 @@ export function Layout() {
           <Plus size={18} /> {t.nuevoRegistro}
         </button>
         <nav className="flex flex-col gap-1">
-          {[items[2], { to: '/horario', label: t.horario, icon: CalendarClock }, ...items.slice(0, 2), { to: '/claustre', label: t.claustre, icon: Building2 }].map(({ to, label, icon: Icon }) => (
+          {[items[2], { to: '/horario', label: t.horario, icon: CalendarClock }, ...items.slice(0, 2), { to: '/claustre', label: t.claustre, icon: Building2 }, { to: '/pendents', label: t.mpTitulo, icon: ListTodo }].map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}

@@ -5,11 +5,12 @@ import { CalendarClock, ChevronRight, FileLock2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { Ajustes } from '../components/Ajustes'
+import { CaraEtapa } from '../components/CaraEtapa'
 import { MarcaTutoria } from '../components/MarcaTutoria'
 import { Postits } from '../components/Postits'
 import type { TipusCaptura } from '../components/QuickCapture'
 import { useStore } from '../data/store'
-import { citaRealizada, esTarea } from '../data/types'
+import { citaRealizada, esTarea, ETAPAS, quehacerAbierto } from '../data/types'
 import { ocurreEnDia } from '../lib/calendario'
 import { diaLocal, diasDesdeHoy, fechaCorta, hora } from '../lib/fechas'
 import { listarMesGoogle, type EventoGoogle } from '../lib/googleCalendar'
@@ -108,6 +109,8 @@ export function Inicio() {
 
       <Postits onNuevo={() => abrirCaptura({ tipo: 'postit' })} />
 
+      <EnlaceMisPendents />
+
       {/* Aué: lo de hoy, de Tutoria y de Google Calendar */}
       <section className="mt-5 rounded-2xl border border-line bg-surface">
         {/* Solo informa de hoy: a la Agenda se entra por su botón, para no tener dos entradas iguales. */}
@@ -158,5 +161,26 @@ export function Inicio() {
         </Link>
       )}
     </div>
+  )
+}
+
+/** Acceso a Mis pendientes (decisión 0032): la barra inferior no tiene sitio para otra pestaña. */
+function EnlaceMisPendents() {
+  const { t } = useI18n()
+  const { quehaceres } = useStore()
+  const abiertos = quehaceres.filter(quehacerAbierto)
+  const porEtapa = ETAPAS.map((_, e) => abiertos.filter((q) => q.etapa === e).length)
+  return (
+    <Link to="/pendents" className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2.5 hover:border-accent">
+      <CaraEtapa etapa={3} size={30} className="shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{t.mpTitulo}</span>
+        <span className="block truncate text-sm text-muted">
+          {abiertos.length} {t.mpEnMarcha}{porEtapa.some(Boolean) && ' · '}
+          {porEtapa.map((n, e) => n ? `${n} ${t.mpEtapas[e].toLowerCase()}` : '').filter(Boolean).join(', ')}
+        </span>
+      </span>
+      <ChevronRight size={16} className="text-muted" aria-hidden />
+    </Link>
   )
 }
