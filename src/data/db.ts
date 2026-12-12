@@ -11,6 +11,7 @@ import type { AlumnePassat, ConfigEstil, ExempleEstil } from '../lib/estil/tipus
 import type { LotInformes } from '../lib/colaInformes'
 import type { RubricaImportada } from '../lib/rubriquesWord'
 import type { Quehacer } from './types'
+import { APP_AHERS } from '../lib/modoApp'
 
 export interface Datos {
   cursos: CursoEscolar[]
@@ -84,7 +85,8 @@ class TutoriaDB extends Dexie {
   cola!: Table<Pendiente, string>
 
   constructor() {
-    super('tutoria')
+    // Ahèrs (decisión 0040) tiene su propia base: nunca mezcla sus datos ni su sincronización con los de TUTOR-ia.
+    super(APP_AHERS ? 'ahers' : 'tutoria')
     this.version(1).stores({
       cursos: 'id',
       alumnos: 'id, cursoId',
@@ -141,6 +143,12 @@ export const db = new TutoriaDB()
 const colecciones: Coleccion[] = ['cursos', 'alumnos', 'contactos', 'profesionales', 'registros', 'acuerdos', 'ahers', 'frases', 'autorizaciones', 'horario', 'borradores', 'plantillas', 'actas', 'enllacos', 'scenaris', 'assignacionsScenaris', 'lotsInformes', 'informes', 'informesAlumnes', 'rubriquesScenaris', 'exemplesEstil', 'configEstil', 'alumnesPassats', 'actesAvaloracio', 'notesFinals', 'areesNotes', 'quehaceres']
 /** Colecciones cifradas que no salen del aparelh (ni sincronización ni servidor). */
 const soloLocales = new Set<Coleccion>(['lotsInformes'])
+// Qué se comparte entre TUTOR-ia y Ahèrs (decisión 0040): Ahèrs solo sube y baja lo suyo (los encargos) y los Ahèrs,
+// donde está lo del cole; TUTOR-ia no baja los encargos de Pretzhet ni los de Día a día.
+const TABLAS_AHERS = new Set<Coleccion>(['ahers', 'quehaceres'])
+export const sincronizaTabla = (c: Coleccion, ahers = APP_AHERS) =>
+  !soloLocales.has(c) && (ahers ? TABLAS_AHERS.has(c) : c !== 'quehaceres')
+const tablasSync = () => colecciones.filter((c) => sincronizaTabla(c)).join(',')
 
 /** Autorizaciones iniciales (las del control del tutor, curso 2026-27). Ids fijos: iguales en todos los aparatos. */
 export const AUTORIZACIONES_INICIALES: TipoAutorizacion[] = [
@@ -402,7 +410,7 @@ function aB64(b: ArrayBuffer | Uint8Array) {
 const deB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 async function encolar(tabla: Coleccion, filas: Fila[], borrados: string[]) {
-  if (soloLocales.has(tabla)) return
+  if (!sincronizaTabla(tabla)) return
   const t = Date.now()
   const pendientes: Pendiente[] = [
     ...filas.filter((f) => f.iv && f.c).map((f) => ({ clave: `${tabla}:${f.id}`, tabla, id: f.id, iv: aB64(f.iv!), c: aB64(f.c!), t, borrado: 0 as const })),
@@ -541,13 +549,13 @@ export function sincronizarAhora(): Promise<boolean> {
       let version = estado.version
       let cambios = false
       for (;;) {
-        const r = await fetch(`/api/sync?desde=${version}`, { headers: cabecerasVersion() })
+        const r = await fetch(`/api/sync?desde=${version}&tablas=${tablasSync()}`, { headers: cabecerasVersion() })
         await comprobarVersion(r)
         if (!r.ok) throw new Error(`sync GET ${r.status}`)
         const { filas, mas } = (await r.json()) as { filas: (Omit<Pendiente, 'clave'> & { version: number })[]; mas: boolean }
         for (const f of filas) {
           version = Math.max(version, f.version)
-          if (!colecciones.includes(f.tabla)) continue
+          if (!colecciones.includes(f.tabla) || !sincronizaTabla(f.tabla)) continue
           // Si aquí hay un cambio más reciente sin subir, gana el local.
           const local = await db.cola.get(`${f.tabla}:${f.id}`)
           if (local && local.t > f.t) continue

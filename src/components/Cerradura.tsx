@@ -6,6 +6,8 @@ import { borrarDispositivo, borrarSesion, subirAccesoServidor, syncActiva, cifra
 import { abrirConPin, abrirDesdeServidor, abrirSesion, cambiarPin as recambiarPin, crearCandado, crearSesion, envolverParaServidor, MAX_INTENTOS, recuperar, type AccesoPin, type Candado } from '../lib/cripto'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
+import { CaraEtapa } from './CaraEtapa'
+import { APP_AHERS } from '../lib/modoApp'
 
 const pinValido = (pin: string) => /^\d{4,8}$/.test(pin)
 
@@ -51,6 +53,7 @@ type Estado =
   | { fase: 'abierta'; dek: CryptoKey }
 
 export function Cerradura({ children }: { children: ReactNode }) {
+  const { t } = useI18n()
   const [estado, setEstado] = useState<Estado>({ fase: 'cargando' })
   const ultimaActividad = useRef(Date.now())
   const [minutos, setMinutos] = useState(60)
@@ -157,7 +160,14 @@ export function Cerradura({ children }: { children: ReactNode }) {
   return (
     <div className="pt-safe pb-safe grid min-h-full place-items-center bg-bg px-4 py-8">
       <div className="w-full max-w-sm">
-        <MarcaTutoria className="mx-auto mb-8 h-10 w-auto text-ink" />
+        {APP_AHERS ? (
+          // App aparte Mis pendientes (decisión 0039): misma cuenta y mismo PIN que TUTOR-ia.
+          <div className="mb-8 text-center">
+            <CaraEtapa etapa={3} size={64} className="mx-auto" />
+            <h1 className="mt-2 text-2xl font-bold tracking-tight">{t.mpTitulo}</h1>
+            {estado.fase === 'crear' && <p className="mt-2 text-sm text-muted">{t.mpMismoPin} «{t.otroDispositivo}».</p>}
+          </div>
+        ) : <MarcaTutoria className="mx-auto mb-8 h-10 w-auto text-ink" />}
         {estado.fase === 'cargando' && <p className="text-center text-muted">…</p>}
         {estado.fase === 'crear' && (
           <CrearPin onListo={(clave, dek) => setEstado({ fase: 'clave', clave, dek })} onUnirse={() => setEstado({ fase: 'unirse' })} />

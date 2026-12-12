@@ -82,8 +82,9 @@ async function huella(id: string) {
 
 let ultimaLista = ''
 /**
- * Mantiene en el servidor la lista de momentos de aviso: los de Mis pendientes y los Ahèrs con fecha y hora.
- * Va montado en el Layout, así funciona en cualquier pantalla. Solo con la sincronización activa.
+ * Mantiene en el servidor la lista de momentos de aviso: los encargos con aviso y lo del cole con fecha y hora.
+ * Solo la monta la app Ahèrs (decisión 0040): es la que recibe los avisos y la única que sube la lista entera.
+ * Solo con la sincronización activa.
  */
 export function useProgramarAvisos() {
   const { quehaceres, ahers } = useStore()
@@ -103,7 +104,7 @@ export function useProgramarAvisos() {
     const desde = Date.now() - 12 * 3600_000
     const momentos = [
       ...quehaceres.filter((q) => q.aviso && quehacerAbierto(q)).map((q) => ({ id: q.id, cuando: new Date(q.aviso!).getTime() })),
-      ...ahers.filter((a) => (esTarea(a) || a.clase === 'postit') && !a.completado && a.fecha && a.hora)
+      ...ahers.filter((a) => esTarea(a) && !a.responsable && !a.completado && a.fecha && a.hora)
         .map((a) => ({ id: a.id, cuando: new Date(`${diaLocal(a.fecha!)}T${a.hora}`).getTime() })),
     ].filter((m) => Number.isFinite(m.cuando) && m.cuando > desde).sort((a, b) => a.id.localeCompare(b.id))
     const clave = JSON.stringify(momentos)

@@ -31,7 +31,7 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
 5. **Icono del iPhone:** al añadir a la pantalla de inicio, iOS pide `/apple-touch-icon.png` sin la sesión de Access y
    recibe la página de acceso, así que pone una «T». Crear otra aplicación *Self-hosted* con dominio
    `tutoria.pretzhet.app` y ruta `apple-touch-icon.png` (repetir para `favicon.svg` y `manifest.webmanifest`),
-   con una política **Bypass › Everyone**. Son archivos públicos sin datos.
+   con una política **Bypass › Everyone**. Son archivos públicos sin datos. Para la app Ahèrs, ver §6.
 
 6. **Ya no hay enlaces de aportación (decisión 0036):** si se creó la aplicación de Access `TUTOR-ia aportar`
    (Bypass de `/aportar`), **eliminarla** en Zero Trust › Access › Applications: la ruta ya no existe y así no queda
@@ -45,7 +45,7 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
 3. En cada aparato nuevo: código del correo de Cloudflare › **Ja utilizi TUTOR-ia en un aute dispositiu** ›
    el mismo PIN. (Si el aparato ya tenía su propio PIN, Ajustes › Activar lo lleva a esa pantalla.)
 
-## 5. Avisos en el iPhone (Mis pendientes, decisión 0039)
+## 5. Avisos en el iPhone (Ahèrs, decisión 0039)
 
 1. **Base de datos:** consola de D1 › pega `migrations/0004_avisos.sql` › *Execute*.
 2. **Claves VAPID** (una sola vez, en el ordenador): `node scripts/claves-vapid.mjs`.
@@ -60,8 +60,20 @@ TUTOR-ia se publica en **Cloudflare Pages** (app + API de sincronización) con u
    ```
    Queda en **Workers & Pages › tutoria-avisos** (plan gratuito). No tiene dirección pública (`workers_dev = false`).
 4. **Access:** no hace falta tocar nada; los avisos salen del Worker hacia Apple, no entran por `tutoria.pretzhet.app`.
-5. **En el iPhone:** abrir TUTOR-ia desde la pantalla de inicio › Configuracion › **Avisi en iPhone › Activar es avisi**
-   › permitir › **Enviar un avís de pròva**.
+5. **En el iPhone:** los avisos se activan en la app Ahèrs (§6, paso 4).
+
+## 6. App Ahèrs en ahers.pretzhet.app (decisión 0040)
+
+1. **Dominio:** Workers & Pages › proyecto de TUTOR-ia › **Custom domains › Set up a custom domain** ›
+   `ahers.pretzhet.app`. Cloudflare crea el registro DNS solo. Es el mismo despliegue: no hay que publicar nada aparte.
+2. **Access:** Zero Trust › Access › Applications › la aplicación de TUTOR-ia › **Edit** › añadir el dominio
+   `ahers.pretzhet.app` (mismo AUD: no hay que cambiar `ACCESS_AUD`). En la aplicación *Bypass* de los iconos (§3.5)
+   añadir, con dominio `ahers.pretzhet.app`, las rutas `ahers/manifest.webmanifest`, `ahers/icono-180.png`,
+   `ahers/icono-192.png` y `ahers/icono.svg`.
+3. **En el iPhone:** Safari › `https://ahers.pretzhet.app` (se va sola a `/ahers/`) › Compartir › **Añadir a pantalla
+   de inicio**. Abrir Ahèrs desde el icono › «Ya uso TUTOR-ia en otro dispositivo» › PIN.
+4. **Avisos:** en Ahèrs › Configuración › **Avisos en el iPhone › Activar los avisos** › permitir › **Enviar un aviso
+   de prueba** (necesita el §5 hecho).
 
 ## Empezar de cero (solo sin datos reales)
 

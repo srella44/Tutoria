@@ -8,11 +8,15 @@ import { createPortal } from 'react-dom'
 import { pantallaVisible } from '../lib/actualizacion'
 import { actualizador, useActualizacion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
+import { APP_AHERS } from '../lib/modoApp'
 import {
   alCambiarEventoInstalar, avisoInstalarVisible, detectarPlataforma, estaInstalada, eventoInstalar, guardarNoMostrar, leerNoMostrar, pedirInstalacion,
 } from '../lib/instalar'
 
 const almacen = () => { try { return localStorage } catch { return null } }
+// La app Mis pendientes (decisión 0039) se instala aparte: su propio icono y su propio «no mostrar».
+const CLAVE = APP_AHERS ? 'ahers-instalar-no-mostrar' : undefined
+const ICONO = APP_AHERS ? '/ahers/icono-180.png' : '/apple-touch-icon.png'
 
 function useFirmaAbierta() {
   return useSyncExternalStore(actualizador.suscribir, () => actualizador.retenido('firma'), () => false)
@@ -23,7 +27,7 @@ export function AvisInstalar() {
   const [plataforma] = useState(() => typeof navigator === 'undefined' ? null : detectarPlataforma(navigator.userAgent, navigator.maxTouchPoints))
   const [instalada, setInstalada] = useState(() => typeof window !== 'undefined'
     && estaInstalada(!!window.matchMedia?.('(display-mode: standalone)').matches, (navigator as { standalone?: boolean }).standalone))
-  const [noMostrar, setNoMostrar] = useState(() => leerNoMostrar(almacen()))
+  const [noMostrar, setNoMostrar] = useState(() => leerNoMostrar(almacen(), CLAVE))
   const [aplazado, setAplazado] = useState(false)
   const evento = useSyncExternalStore(alCambiarEventoInstalar, eventoInstalar, () => null)
   const actualizacion = pantallaVisible(useActualizacion())
@@ -48,8 +52,8 @@ export function AvisInstalar() {
       <div className="pb-safe w-full max-w-md rounded-t-3xl bg-surface shadow-xl sm:rounded-3xl sm:pb-0" data-testid="aviso-instalar">
         <div className="px-5 pt-5 pb-4 sm:px-6 sm:pt-6">
           <div className="flex items-center gap-3">
-            <img src="/apple-touch-icon.png" alt="" className="size-14 shrink-0 rounded-[14px] border border-line" />
-            <h2 id="instalar-titulo" className="text-xl leading-tight font-bold text-balance">{t.instalarTitulo.replace('TUTOR-ia', 'TUTOR\u2011ia')}</h2>
+            <img src={ICONO} alt="" className="size-14 shrink-0 rounded-[14px] border border-line" />
+            <h2 id="instalar-titulo" className="text-xl leading-tight font-bold text-balance">{t.instalarTitulo.replace('TUTOR-ia', APP_AHERS ? t.mpTitulo : 'TUTOR\u2011ia')}</h2>
           </div>
           <p className="mt-3 text-[15px] text-muted">{t.instalarIntro}</p>
 
@@ -78,7 +82,7 @@ export function AvisInstalar() {
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3 sm:px-6">
-          <button type="button" onClick={() => { guardarNoMostrar(almacen()); setNoMostrar(true) }}
+          <button type="button" onClick={() => { guardarNoMostrar(almacen(), CLAVE); setNoMostrar(true) }}
             className="min-h-11 rounded-xl px-2 text-sm text-muted hover:bg-bg">{t.instalarNonTornar}</button>
           <button type="button" onClick={() => setAplazado(true)}
             className="min-h-11 rounded-xl border border-line px-5 font-semibold hover:bg-bg">{t.instalarAraNon}</button>

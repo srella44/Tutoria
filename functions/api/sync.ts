@@ -1,4 +1,5 @@
 // GET  /api/sync?desde=N  → filas cambiadas después de la versión N (máx. 500 por llamada).
+//      &tablas=a,b,…     → solo esas tablas (la app Ahèrs solo baja lo suyo y lo del cole, decisión 0040).
 // POST /api/sync          → { filas: [...] } sube cambios; gana el cambio más reciente de cada fila (t).
 interface Env {
   DB: D1Database
@@ -16,11 +17,17 @@ const TABLAS = new Set(['cursos', 'alumnos', 'contactos', 'profesionales', 'regi
 const LIMITE = 500
 
 export const onRequestGet: PagesFunction<Env> = async ({ request, env }) => {
-  const desde = Number(new URL(request.url).searchParams.get('desde') ?? 0) || 0
-  const { results } = await env.DB
-    .prepare('SELECT tabla, id, iv, c, t, borrado, version FROM filas WHERE version > ? ORDER BY version LIMIT ?')
-    .bind(desde, LIMITE)
-    .all<Fila & { version: number }>()
+  const params = new URL(request.url).searchParams
+  const desde = Number(params.get('desde') ?? 0) || 0
+  const tablas = params.get('tablas')?.split(',').filter((t) => TABLAS.has(t))
+  const { results } = await (tablas
+    ? env.DB
+      .prepare('SELECT tabla, id, iv, c, t, borrado, version FROM filas WHERE version > ? AND tabla IN (SELECT value FROM json_each(?)) ORDER BY version LIMIT ?')
+      .bind(desde, JSON.stringify(tablas), LIMITE)
+    : env.DB
+      .prepare('SELECT tabla, id, iv, c, t, borrado, version FROM filas WHERE version > ? ORDER BY version LIMIT ?')
+      .bind(desde, LIMITE)
+  ).all<Fila & { version: number }>()
   return Response.json({ filas: results, mas: results.length === LIMITE })
 }
 

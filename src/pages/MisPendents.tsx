@@ -3,7 +3,7 @@
 import clsx from 'clsx'
 import { ArrowRight, BellRing, CalendarDays, Check, ChevronDown, Columns3, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { CaraEtapa, COLOR_ETAPA } from '../components/CaraEtapa'
 import { BotoTreureHora, Campo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
 import { AvisoAvisos } from '../components/PanelAvisos'
@@ -85,7 +85,7 @@ export function MisPendents() {
           ))}
         </nav>
 
-        <AvisoAvisos hayAvisos={quehaceres.some((q) => q.aviso && quehacerAbierto(q)) || ahers.some((a) => !a.completado && a.hora)} />
+        <AvisoAvisos hayAvisos={quehaceres.some((q) => q.aviso && quehacerAbierto(q)) || tareasCole.some((a) => !a.completado && a.hora)} />
 
         {conEtapas && (
           <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
@@ -161,7 +161,8 @@ export function MisPendents() {
               <section className="mt-5">
                 <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
                   🎒 {t.mpCole}
-                  <Link to="/agenda" className="ml-auto flex items-center gap-1 normal-case tracking-normal text-accent"><CalendarDays size={14} aria-hidden />{t.mpVerAgenda}</Link>
+                  {/* Lo de la escuela son los Ahèrs: también se ven en la Agenda de TUTOR-ia (decisión 0039). */}
+                  <span className="ml-auto flex items-center gap-1 normal-case tracking-normal font-medium"><CalendarDays size={14} aria-hidden />{t.mpVerAgenda}</span>
                 </h2>
                 <div className="overflow-hidden rounded-3xl border border-line bg-surface">
                   {seccion === 'cole' && (

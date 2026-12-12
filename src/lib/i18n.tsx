@@ -3,6 +3,7 @@
 // validarse según la normativa del Institut d'Estudis Aranesi (docs/pendientes.md).
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { TipoRegistro } from '../data/types'
+import { APP_AHERS } from './modoApp'
 
 export type Lang = 'oc' | 'es'
 
@@ -862,7 +863,8 @@ const oc = {
   notesDeIA: 'IA',
   notesActa: 'Alumnes damb ua alerta enes nòtes finaus',
   // Mis pendientes y avisos (decisión 0039)
-  mpTitulo: 'Es mèns pendents',
+  mpTitulo: 'Ahèrs',
+  mpMismoPin: 'Damb eth madeish PIN que TUTOR-ia; damb era sonque se partatge çò dera escòla. Se ja emplegues TUTOR-ia, tria',
   mpTodo: 'Tot',
   mpPretzhet: 'Pretzhet',
   mpCole: 'Escòla',
@@ -895,15 +897,14 @@ const oc = {
   mpVacio: 'Arren pendent ací.',
   mpVacioAyuda: 'Crea un pendent e hè-lo avançar: demanat, dessenhat, començat, acabat e liurat.',
   mpColeAyuda: 'Son es ahèrs dera Agenda: çò qu’apuntes en TUTOR-ia apareish ací, e çò qu’apuntes ací, ena Agenda.',
-  mpVerAgenda: 'Veir ena Agenda',
+  mpVerAgenda: 'Tanben ena Agenda de TUTOR-ia',
   mpBorrarConfirm: 'Eliminar aguest pendent?',
   mpLista: 'Lista',
   mpTablero: 'Tablèr',
-  mpEnMarcha: 'en marcha',
   mpBuscar: 'Cercar',
   mpFijados: 'Fixats',
   mpOtros: 'Auti',
-  avisoTitulo: 'Es mèns pendents',
+  avisoTitulo: 'Ahèrs',
   avisoCuerpo: 'As un avís: tòca entà veder-lo.',
   avisosTitulo: 'Avisi en iPhone',
   avisosActivar: 'Activar es avisi',
@@ -911,9 +912,9 @@ const oc = {
   avisosProbar: 'Enviar un avís de pròva',
   avisosPruebaOk: 'Avís enviat: deuria arribar en pòqui segons.',
   avisosDesactivar: 'Desactivar en aguest aparelh',
-  avisosInstalar: 'Entà recéber avisi en iPhone, apond TUTOR-ia ara pantalha d’inici (Compartir › Apondre ara pantalha d’inici) e daurís-la d’aquiu.',
+  avisosInstalar: 'Entà recéber avisi en iPhone, apond Ahèrs ara pantalha d’inici (Compartir › Apondre ara pantalha d’inici) e daurís-la d’aquiu.',
   avisosNoSoportado: 'Aguest navegador non pòt recéber avisi.',
-  avisosDenegado: 'As blocat es avisi. Activa-les en Configuracion › Notificacions › TUTOR-ia.',
+  avisosDenegado: 'As blocat es avisi. Activa-les en Configuracion › Notificacions › Ahèrs.',
   avisosSinConfigurar: 'Eth servidor encara non a es claus des avisi (docs/despliegue.md).',
   avisosSinServidor: 'Non s’a pogut contactar damb eth servidor.',
   avisosSinSync: 'Es avisi demanen era sincronizacion activada.',
@@ -1780,7 +1781,8 @@ const es: Dict = {
   notesDeIA: 'IA',
   notesActa: 'Alumnos con una alerta en las notas finales',
   // Mis pendientes y avisos (decisión 0039)
-  mpTitulo: 'Mis pendientes',
+  mpTitulo: 'Ahèrs',
+  mpMismoPin: 'Con el mismo PIN que TUTOR-ia; con ella solo se comparte lo del cole. Si ya usas TUTOR-ia, elige',
   mpTodo: 'Todo',
   mpPretzhet: 'Pretzhet',
   mpCole: 'Cole',
@@ -1813,15 +1815,14 @@ const es: Dict = {
   mpVacio: 'Nada pendiente aquí.',
   mpVacioAyuda: 'Crea un pendiente y hazlo avanzar: pedido, diseñado, iniciado, completado y entregado.',
   mpColeAyuda: 'Son las tareas de la Agenda: lo que apuntes en TUTOR-ia aparece aquí, y lo que apuntes aquí, en la Agenda.',
-  mpVerAgenda: 'Ver en la Agenda',
+  mpVerAgenda: 'También en la Agenda de TUTOR-ia',
   mpBorrarConfirm: '¿Borrar este pendiente?',
   mpLista: 'Lista',
   mpTablero: 'Tablero',
-  mpEnMarcha: 'en marcha',
   mpBuscar: 'Buscar',
   mpFijados: 'Fijados',
   mpOtros: 'Otros',
-  avisoTitulo: 'Mis pendientes',
+  avisoTitulo: 'Ahèrs',
   avisoCuerpo: 'Tienes un aviso: toca para verlo.',
   avisosTitulo: 'Avisos en el iPhone',
   avisosActivar: 'Activar los avisos',
@@ -1829,9 +1830,9 @@ const es: Dict = {
   avisosProbar: 'Enviar un aviso de prueba',
   avisosPruebaOk: 'Aviso enviado: debería llegar en unos segundos.',
   avisosDesactivar: 'Desactivar en este aparato',
-  avisosInstalar: 'Para recibir avisos en el iPhone, añade TUTOR-ia a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y ábrela desde allí.',
+  avisosInstalar: 'Para recibir avisos en el iPhone, añade Ahèrs a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y ábrela desde allí.',
   avisosNoSoportado: 'Este navegador no puede recibir avisos.',
-  avisosDenegado: 'Has bloqueado los avisos. Actívalos en Ajustes › Notificaciones › TUTOR-ia.',
+  avisosDenegado: 'Has bloqueado los avisos. Actívalos en Ajustes › Notificaciones › Ahèrs.',
   avisosSinConfigurar: 'El servidor aún no tiene las claves de los avisos (docs/despliegue.md).',
   avisosSinServidor: 'No se ha podido contactar con el servidor.',
   avisosSinSync: 'Los avisos necesitan la sincronización activada.',
@@ -1887,11 +1888,16 @@ interface Ctx {
 }
 const I18nCtx = createContext<Ctx | null>(null)
 
+// La app Mis pendientes (decisión 0039) recuerda su lengua aparte y empieza en castellano.
+const CLAVE_LANG = APP_AHERS ? 'ahers.lang' : 'tutoria.lang'
+const LANG_INICIAL: Lang = APP_AHERS ? 'es' : 'oc'
+
 function readLang(): Lang {
   try {
-    return localStorage.getItem('tutoria.lang') === 'es' ? 'es' : 'oc'
+    const guardada = localStorage.getItem(CLAVE_LANG)
+    return guardada === 'es' || guardada === 'oc' ? guardada : LANG_INICIAL
   } catch {
-    return 'oc'
+    return LANG_INICIAL
   }
 }
 
@@ -1901,7 +1907,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     setLang((l) => {
       const next = l === 'oc' ? 'es' : 'oc'
       try {
-        localStorage.setItem('tutoria.lang', next)
+        localStorage.setItem(CLAVE_LANG, next)
       } catch {
         /* sin almacenamiento: solo en memoria */
       }

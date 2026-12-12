@@ -7,6 +7,8 @@ import { useI18n } from '../lib/i18n'
 import type { TipoRegistro, Visibilidad } from '../data/types'
 import { Ajustes } from './Ajustes'
 import { IconoTutoria } from './MarcaTutoria'
+import { CaraEtapa } from './CaraEtapa'
+import { APP_AHERS, RAIZ_AHERS } from '../lib/modoApp'
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -38,9 +40,16 @@ export function PageHeader({ title, right, icon: Icono, color = 'menta', amplio 
       <div className={clsx('mx-auto flex min-h-16 items-center justify-between gap-2 px-3 sm:px-6', amplio ? 'max-w-6xl' : 'max-w-3xl')}>
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
           {/* Móvil: el logo lleva a Inici (la barra inferior ya no tiene esa pestaña). */}
-          <Link to="/" aria-label={t.inicio} className="-ml-1.5 grid size-10 shrink-0 place-items-center rounded-xl hover:bg-bg md:hidden">
-            <IconoTutoria className="size-6" />
-          </Link>
+          {APP_AHERS ? (
+            // App aparte Ahèrs (decisión 0040): la carita lleva a la lista.
+            <Link to={RAIZ_AHERS} aria-label={t.mpTitulo} className="-ml-1.5 grid size-10 shrink-0 place-items-center rounded-xl hover:bg-bg">
+              <CaraEtapa etapa={3} size={30} />
+            </Link>
+          ) : (
+            <Link to="/" aria-label={t.inicio} className="-ml-1.5 grid size-10 shrink-0 place-items-center rounded-xl hover:bg-bg md:hidden">
+              <IconoTutoria className="size-6" />
+            </Link>
+          )}
           {Icono && <span className="icono-seccion hidden sm:grid" data-color={color}><Icono size={19} aria-hidden /></span>}
           <h1 className="min-w-0 text-lg font-bold tracking-tight sm:text-2xl">{title}</h1>
         </div>

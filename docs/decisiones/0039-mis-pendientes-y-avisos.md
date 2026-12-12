@@ -8,8 +8,8 @@ día y cosas del cole) y quería: que lo que apunta en TUTOR-ia apareciera allí
 estuviera cerrada. La app aparte no podía hacer ninguna de las dos cosas.
 
 ## Decisión
-- **Pantalla nueva «Es mèns pendents» (`/pendents`)** dentro de TUTOR-ia, con acceso desde Inici y la barra lateral
-  (la barra inferior se queda como está, decisión 0030). Secciones: Tot · Pretzhet · Escòla · Dia a dia.
+- **App aparte:** ahora es «Ahèrs», en `ahers.pretzhet.app`, y solo comparte con TUTOR-ia lo del cole (decisión 0040).
+  Secciones: Todo · Pretzhet · Cole · Día a día.
 - **Colección nueva `quehaceres`** (`Quehacer` en `src/data/types.ts`): encargos de Pretzhet y cosas del día a día, con
   proceso en cinco etapas (demanat, dessenhat, començat, acabat, liurat), pasos, aviso, fijado y, en Pretzhet, cliente,
   precio, coste de material y fecha de cobro. Se cifra y se sincroniza como el resto (`db.ts`, `functions/api/sync.ts`).
@@ -17,7 +17,7 @@ estuviera cerrada. La app aparte no podía hacer ninguna de las dos cosas.
   aparece en Escòla y lo que se apunta en Escòla aparece en la Agenda.
 - **Ventas de Pretzhet:** cobrado y beneficio del mes (por fecha de cobro), lo que queda por cobrar, los entregados sin
   cobrar y un resumen de los últimos 6 meses y del año.
-- **Estilo propio solo en esta pantalla:** caritas por etapa y los acentos menta y mandarina (`.mis-pendents` en
+- **Estilo propio solo en esta app:** caritas por etapa y los acentos menta y mandarina (`.mis-pendents` en
   `index.css`), elegidos por el tutor. El resto de la app no cambia.
 - **Avisos con Web Push** (iOS 16.4+ con la app añadida a la pantalla de inicio):
   - El aparato se suscribe (`src/lib/avisos.ts`) y guarda su suscripción en D1 (`suscripciones`, `functions/api/avisos.ts`).
@@ -27,7 +27,8 @@ estuviera cerrada. La app aparte no podía hacer ninguna de las dos cosas.
     cron; el Worker usa la misma base D1. Es gratis (Workers y D1 en plan gratuito).
   - **El aviso viaja sin contenido** (sin cifrado de carga útil): el servidor nunca conoce el texto. El service worker
     (`public/avisos-sw.js`, cargado con `importScripts` desde la PWA) muestra un texto genérico que la app deja en la
-    caché `tutoria-avisos` en el idioma elegido («As un avís: tòca entà veder-lo.»). Al tocarlo se abre `/pendents`.
+    caché `tutoria-avisos` en el idioma elegido («As un avís: tòca entà veder-lo.»). Al tocarlo se abre `/ahers/`.
+  - Los avisos se activan y se programan solo en la app Ahèrs (decisión 0040).
   - Claves VAPID: la pública en `wrangler.toml` (Pages y Worker); la privada solo como secreto en Cloudflare
     (`scripts/claves-vapid.mjs`, docs/despliegue.md §5).
 
