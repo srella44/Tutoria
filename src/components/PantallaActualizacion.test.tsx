@@ -46,7 +46,7 @@ describe('pantalla de actualización y Mòde firma', () => {
 
     rerender(<Prueba firma={false} />)
     const pantalla = screen.getByTestId('actualizacion')
-    expect(pantalla.textContent).toContain('Ia ua version naua dera aplicacion')
+    expect(pantalla.textContent).toContain('I a ua version naua dera aplicacion')
     expect(screen.getByRole('button', { name: 'Actualizar ara' })).toBeTruthy()
     // La actualización gana: el aviso de instalar no se pone encima.
     expect(screen.queryByTestId('aviso-instalar')).toBeNull()
