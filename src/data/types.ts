@@ -135,13 +135,29 @@ export function esClaustre(tipo: TipoRegistro) {
 }
 
 /** Una cosa dentro de una tarea, con cantidad opcional: «100 imanes». */
-export interface Paso { id: Id; texto: string; hecho: boolean; cantidad?: number }
+export interface Paso {
+  id: Id
+  texto: string
+  hecho: boolean
+  cantidad?: number
+  /** Solo Pretzhet: precio por unidad (€). */
+  precio?: number
+}
 
-/** «100 imanes» → cantidad 100 y texto «imanes»; sin número delante, solo texto. */
+/** «100 imanes» → cantidad 100 y texto «imanes»; «100 imanes x 2€» añade el precio por unidad. Sin número delante, solo texto. */
 export const leePaso = (escrito: string): Paso | undefined => {
   const m = escrito.trim().match(/^(\d+)\s*[x×]?\s+(.+)$/i)
-  const texto = (m ? m[2] : escrito).trim()
-  return texto ? { id: crypto.randomUUID(), texto, hecho: false, ...(m && { cantidad: Number(m[1]) }) } : undefined
+  let texto = (m ? m[2] : escrito).trim()
+  const pr = texto.match(/\s+(?:(?:x|×|a|@)\s*(\d+(?:[.,]\d+)?)\s*€?|(\d+(?:[.,]\d+)?)\s*€)\s*$/i)
+  const precio = pr ? Number((pr[1] ?? pr[2]).replace(',', '.')) : undefined
+  if (pr) texto = texto.slice(0, pr.index).trim()
+  return texto ? { id: crypto.randomUUID(), texto, hecho: false, ...(m && { cantidad: Number(m[1]) }), ...(precio && { precio }) } : undefined
+}
+
+/** Total de las cosas con precio (cantidad × precio por unidad); sin ninguna con precio, undefined. */
+export const totalPasos = (pasos?: Paso[]) => {
+  const conPrecio = pasos?.filter((p) => p.precio !== undefined)
+  return conPrecio?.length ? Math.round(conPrecio.reduce((s, p) => s + (p.cantidad ?? 1) * p.precio!, 0) * 100) / 100 : undefined
 }
 
 export interface Aher {
@@ -363,8 +379,9 @@ export interface Quehacer {
   fijado?: boolean
   // Solo Pretzhet
   cliente?: string
-  /** Precio de venta (€). */
+  /** Precio de venta (€). Si hay cosas con precio, es su total salvo que se haya escrito otro (precioFijo). */
   precio?: number
+  precioFijo?: boolean
   /** Coste de material (€). */
   coste?: number
   /** Fecha (ISO) en que se cobró; sin valor = por cobrar. */

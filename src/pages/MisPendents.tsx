@@ -9,7 +9,7 @@ import { BotoTreureHora, Campo, claseInput, claseTextarea, Hoja } from '../compo
 import { AvisoAvisos } from '../components/PanelAvisos'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
-import { esTarea, etapasDe, leePaso, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
+import { esTarea, etapasDe, leePaso, totalPasos, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
 import { diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
 
@@ -33,7 +33,7 @@ function useNombreSeccion() {
 
 export function MisPendents() {
   const { t } = useI18n()
-  const { quehaceres, ahers, addAher } = useStore()
+  const { quehaceres, ahers } = useStore()
   const nombreSeccion = useNombreSeccion()
   const [params, setParams] = useSearchParams()
   const seccion = (SECCIONES.some((s) => s.id === params.get('s')) ? params.get('s') : 'todo') as Seccion
@@ -42,7 +42,7 @@ export function MisPendents() {
   const [busca, setBusca] = useState('')
   const [etapaFiltro, setEtapaFiltro] = useState<Etapa | null>(null)
   const [editando, setEditando] = useState<Quehacer>()
-  const [nuevoCole, setNuevoCole] = useState('')
+  const [editandoCole, setEditandoCole] = useState<Aher>()
 
   const coincide = (...textos: (string | undefined)[]) => !busca.trim() || textos.some((x) => x?.toLowerCase().includes(busca.trim().toLowerCase()))
   const tareasCole = ahers.filter((a) => esTarea(a) && !a.responsable)
@@ -65,7 +65,7 @@ export function MisPendents() {
   const conEtapas = seccion === 'pretzhet' || seccion === 'todo'
 
   const nuevo = () => {
-    if (seccion === 'cole') { document.getElementById('nuevo-cole')?.focus(); return }
+    if (seccion === 'cole') { setEditandoCole({ id: crypto.randomUUID(), texto: '', completado: false }); return }
     setEditando({ id: crypto.randomUUID(), seccion: seccion === 'todo' ? 'pretzhet' : seccion, titulo: '', etapa: 0, creado: new Date().toISOString(), historial: { 0: new Date().toISOString() } })
   }
   const fijados = lista.filter((q) => q.fijado)
@@ -168,19 +168,13 @@ export function MisPendents() {
                   {/* Lo de la escuela son los Ahèrs: también se ven en la Agenda de TUTOR-ia (decisión 0039). */}
                   <span className="ml-auto flex items-center gap-1 normal-case tracking-normal font-medium"><CalendarDays size={14} aria-hidden />{t.mpVerAgenda}</span>
                 </h2>
-                <div className="overflow-hidden rounded-3xl border border-line bg-surface">
-                  {seccion === 'cole' && (
-                    <form onSubmit={(e) => { e.preventDefault(); if (nuevoCole.trim()) { addAher(nuevoCole.trim()); setNuevoCole('') } }}
-                      className="flex items-center gap-2 border-b border-line px-3 py-2">
-                      <Plus size={18} className="shrink-0 text-muted" aria-hidden />
-                      <input id="nuevo-cole" value={nuevoCole} onChange={(e) => setNuevoCole(e.target.value)} placeholder={t.nuevoAher}
-                        className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none" />
-                      {nuevoCole.trim() && <button className="rounded-full bg-ink px-3 py-1.5 text-sm font-semibold text-white">{t.guardar}</button>}
-                    </form>
-                  )}
-                  <ul>{cole.map((a) => <FilaCole key={a.id} a={a} />)}</ul>
-                  {cole.length === 0 && <p className="px-4 py-4 text-sm text-muted">{t.nadaPendiente}</p>}
-                </div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cole.map((a) => <TarjetaCole key={a.id} a={a} onEditar={setEditandoCole} />)}</div>
+                {cole.length === 0 && (
+                  <div className="rounded-3xl border border-dashed border-line px-6 py-8 text-center">
+                    <p className="font-semibold">{t.nadaPendiente}</p>
+                    <button onClick={nuevo} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-(--mp-acento) px-5 font-semibold text-white"><Plus size={18} />{t.nuevoAher}</button>
+                  </div>
+                )}
                 {seccion === 'cole' && <p className="mt-2 px-1 text-xs text-muted">{t.mpColeAyuda}</p>}
               </section>
             )}
@@ -188,6 +182,7 @@ export function MisPendents() {
         )}
       </div>
       {editando && <EditorQuehacer inicial={editando} onClose={() => setEditando(undefined)} />}
+      {editandoCole && <EditorCole inicial={editandoCole} onClose={() => setEditandoCole(undefined)} />}
     </div>
   )
 }
@@ -273,6 +268,68 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
   )
 }
 
+/** Las cosas de una tarea en el editor: cantidad, texto y casilla. */
+function EditorPasos({ pasos, onCambiar, paso, setPaso, conPrecio, onUsarTotal }: { pasos?: Paso[]; onCambiar: (p: Paso[]) => void; paso: string; setPaso: (s: string) => void; conPrecio?: boolean; onUsarTotal?: (total: number) => void }) {
+  const { t, lang } = useI18n()
+  const total = totalPasos(pasos)
+  return (
+    <div>
+      <span className="mb-1 block text-xs font-semibold uppercase text-muted">{t.mpPasos}</span>
+      <ul className="space-y-1">
+        {pasos?.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center gap-2">
+            <input type="checkbox" checked={p.hecho} onChange={() => onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, hecho: !x.hecho } : x))} className="size-5 shrink-0 accent-(--mp-acento)" />
+            <input inputMode="numeric" aria-label={t.mpCantidad} placeholder="—" value={p.cantidad ?? ''}
+              onChange={(e) => { const n = parseInt(e.target.value, 10); onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, cantidad: n > 0 ? n : undefined } : x)) }}
+              className={clsx(claseInput, 'h-10 !w-16 shrink-0 text-right tabular-nums')} />
+            <input value={p.texto} onChange={(e) => onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, texto: e.target.value } : x))} className={clsx(claseInput, 'h-10 min-w-0 flex-1')} />
+            <button type="button" onClick={() => onCambiar(pasos!.filter((x) => x.id !== p.id))} aria-label={t.borrar} className="grid size-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={17} /></button>
+            {conPrecio && (
+              <div className="flex w-full items-center gap-2 pl-7 text-sm text-muted">
+                <span>× </span>
+                <InputDecimal valor={p.precio} aria-label={t.mpPrecioUnidad} onCambiar={(precio) => onCambiar(pasos!.map((x) => x.id === p.id ? { ...x, precio } : x))}
+                  className={clsx(claseInput, 'h-9 !w-20 shrink-0 text-right tabular-nums')} />
+                <span>{t.mpPrecioUnidad}</span>
+                {p.precio !== undefined && <span className="ml-auto font-semibold text-ink tabular-nums">{eur((p.cantidad ?? 1) * p.precio, lang)}</span>}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-1 flex items-center gap-2">
+        <Plus size={18} className="shrink-0 text-muted" aria-hidden />
+        <input value={paso} onChange={(e) => setPaso(e.target.value)} placeholder={t.mpNuevoPaso}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const nuevo = leePaso(paso); if (nuevo) { onCambiar([...(pasos ?? []), nuevo]); setPaso('') } } }}
+          className={`${claseInput} h-10`} />
+      </div>
+      {conPrecio && total !== undefined && (
+        <p className="mt-2 flex items-center gap-2 rounded-xl bg-(--mp-acento)/[0.07] px-3 py-2 font-semibold">
+          <span>{t.mpTotalCalculado}</span><span className="ml-auto tabular-nums">{eur(total, lang)}</span>
+          {onUsarTotal && <button type="button" onClick={() => onUsarTotal(total)} className="rounded-full bg-ink px-3 py-1 text-sm text-white">{t.mpUsarCalculado}</button>}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Campo de euros que deja escribir «1,5» sin perder la coma mientras se escribe. */
+function InputDecimal({ valor, onCambiar, className, ...rest }: { valor?: number; onCambiar: (n: number | undefined) => void; className?: string; 'aria-label'?: string }) {
+  const aTexto = (n?: number) => (n === undefined ? '' : String(n).replace('.', ','))
+  const [texto, setTexto] = useState(aTexto(valor))
+  const [enfocado, setEnfocado] = useState(false)
+  // Si el valor cambia desde fuera (p. ej. el total calculado) y no se está escribiendo, se muestra el nuevo.
+  const mostrado = enfocado ? texto : aTexto(valor)
+  return (
+    <input inputMode="decimal" value={mostrado} className={className} {...rest}
+      onFocus={() => { setTexto(aTexto(valor)); setEnfocado(true) }} onBlur={() => setEnfocado(false)}
+      onChange={(e) => {
+        setTexto(e.target.value)
+        const n = Number(e.target.value.replace(',', '.'))
+        onCambiar(e.target.value.trim() === '' || Number.isNaN(n) ? undefined : Math.max(0, n))
+      }} />
+  )
+}
+
 /** Cosas dentro de una tarea («100 imanes»), cada una con su casilla. Con onAnadir, también se pueden añadir aquí. */
 function ListaPasos({ pasos, onCambiar, conAnadir, className }: { pasos?: Paso[]; onCambiar: (p: Paso[] | undefined) => void; conAnadir?: boolean; className?: string }) {
   const { t } = useI18n()
@@ -324,24 +381,69 @@ function SelectorEstado({ valor, onCambiar, className }: { valor: EstadoSimple; 
   )
 }
 
-function FilaCole({ a }: { a: Aher }) {
-  const { lang } = useI18n()
+/** Una tarea del cole (un Ahèr de la Agenda) como tarjeta, igual que las demás secciones. */
+function TarjetaCole({ a, onEditar }: { a: Aher; onEditar: (a: Aher) => void }) {
+  const { t, lang } = useI18n()
   const { guardarAher } = useStore()
   const estado: EstadoSimple = a.completado ? 2 : a.iniciado ? 1 : 0
   const tarde = !a.completado && a.fecha && diasDesdeHoy(a.fecha) < 0
   return (
-    <li className="border-b border-line last:border-0">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-        <span className="min-w-0 flex-1 basis-40">
-          <span className={a.completado ? 'text-muted line-through' : undefined}>{a.texto}</span>
-          {a.fecha && <span className={clsx('block text-xs', tarde ? 'text-danger' : 'text-muted')}>{[fechaCorta(a.fecha, lang), a.hora].filter(Boolean).join(' · ')}</span>}
-        </span>
-        <SelectorEstado className="w-full sm:w-auto sm:min-w-72" valor={estado}
-          onCambiar={(v) => guardarAher({ ...a, completado: v === 2, iniciado: v === 1 || undefined })} />
-        <ListaPasos className="w-full" pasos={a.pasos} conAnadir={!a.completado}
-          onCambiar={(pasos) => guardarAher({ ...a, pasos: pasos?.length ? pasos : undefined })} />
+    <article className="rounded-3xl border border-line bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]">
+      <div className="flex items-start gap-3">
+        <button onClick={() => onEditar(a)} className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink/[0.05] text-2xl" aria-label={t.mpEditar}>🎒</button>
+        <button onClick={() => onEditar(a)} className="min-w-0 flex-1 pt-0.5 text-left">
+          <h3 className={clsx('leading-snug font-semibold', a.completado && 'text-muted line-through')}>{a.texto || '—'}</h3>
+          {a.fecha && <p className={clsx('text-sm', tarde ? 'text-danger' : 'text-muted')}>{[fechaCorta(a.fecha, lang), a.hora].filter(Boolean).join(' · ')}</p>}
+        </button>
       </div>
-    </li>
+      <ListaPasos className="mt-2" pasos={a.pasos} onCambiar={(pasos) => guardarAher({ ...a, pasos })} />
+      <SelectorEstado className="mt-3" valor={estado} onCambiar={(v) => guardarAher({ ...a, completado: v === 2, iniciado: v === 1 || undefined })} />
+    </article>
+  )
+}
+
+function EditorCole({ inicial, onClose }: { inicial: Aher; onClose: () => void }) {
+  const { t } = useI18n()
+  const { ahers, guardarAher, borrarAher } = useStore()
+  const existe = ahers.some((a) => a.id === inicial.id)
+  const [a, setA] = useState(inicial)
+  const [paso, setPaso] = useState('')
+  const cambiar = (c: Partial<Aher>) => setA((x) => ({ ...x, ...c }))
+  const estado: EstadoSimple = a.completado ? 2 : a.iniciado ? 1 : 0
+  const guardar = () => {
+    const nuevo = leePaso(paso)
+    const pasos = [...(a.pasos ?? []), ...(nuevo ? [nuevo] : [])].filter((x) => x.texto.trim())
+    guardarAher({ ...a, texto: a.texto.trim(), pasos: pasos.length ? pasos : undefined })
+    onClose()
+  }
+  return (
+    <Hoja titulo={existe ? t.mpEditar : t.nuevoAher} onClose={onClose} onGuardar={guardar} puedeGuardar={Boolean(a.texto.trim())}
+      pie={existe ? (
+        <button type="button" onClick={() => { if (confirm(t.mpBorrarConfirm)) { borrarAher(a.id); onClose() } }}
+          className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 font-semibold text-danger hover:bg-danger-soft">
+          <Trash2 size={17} aria-hidden /> {t.borrar}
+        </button>
+      ) : undefined}>
+      <div className="mis-pendents space-y-4">
+        <div className="flex items-start gap-3">
+          <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-ink/[0.05] text-3xl" aria-hidden>🎒</span>
+          <textarea value={a.texto} onChange={(e) => cambiar({ texto: e.target.value })} placeholder={t.mpQueHacer} rows={2} autoFocus={!existe}
+            className="min-h-14 flex-1 resize-none bg-transparent pt-2 text-xl font-semibold outline-none" />
+        </div>
+        <Campo label={t.mpProceso}>
+          <SelectorEstado valor={estado} onCambiar={(v) => cambiar({ completado: v === 2, iniciado: v === 1 || undefined })} />
+        </Campo>
+        <Campo label={t.mpAviso}>
+          <span className="flex gap-1.5">
+            <input type="date" value={a.fecha ?? ''} onChange={(e) => cambiar({ fecha: e.target.value || undefined, ...(!e.target.value && { hora: undefined }) })} className={`${claseInput} min-w-0`} />
+            <input type="time" value={a.hora ?? ''} disabled={!a.fecha} onChange={(e) => cambiar({ hora: e.target.value || undefined })} className={`${claseInput} w-32 min-w-0 disabled:opacity-40`} />
+            {a.fecha && <BotoTreureHora onTreure={() => cambiar({ fecha: undefined, hora: undefined })} />}
+          </span>
+        </Campo>
+        <EditorPasos pasos={a.pasos} onCambiar={(pasos) => cambiar({ pasos })} paso={paso} setPaso={setPaso} />
+        <p className="text-xs text-muted">{t.mpColeAyuda}</p>
+      </div>
+    </Hoja>
   )
 }
 
@@ -420,8 +522,10 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
     const nuevo = leePaso(paso)
     const pasos = [...(q.pasos ?? []), ...(nuevo ? [nuevo] : [])].filter((x) => x.texto.trim())
     const historial = q.etapa !== inicial.etapa ? { ...q.historial, [q.etapa]: new Date().toISOString() } : q.historial
+    const total = q.seccion === 'pretzhet' && !q.precioFijo ? totalPasos(pasos) : undefined
     guardarQuehacer({
       ...q, titulo: q.titulo.trim(), pasos: pasos.length ? pasos : undefined, historial,
+      ...(total !== undefined && { precio: total }),
       ...(q.seccion !== 'pretzhet' && { cliente: undefined, precio: undefined, coste: undefined, cobrado: undefined }),
     })
     onClose()
@@ -484,7 +588,11 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
         {q.seccion === 'pretzhet' && (
           <div className="grid grid-cols-2 gap-3 rounded-2xl bg-(--mp-acento)/[0.07] p-3">
             <div className="col-span-2"><Campo label={t.mpCliente}><input value={q.cliente ?? ''} onChange={(e) => cambiar({ cliente: e.target.value || undefined })} className={claseInput} /></Campo></div>
-            <Campo label={t.mpPrecio}><input inputMode="decimal" value={q.precio ?? ''} onChange={(e) => cambiar({ precio: numero(e.target.value) })} className={claseInput} /></Campo>
+            <Campo label={t.mpPrecio} ayuda={totalPasos(q.pasos) !== undefined ? (q.precioFijo ? t.mpPrecioElegido : t.mpTotalCalculado) : undefined}>
+              <InputDecimal valor={q.precioFijo || totalPasos(q.pasos) === undefined ? q.precio : totalPasos(q.pasos)}
+                onCambiar={(precio) => cambiar({ precio, precioFijo: totalPasos(q.pasos) !== undefined && precio !== undefined || undefined })}
+                className={clsx(claseInput, 'font-semibold')} />
+            </Campo>
             <Campo label={t.mpCoste}><input inputMode="decimal" value={q.coste ?? ''} onChange={(e) => cambiar({ coste: numero(e.target.value) })} className={claseInput} /></Campo>
             <label className="col-span-2 flex min-h-11 items-center gap-2.5 font-semibold">
               <input type="checkbox" checked={Boolean(q.cobrado)} onChange={(e) => cambiar({ cobrado: e.target.checked ? new Date().toISOString() : undefined })} className="size-5 accent-(--mp-verde)" />
@@ -505,27 +613,8 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
           <textarea value={q.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value || undefined })} rows={3} className={claseTextarea} />
         </Campo>
 
-        <div>
-          <span className="mb-1 block text-xs font-semibold uppercase text-muted">{t.mpPasos}</span>
-          <ul className="space-y-1">
-            {q.pasos?.map((p) => (
-              <li key={p.id} className="flex items-center gap-2">
-                <input type="checkbox" checked={p.hecho} onChange={() => cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, hecho: !x.hecho } : x) })} className="size-5 shrink-0 accent-(--mp-acento)" />
-                <input inputMode="numeric" aria-label={t.mpCantidad} placeholder="—" value={p.cantidad ?? ''}
-                  onChange={(e) => { const n = parseInt(e.target.value, 10); cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, cantidad: n > 0 ? n : undefined } : x) }) }}
-                  className={`${claseInput} h-10 w-16 shrink-0 text-right tabular-nums`} />
-                <input value={p.texto} onChange={(e) => cambiar({ pasos: q.pasos!.map((x) => x.id === p.id ? { ...x, texto: e.target.value } : x) })} className={`${claseInput} h-10 min-w-0`} />
-                <button type="button" onClick={() => cambiar({ pasos: q.pasos!.filter((x) => x.id !== p.id) })} aria-label={t.borrar} className="grid size-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={17} /></button>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-1 flex items-center gap-2">
-            <Plus size={18} className="shrink-0 text-muted" aria-hidden />
-            <input value={paso} onChange={(e) => setPaso(e.target.value)} placeholder={t.mpNuevoPaso}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); const nuevo = leePaso(paso); if (nuevo) { cambiar({ pasos: [...(q.pasos ?? []), nuevo] }); setPaso('') } } }}
-              className={`${claseInput} h-10`} />
-          </div>
-        </div>
+        <EditorPasos pasos={q.pasos} onCambiar={(pasos) => cambiar({ pasos })} paso={paso} setPaso={setPaso} conPrecio={q.seccion === 'pretzhet'}
+          onUsarTotal={q.precioFijo ? (precio) => cambiar({ precio, precioFijo: undefined }) : undefined} />
       </div>
     </Hoja>
   )
