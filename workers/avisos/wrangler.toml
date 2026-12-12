@@ -1,6 +1,6 @@
-# Worker con cron que envía los avisos de Mis pendientes al iPhone (decisión 0039, docs/despliegue.md §5).
-# Despliegue: npx wrangler deploy -c workers/avisos/wrangler.toml
-# Secreto (una vez): npx wrangler secret put VAPID_PRIVADA -c workers/avisos/wrangler.toml
+# Worker con cron que envía los avisos de Ahèrs al iPhone (decisiones 0039 y 0041, docs/despliegue.md §5).
+# Lo publica GitHub Actions (.github/workflows/worker-avisos.yml); a mano: npx wrangler deploy -c workers/avisos/wrangler.toml
+# Las claves VAPID las crea y guarda el servidor en D1: no hace falta ningún secreto.
 name = "tutoria-avisos"
 main = "index.ts"
 compatibility_date = "2026-11-01"
@@ -15,6 +15,6 @@ database_name = "tutoria"
 database_id = "850dd845-a45b-4521-ada6-e3f13d7dbc59"
 
 [vars]
-# Clave pública VAPID (no es secreta): la que da `node scripts/claves-vapid.mjs`. Debe ser la misma que en Pages.
+# Opcional: claves VAPID propias (la pública aquí y la privada como secreto). Vacía: se usan las guardadas en D1.
 VAPID_PUBLICA = ""
 VAPID_SUJETO = "https://tutoria.pretzhet.app"
