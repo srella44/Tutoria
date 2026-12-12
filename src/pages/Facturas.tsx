@@ -435,7 +435,7 @@ function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () 
     onClose()
   }
   return (
-    <Hoja titulo={t.fcEmisor} onClose={onClose} onGuardar={guardar}>
+    <Hoja titulo={t.fcEmisorCorto} onClose={onClose} onGuardar={guardar}>
       <div className="mis-pendents space-y-4">
         <p className="text-sm text-muted">{t.fcEmisorAyuda}</p>
         <EditorMarcas marcas={e.marcas ?? []} onCambiar={(marcas) => cambiar({ marcas })} />
@@ -449,16 +449,18 @@ function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () 
         <Campo label={t.fcIban}><input {...texto('iban')} autoCapitalize="characters" className={clsx(claseInput, 'tabular-nums')} /></Campo>
         <Campo label={t.fcPie} ayuda={t.fcPieAyuda}><textarea {...texto('pie')} rows={2} className={claseTextarea} /></Campo>
         <Campo label={t.fcDespedida} ayuda={t.fcDespedidaAyuda}><textarea {...texto('despedida')} rows={3} className={claseTextarea} /></Campo>
-        <div className="flex items-center gap-3">
-          <span className="grid h-16 w-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-dashed border-line bg-bg">
-            {e.firma ? <img src={e.firma} alt={t.fcFirma} className="max-h-full max-w-full object-contain" /> : <span className="text-xs text-muted">{t.fcFirma}</span>}
-          </span>
-          <label className="flex min-h-11 cursor-pointer items-center rounded-xl border border-line bg-surface px-3 font-semibold">
-            {e.firma ? t.fcCambiarFirma : t.fcFirma}
-            <input type="file" accept="image/png,image/jpeg" className="sr-only"
-              onChange={async (ev) => { const f = ev.target.files?.[0]; if (f) cambiar({ firma: await imagenReducida(f) }) }} />
-          </label>
-          {e.firma && <button type="button" onClick={() => cambiar({ firma: undefined })} className="min-h-11 px-2 text-sm text-muted underline">{t.fcQuitarFirma}</button>}
+        <div>
+          <p className="mb-1 text-xs font-semibold uppercase text-muted">{t.fcFirma}</p>
+          <div className="flex items-center gap-3">
+            <label className="flex h-20 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-line bg-bg px-3 text-sm font-semibold text-muted">
+              {e.firma
+                ? <img src={e.firma} alt={t.fcCambiarFirma} className="size-full object-contain" />
+                : <><ImagePlus size={20} aria-hidden /> {t.fcSubirFirma}</>}
+              <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={e.firma ? t.fcCambiarFirma : t.fcSubirFirma}
+                onChange={async (ev) => { const f = ev.target.files?.[0]; if (f) cambiar({ firma: await imagenReducida(f) }) }} />
+            </label>
+            {e.firma && <button type="button" onClick={() => cambiar({ firma: undefined })} className="min-h-11 shrink-0 px-2 text-sm text-muted underline">{t.fcQuitarFirma}</button>}
+          </div>
         </div>
         <div className="rounded-2xl bg-ink/[0.04] p-3">
           <p className="mb-2 text-xs font-semibold uppercase text-muted">{t.fcPorDefecto}</p>
