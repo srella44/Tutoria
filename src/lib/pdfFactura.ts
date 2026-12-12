@@ -2,7 +2,7 @@
 // (decisión 0043). Sigue el estilo de las facturas hechas a mano: color de la marca, nombre comercial arriba, logo,
 // emisor y cliente en dos columnas, tabla con cabecera de color, despedida y firma. Se genera en el aparato con pdf-lib.
 import type { PDFFont, PDFImage, PDFPage, RGB } from 'pdf-lib'
-import type { DatosEmisor, DocumentoVenta, MarcaEmisor } from '../data/types'
+import type { DatosEmisor, DocumentoVenta, MarcaEmisor, TamanoImagen } from '../data/types'
 import { calcularTotales } from './facturacion'
 import { colorClaro } from './logos'
 
@@ -42,9 +42,30 @@ const ABAJO = 62
 const ALTO_TITULO = 24
 export const COLOR_MARCA = '#357ca5'
 
+/** Parte del ancho que ocupa cada tamaño de imagen. */
+export const FRACCION_IMAGEN: Record<TamanoImagen, number> = { pequena: 1 / 3, mediana: 1 / 2, grande: 1 }
+/** Sin tamaño elegido: una sola ocupa el ancho; dos o cuatro, la mitad; tres, cinco o más, un tercio. */
+export const fraccionAuto = (n: number) => (n === 1 ? 1 : n === 2 || n === 4 ? 1 / 2 : 1 / 3)
+
+/** Reparte las imágenes en filas, por orden: caben en la misma fila mientras sus anchos no pasen del total. */
+export function repartirFilas(tamanos: (TamanoImagen | undefined)[]) {
+  const auto = fraccionAuto(tamanos.length)
+  const filas: { indice: number; fraccion: number }[][] = []
+  let fila: { indice: number; fraccion: number }[] = []
+  let suma = 0
+  tamanos.forEach((t, indice) => {
+    const fraccion = t ? FRACCION_IMAGEN[t] : auto
+    if (fila.length && suma + fraccion > 1 + 1e-6) { filas.push(fila); fila = []; suma = 0 }
+    fila.push({ indice, fraccion })
+    suma += fraccion
+  })
+  if (fila.length) filas.push(fila)
+  return filas
+}
+
 const aBytes = (dataUrl: string) => Uint8Array.from(atob(dataUrl.split(',')[1] ?? ''), (ch) => ch.charCodeAt(0))
 
-export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmisor, marca: MarcaEmisor | undefined, imagenes: string[], tx: TextosPdf, lang: 'oc' | 'es') {
+export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmisor, marca: MarcaEmisor | undefined, imagenes: { datos: string; tamano?: TamanoImagen }[], tx: TextosPdf, lang: 'oc' | 'es') {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
   const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255)
   const tinte = (c: RGB, k: number) => rgb(1 - (1 - c.red) * k, 1 - (1 - c.green) * k, 1 - (1 - c.blue) * k)
@@ -96,7 +117,8 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   }
   const logo = await imagen(marca?.logo)
   const firma = await imagen(emisor.firma)
-  const fotos = (await Promise.all(imagenes.map(imagen))).filter((x): x is PDFImage => Boolean(x))
+  const fotos = (await Promise.all(imagenes.map(async (i) => ({ img: await imagen(i.datos), tamano: i.tamano }))))
+    .filter((x): x is { img: PDFImage; tamano: TamanoImagen | undefined } => Boolean(x.img))
 
   const paginas: PDFPage[] = []
   let p!: PDFPage
@@ -188,36 +210,39 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   const altoResto = altoTabla + filasTot.length * 16 + 58 + altoBloque(tx.pago, pago) + altoBloque(tx.notas, doc.notas ?? '')
     + altoBloque('', emisor.despedida ?? '') + altoFirma
 
-  // Propuesta de proyecto: las imágenes del diseño en marcos del color de la marca. Una sola ocupa el ancho; dos o
-  // cuatro van de dos en dos; tres, cinco o más, de tres en tres. Cada fila mide lo que piden sus imágenes.
+  // Propuesta de proyecto: las imágenes del diseño en marcos del color de la marca. Cada una ocupa un tercio, la mitad o
+  // todo el ancho (la elegida o, sin elegir, según cuántas haya) y van por orden en filas. Cada fila mide lo que piden
+  // sus imágenes, con un máximo según el tamaño.
   if (fotos.length) {
-    const n = fotos.length
-    const cols = n === 1 ? 1 : n === 2 || n === 4 ? 2 : 3
     const hueco = 10
     const marco = 6
-    const anchoCelda = (ANCHO - 2 * M - (cols - 1) * hueco) / cols
-    const maximo = cols === 1 ? 300 : cols === 2 ? 200 : 140
-    const filas: { imgs: PDFImage[]; alto: number; natural: number }[] = []
-    for (let i = 0; i < n; i += cols) {
-      const imgs = fotos.slice(i, i + cols)
-      const natural = Math.max(...imgs.map((img) => (img.height / img.width) * (anchoCelda - 2 * marco))) + 2 * marco
-      filas.push({ imgs, alto: Math.min(maximo, natural), natural })
-    }
+    const anchoUtil = ANCHO - 2 * M
+    const anchoDe = (fraccion: number) => fraccion * (anchoUtil + hueco) - hueco
+    const maximoDe = (fraccion: number) => (fraccion > 0.6 ? 340 : fraccion > 0.4 ? 220 : 150)
+    const filas = repartirFilas(fotos.map((f) => f.tamano)).map((celdas) => {
+      const natural = Math.max(...celdas.map((c) => (fotos[c.indice].img.height / fotos[c.indice].img.width) * (anchoDe(c.fraccion) - 2 * marco))) + 2 * marco
+      const maximo = Math.max(...celdas.map((c) => maximoDe(c.fraccion)))
+      return { celdas, alto: Math.min(maximo, natural), natural }
+    })
     const altoFila = (f: (typeof filas)[number], e: number) => Math.max(70, Math.min(f.natural, f.alto * e))
     const altoFotos = (e: number) => filas.reduce((s, f) => s + altoFila(f, e) + hueco, 0)
-    // Si encogiendo las imágenes (hasta el 60 %) cabe todo en esta página, se encogen lo justo. Si ni así cabe, el
-    // presupuesto pasa entero a la página siguiente y las imágenes crecen para llenar la suya.
+    // Con los tamaños sin elegir: si encogiendo las imágenes (hasta el 60 %) cabe todo en esta página, se encogen lo
+    // justo; si ni así cabe, el presupuesto pasa entero a la página siguiente y las imágenes crecen para llenar la suya.
+    // Si se ha elegido el tamaño de alguna, se respeta.
     const cabe = (e: number) => 6 + altoFotos(e) + ALTO_TITULO + altoResto + 10 <= y - ABAJO
     const llena = (e: number) => 6 + altoFotos(e) + 10 <= y - ABAJO
-    const escala = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6].find(cabe) ?? [2, 1.8, 1.6, 1.4, 1.2].find(llena) ?? 1
+    const elegido = fotos.some((f) => f.tamano)
+    const escala = elegido ? 1 : [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6].find(cabe) ?? [2, 1.8, 1.6, 1.4, 1.2].find(llena) ?? 1
     y -= 6
     for (const fila of filas) {
       const alto = altoFila(fila, escala)
-      const ancho = cols === 1 ? Math.min(ANCHO - 2 * M, anchoCelda * escala) : anchoCelda
       sitio(alto + hueco)
-      fila.imgs.forEach((img, j) => {
-        // Una última fila incompleta va centrada.
-        const x = cols === 1 ? (ANCHO - ancho) / 2 : M + ((cols - fila.imgs.length) / 2 + j) * (anchoCelda + hueco)
+      // Una fila que no llena el ancho va centrada.
+      const anchoFila = fila.celdas.reduce((s, c) => s + anchoDe(c.fraccion) + hueco, -hueco)
+      let x = M + (anchoUtil - anchoFila) / 2
+      for (const celda of fila.celdas) {
+        const img = fotos[celda.indice].img
+        const ancho = anchoDe(celda.fraccion)
         const t = encajar(img, ancho - 2 * marco, alto - 2 * marco)
         // El marco se ajusta a la imagen y queda centrado en su sitio de la fila.
         const anchoMarco = t.width + 2 * marco
@@ -226,7 +251,8 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
         const yMarco = y - alto + (alto - altoMarco) / 2
         p.drawRectangle({ x: xMarco, y: yMarco, width: anchoMarco, height: altoMarco, color: c.fondo, borderColor: c.marca, borderWidth: 0.8 })
         p.drawImage(img, { x: xMarco + marco, y: yMarco + marco, ...t })
-      })
+        x += ancho + hueco
+      }
       y -= alto + hueco
     }
     // El presupuesto va entero en una página si cabe en una: no se parte entre la de las imágenes y la siguiente.

@@ -1,17 +1,17 @@
 // Ahèrs › Presupuestos y facturas de Pretzhet (decisión 0043). Página «?ver=facturas»: lista, datos del emisor y editor.
 // Se puede abrir con «&nuevo=presupuesto|factura&de=<id del encargo>» para empezar desde un encargo.
 import clsx from 'clsx'
-import { FileText, ImagePlus, Plus, Receipt, Share, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileText, ImagePlus, Plus, Receipt, Share, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Campo, Grupo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
-import type { ClienteDocumento, ClienteRegistrado, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TipoDocumento } from '../data/types'
+import type { ClienteDocumento, ClienteRegistrado, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TamanoImagen, TipoDocumento } from '../data/types'
 import { calcularTotales, clientesConocidos, clientesRegistrados, documentoNuevo, documentosDe, documentosDeCliente, emisorCompleto, emisorDe, emisorVacio, facturaDePresupuesto, imagenesDe, marcaDe, nombreArchivo, numeroRepetido, registrarCliente } from '../lib/facturacion'
 import { nombreLengua, textosDe, useI18n, type Lang } from '../lib/i18n'
 import { prepararLogo } from '../lib/logos'
-import { COLOR_MARCA, compartirPdf, generarPdfDocumento, type TextosPdf } from '../lib/pdfFactura'
+import { COLOR_MARCA, compartirPdf, generarPdfDocumento, repartirFilas, type TextosPdf } from '../lib/pdfFactura'
 
 const eur = (n: number, lang: string) => n.toLocaleString(lang === 'oc' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' })
 const IVAS = [21, 10, 4, 0]
@@ -24,7 +24,7 @@ function useCompartir(onFaltaEmisor: () => void) {
   const { facturacion } = useStore()
   const [ocupado, setOcupado] = useState(false)
   /** `imagenes`: las del editor abierto (aún sin guardar); si no, las guardadas. */
-  const compartir = async (doc: DocumentoVenta, imagenes?: string[]) => {
+  const compartir = async (doc: DocumentoVenta, imagenes?: Pick<ImagenDocumento, 'datos' | 'tamano'>[]) => {
     const emisor = emisorDe(facturacion)
     if (!emisor || !emisorCompleto(emisor)) {
       alert(t.fcFaltaEmisor)
@@ -34,7 +34,7 @@ function useCompartir(onFaltaEmisor: () => void) {
     // El PDF va en la lengua del documento, que puede no ser la de la app.
     const lengua = doc.lengua ?? lang
     const x = textosDe(lengua)
-    const fotos = doc.tipo === 'presupuesto' ? imagenes ?? imagenesDe(facturacion, doc.id).map((i) => i.datos) : []
+    const fotos = doc.tipo === 'presupuesto' ? imagenes ?? imagenesDe(facturacion, doc.id) : []
     const titulo = doc.tipo === 'factura' ? x.fcFactura : fotos.length ? x.fcPropuesta : x.fcPresupuesto
     const textos: TextosPdf = {
       titulo: doc.tipo === 'factura' ? x.fcFactura : x.fcPresupuesto, propuesta: x.fcPropuesta, presupuesto: x.fcPresupuesto,
@@ -261,7 +261,7 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
   return (
     <Hoja titulo={titulo} onClose={onClose} onGuardar={() => { guardar(); onClose() }} puedeGuardar={Boolean(d.numero.trim()) && !repetido}
       pie={<>
-        <button type="button" disabled={ocupado || repetido || !d.numero.trim()} onClick={() => { const x = guardar(); void compartir(x, imagenes.map((i) => i.datos)) }}
+        <button type="button" disabled={ocupado || repetido || !d.numero.trim()} onClick={() => { const x = guardar(); void compartir(x, imagenes) }}
           className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 font-semibold text-(--mp-acento) hover:bg-bg disabled:opacity-40">
           <Share size={17} aria-hidden /> {ocupado ? t.fcGenerando : t.fcPdf}
         </button>
@@ -337,19 +337,11 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
           <div>
             <p className="text-xs font-semibold uppercase text-muted">{t.fcImagenes}</p>
             <p className="mb-2 text-xs text-muted">{t.fcImagenesAyuda}</p>
-            <div className="grid grid-cols-3 gap-2">
-              {imagenes.map((img) => (
-                <div key={img.id} className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-bg">
-                  <img src={img.datos} alt="" className="size-full object-cover" />
-                  <button type="button" onClick={() => setImagenes((xs) => xs.filter((x) => x.id !== img.id))} aria-label={t.fcQuitarImagen} title={t.fcQuitarImagen}
-                    className="absolute top-1 right-1 grid size-8 place-items-center rounded-full bg-ink/70 text-white"><X size={16} aria-hidden /></button>
-                </div>
-              ))}
-              <label className="grid aspect-square cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-line text-center text-xs font-semibold text-muted">
-                <span><ImagePlus size={24} className="mx-auto mb-1 text-(--mp-acento)" aria-hidden />{t.fcAnadirImagenes}</span>
-                <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void anadirImagenes(e.target.files); e.target.value = '' }} />
-              </label>
-            </div>
+            <ImagenesPropuesta imagenes={imagenes} onCambiar={setImagenes} />
+            <label className="mt-2 flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-sm font-semibold text-muted">
+              <ImagePlus size={20} className="text-(--mp-acento)" aria-hidden />{t.fcAnadirImagenes}
+              <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void anadirImagenes(e.target.files); e.target.value = '' }} />
+            </label>
           </div>
         )}
 
@@ -653,5 +645,79 @@ function EditorCliente({ inicial, onClose, onDocumento, onAbrir }: {
         )}
       </div>
     </Hoja>
+  )
+}
+
+const TAMANOS: (TamanoImagen | undefined)[] = [undefined, 'pequena', 'mediana', 'grande']
+const ALTO_VISTA: Record<TamanoImagen | 'auto', string> = { auto: 'max-h-40', pequena: 'max-h-32', mediana: 'max-h-44', grande: 'max-h-64' }
+
+/**
+ * Las imágenes de la propuesta tal como irán en el PDF (mismas filas y anchos). Al tocar una se elige su tamaño
+ * (un tercio, la mitad, todo el ancho o automático), se cambia de orden o se quita.
+ */
+function ImagenesPropuesta({ imagenes, onCambiar }: { imagenes: ImagenDocumento[]; onCambiar: (xs: ImagenDocumento[]) => void }) {
+  const { t } = useI18n()
+  const [elegida, setElegida] = useState<string>()
+  const i = imagenes.findIndex((x) => x.id === elegida)
+  const actual = imagenes[i]
+  const mover = (paso: number) => {
+    const xs = [...imagenes]
+    ;[xs[i], xs[i + paso]] = [xs[i + paso], xs[i]]
+    onCambiar(xs)
+  }
+  const nombreTamano = (x?: TamanoImagen) => (x === 'pequena' ? t.fcTamPequena : x === 'mediana' ? t.fcTamMediana : x === 'grande' ? t.fcTamGrande : t.fcTamAuto)
+  if (!imagenes.length) return null
+  return (
+    <div className="space-y-2">
+      <div className="space-y-2 rounded-2xl border border-line bg-white p-2">
+        {repartirFilas(imagenes.map((x) => x.tamano)).map((fila) => (
+          <div key={fila.map((c) => imagenes[c.indice].id).join()} className="flex items-center justify-center gap-2">
+            {fila.map(({ indice, fraccion }) => {
+              const img = imagenes[indice]
+              return (
+                <button key={img.id} type="button" onClick={() => setElegida(elegida === img.id ? undefined : img.id)} aria-pressed={elegida === img.id}
+                  aria-label={`${indice + 1} · ${nombreTamano(img.tamano)}`} style={{ width: `calc(${fraccion} * (100% + 0.5rem) - 0.5rem)` }}
+                  className={clsx('relative grid place-items-center rounded-xl border-2 bg-bg p-0.5', elegida === img.id ? 'border-(--mp-acento)' : 'border-transparent')}>
+                  <img src={img.datos} alt="" className={clsx('w-full rounded-lg object-contain', ALTO_VISTA[img.tamano ?? 'auto'])} />
+                  {img.tamano && <span className="absolute bottom-1 left-1 rounded-full bg-ink/75 px-1.5 text-[10px] font-semibold text-white">{nombreTamano(img.tamano)}</span>}
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+      {actual ? (
+        <div className="space-y-2 rounded-2xl border border-(--mp-acento)/40 bg-(--mp-acento)/[0.06] p-2.5">
+          <Grupo label={t.fcTamano}>
+            <div className="flex gap-1">
+              {TAMANOS.map((x) => (
+                <button key={x ?? 'auto'} type="button" aria-pressed={actual.tamano === x}
+                  onClick={() => onCambiar(imagenes.map((y) => (y.id === actual.id ? { ...y, tamano: x } : y)))}
+                  className={clsx('h-10 flex-1 rounded-xl border text-sm font-semibold', actual.tamano === x ? 'border-ink bg-ink text-white' : 'border-line bg-surface')}>
+                  {nombreTamano(x)}
+                </button>
+              ))}
+            </div>
+          </Grupo>
+          <p className="text-xs text-muted">{t.fcTamanoAyuda}</p>
+          <div className="flex gap-1">
+            <button type="button" disabled={i === 0} onClick={() => mover(-1)}
+              className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-line bg-surface text-sm font-semibold disabled:opacity-40">
+              <ArrowLeft size={16} aria-hidden /> {t.fcAntes}
+            </button>
+            <button type="button" disabled={i === imagenes.length - 1} onClick={() => mover(1)}
+              className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-line bg-surface text-sm font-semibold disabled:opacity-40">
+              {t.fcDespues} <ArrowRight size={16} aria-hidden />
+            </button>
+            <button type="button" onClick={() => { onCambiar(imagenes.filter((y) => y.id !== actual.id)); setElegida(undefined) }}
+              className="flex h-10 items-center justify-center gap-1 rounded-xl px-3 text-sm font-semibold text-danger hover:bg-danger-soft">
+              <Trash2 size={16} aria-hidden /> {t.fcQuitarImagen}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="text-xs text-muted">{t.fcTocaImagen}</p>
+      )}
+    </div>
   )
 }

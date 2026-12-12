@@ -219,6 +219,9 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
   también se sugieren en el campo «Cliente» de los encargos de Pretzhet. En la propuesta de proyecto las imágenes se
   ajustan al A4: de dos o de tres por fila según cuántas haya, con el marco ajustado a cada una; si encogiéndolas cabe
   todo en una página, se encogen, y si no, el presupuesto pasa entero a la siguiente y las imágenes llenan la suya.
+  En el editor, las imágenes se ven como irán en el PDF; al tocar una se elige su tamaño (Auto, Pequeña = un tercio
+  del ancho, Mediana = la mitad, Grande = todo el ancho), se cambia de orden («Antes», «Después») o se quita. Si se
+  elige el tamaño de alguna, se respeta y ya no se encogen ni agrandan solas (decisión 0045).
 - Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda de TUTOR-ia.
 - Avisos en el iPhone con la app cerrada (en Ahèrs, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
   desactivar en cada aparato. Avisan los encargos el día de entrega (a su hora o a las 9:00) y las tareas del cole con fecha y hora. El aviso no lleva el texto.
