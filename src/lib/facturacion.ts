@@ -1,5 +1,5 @@
 // Ahèrs › Pretzhet: cálculos de presupuestos y facturas (decisión 0043). Todo en céntimos para no arrastrar decimales.
-import { esDocumentoVenta, esEmisor, totalPasos, type ClienteDocumento, type DatosEmisor, type DocumentoVenta, type FilaFacturacion, type ImagenDocumento, type LineaDocumento, type MarcaEmisor, type Quehacer, type TipoDocumento } from '../data/types'
+import { esCliente, esDocumentoVenta, esEmisor, totalPasos, type ClienteDocumento, type ClienteRegistrado, type DatosEmisor, type DocumentoVenta, type FilaFacturacion, type ImagenDocumento, type LineaDocumento, type MarcaEmisor, type Quehacer, type TipoDocumento } from '../data/types'
 
 const cent = (n: number) => Math.round(n * 100)
 
@@ -61,15 +61,53 @@ export const imagenesDe = (filas: FilaFacturacion[], documentoId: string) =>
   filas.filter((f): f is ImagenDocumento => f.tipo === 'imagen' && f.documentoId === documentoId).sort((a, b) => a.orden - b.orden)
 export const emisorDe = (filas: FilaFacturacion[]) => filas.find(esEmisor)
 
-/** Últimos datos usados con cada cliente (por nombre), para no tener que escribirlos otra vez. */
-export function clientesConocidos(docs: DocumentoVenta[]): ClienteDocumento[] {
+const clave = (nombre: string) => nombre.trim().toLocaleLowerCase()
+
+/** Clientes registrados, por nombre. */
+export const clientesRegistrados = (filas: FilaFacturacion[]) =>
+  filas.filter(esCliente).sort((a, b) => a.nombre.localeCompare(b.nombre))
+
+/** Datos de un cliente registrado para copiarlos en un documento. */
+export const datosParaDocumento = (c: ClienteRegistrado): ClienteDocumento =>
+  ({ id: c.id, nombre: c.nombre, nif: c.nif, direccion: c.direccion, email: c.email })
+
+/**
+ * Clientes para elegir: los registrados y, de los que aún no lo están, los últimos datos usados en un documento
+ * (los de antes del registro de clientes), para no tener que escribirlos otra vez.
+ */
+export function clientesConocidos(filas: FilaFacturacion[]): ClienteDocumento[] {
   const porNombre = new Map<string, ClienteDocumento>()
-  for (const d of [...docs].sort((a, b) => a.creado.localeCompare(b.creado))) {
+  for (const d of documentosDe(filas).sort((a, b) => a.creado.localeCompare(b.creado))) {
     const nombre = d.cliente.nombre.trim()
-    if (nombre) porNombre.set(nombre.toLocaleLowerCase(), { ...porNombre.get(nombre.toLocaleLowerCase()), ...d.cliente, nombre })
+    if (nombre) porNombre.set(clave(nombre), { ...porNombre.get(clave(nombre)), ...d.cliente, id: undefined, nombre })
   }
+  for (const c of clientesRegistrados(filas)) porNombre.set(clave(c.nombre), datosParaDocumento(c))
   return [...porNombre.values()].sort((a, b) => a.nombre.localeCompare(b.nombre))
 }
+
+/** El cliente registrado de un documento: por su id o, si no lo tiene, por el nombre. */
+export const registradoDe = (filas: FilaFacturacion[], c: ClienteDocumento) => {
+  const registrados = clientesRegistrados(filas)
+  return registrados.find((r) => r.id === c.id) ?? (c.nombre.trim() ? registrados.find((r) => clave(r.nombre) === clave(c.nombre)) : undefined)
+}
+
+/**
+ * Al guardar un documento, su cliente queda registrado: si es nuevo se crea y, si ya estaba, se completan sus datos
+ * con los del documento. Devuelve la fila que hay que guardar (o nada si no cambia) y el cliente con su id.
+ */
+export function registrarCliente(filas: FilaFacturacion[], c: ClienteDocumento): { fila?: ClienteRegistrado; cliente: ClienteDocumento } {
+  const nombre = c.nombre.trim()
+  if (!nombre) return { cliente: c }
+  const previo = registradoDe(filas, c)
+  const datos = { nombre, nif: c.nif || previo?.nif, direccion: c.direccion || previo?.direccion, email: c.email || previo?.email }
+  const fila: ClienteRegistrado = { ...previo, id: previo?.id ?? crypto.randomUUID(), tipo: 'cliente', ...datos }
+  const igual = previo && (['nombre', 'nif', 'direccion', 'email'] as const).every((k) => (previo[k] ?? '') === (fila[k] ?? ''))
+  return { fila: igual ? undefined : fila, cliente: { ...c, id: fila.id, nombre } }
+}
+
+/** Documentos de un cliente registrado (por id o, los de antes, por nombre). */
+export const documentosDeCliente = (filas: FilaFacturacion[], c: ClienteRegistrado) =>
+  documentosDe(filas).filter((d) => d.cliente.id === c.id || (!d.cliente.id && clave(d.cliente.nombre) === clave(c.nombre)))
 
 const hoyLocal = () => {
   const d = new Date()
@@ -82,7 +120,7 @@ const masDias = (fecha: string, dias: number) => {
 }
 
 /** Documento nuevo, vacío o a partir de un encargo de Pretzhet (sus cosas con precio, o el título y el precio). */
-export function documentoNuevo(tipo: TipoDocumento, filas: FilaFacturacion[], q?: Quehacer, fecha = hoyLocal(), lengua: 'oc' | 'es' = 'es'): DocumentoVenta {
+export function documentoNuevo(tipo: TipoDocumento, filas: FilaFacturacion[], q?: Quehacer, fecha = hoyLocal(), lengua: 'oc' | 'es' = 'es', paraCliente?: ClienteRegistrado): DocumentoVenta {
   const docs = documentosDe(filas)
   const emisor = emisorDe(filas)
   const conPrecio = q?.pasos?.filter((p) => p.precio !== undefined) ?? []
@@ -90,14 +128,14 @@ export function documentoNuevo(tipo: TipoDocumento, filas: FilaFacturacion[], q?
   const lineas: LineaDocumento[] = usarPasos
     ? conPrecio.map((p) => ({ id: crypto.randomUUID(), concepto: p.texto, cantidad: p.cantidad ?? 1, precio: p.precio! }))
     : q ? [{ id: crypto.randomUUID(), concepto: q.titulo, cantidad: 1, precio: q.precio ?? 0 }] : []
-  const marcaId = marcaParaCliente(docs, emisor, q?.cliente)
-  const conocido = q?.cliente && clientesConocidos(docs).find((c) => c.nombre.toLocaleLowerCase() === q.cliente!.trim().toLocaleLowerCase())
+  const marcaId = marcaParaCliente(docs, emisor, paraCliente?.nombre ?? q?.cliente)
+  const conocido = q?.cliente && clientesConocidos(filas).find((c) => clave(c.nombre) === clave(q.cliente!))
   return {
     id: crypto.randomUUID(),
     tipo,
     numero: siguienteNumero(docs, tipo, fecha),
     fecha,
-    cliente: conocido || { nombre: q?.cliente?.trim() ?? '' },
+    cliente: paraCliente ? datosParaDocumento(paraCliente) : conocido || { nombre: q?.cliente?.trim() ?? '' },
     lineas: lineas.length ? lineas : [{ id: crypto.randomUUID(), concepto: '', cantidad: 1, precio: 0 }],
     iva: emisor?.iva ?? 21,
     ...(emisor?.irpf && { irpf: emisor.irpf }),

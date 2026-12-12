@@ -213,6 +213,12 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
   ese cliente), nombre, NIF, dirección, contacto, IBAN, texto al pie, despedida, firma y valores por defecto. El PDF (A4,
   con el logo y el color de la marca) se hace en el aparato y se comparte (WhatsApp, Mail…) o se descarga. Solo en Ahèrs,
   cifrado y sincronizado entre sus aparatos.
+  **Clientes** (decisión 0044): pestaña «Clientes» con su ficha (nombre, NIF, teléfono, correo, dirección y notas), sus
+  presupuestos y facturas, lo facturado y atajos para hacerle un presupuesto o una factura. Al guardar un documento su
+  cliente queda registrado (o se completan sus datos), y al escribir el nombre de uno conocido se rellenan sus datos;
+  también se sugieren en el campo «Cliente» de los encargos de Pretzhet. En la propuesta de proyecto las imágenes se
+  ajustan al A4: de dos o de tres por fila según cuántas haya, con el marco ajustado a cada una; si encogiéndolas cabe
+  todo en una página, se encogen, y si no, el presupuesto pasa entero a la siguiente y las imágenes llenan la suya.
 - Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda de TUTOR-ia.
 - Avisos en el iPhone con la app cerrada (en Ahèrs, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
   desactivar en cada aparato. Avisan los encargos el día de entrega (a su hora o a las 9:00) y las tareas del cole con fecha y hora. El aviso no lleva el texto.

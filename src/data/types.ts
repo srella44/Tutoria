@@ -407,6 +407,8 @@ export interface LineaDocumento {
   precio: number
 }
 export interface ClienteDocumento {
+  /** Cliente registrado del que salen estos datos (los del documento son una copia: no cambian si se edita el cliente). */
+  id?: Id
   nombre: string
   nif?: string
   direccion?: string
@@ -489,6 +491,18 @@ export interface ImagenDocumento {
   datos: string
   orden: number
 }
-export type FilaFacturacion = DocumentoVenta | DatosEmisor | ImagenDocumento
+/** Cliente registrado: sus datos se rellenan solos en los presupuestos y facturas. */
+export interface ClienteRegistrado {
+  id: Id
+  tipo: 'cliente'
+  nombre: string
+  nif?: string
+  direccion?: string
+  email?: string
+  telefono?: string
+  notas?: string
+}
+export type FilaFacturacion = DocumentoVenta | DatosEmisor | ImagenDocumento | ClienteRegistrado
+export const esCliente = (f: FilaFacturacion): f is ClienteRegistrado => f.tipo === 'cliente'
 export const esEmisor = (f: FilaFacturacion): f is DatosEmisor => f.tipo === 'emisor'
 export const esDocumentoVenta = (f: FilaFacturacion): f is DocumentoVenta => f.tipo === 'presupuesto' || f.tipo === 'factura'

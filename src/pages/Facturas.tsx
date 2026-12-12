@@ -1,14 +1,14 @@
 // Ahèrs › Presupuestos y facturas de Pretzhet (decisión 0043). Página «?ver=facturas»: lista, datos del emisor y editor.
 // Se puede abrir con «&nuevo=presupuesto|factura&de=<id del encargo>» para empezar desde un encargo.
 import clsx from 'clsx'
-import { ImagePlus, Plus, Receipt, Share, Trash2, X } from 'lucide-react'
+import { FileText, ImagePlus, Plus, Receipt, Share, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Campo, Grupo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
-import type { ClienteDocumento, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TipoDocumento } from '../data/types'
-import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, emisorCompleto, emisorDe, emisorVacio, facturaDePresupuesto, imagenesDe, marcaDe, nombreArchivo, numeroRepetido } from '../lib/facturacion'
+import type { ClienteDocumento, ClienteRegistrado, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TipoDocumento } from '../data/types'
+import { calcularTotales, clientesConocidos, clientesRegistrados, documentoNuevo, documentosDe, documentosDeCliente, emisorCompleto, emisorDe, emisorVacio, facturaDePresupuesto, imagenesDe, marcaDe, nombreArchivo, numeroRepetido, registrarCliente } from '../lib/facturacion'
 import { nombreLengua, textosDe, useI18n, type Lang } from '../lib/i18n'
 import { prepararLogo } from '../lib/logos'
 import { COLOR_MARCA, compartirPdf, generarPdfDocumento, type TextosPdf } from '../lib/pdfFactura'
@@ -66,8 +66,11 @@ export function Facturas() {
     if (nuevo !== 'presupuesto' && nuevo !== 'factura') return undefined
     return documentoNuevo(nuevo, facturacion, quehaceres.find((q) => q.id === params.get('de')), undefined, lang)
   })
-  const [tipo, setTipo] = useState<TipoDocumento>(editando?.tipo ?? 'factura')
+  const [vista, setVista] = useState<TipoDocumento | 'clientes'>(editando?.tipo ?? 'factura')
   const [editandoEmisor, setEditandoEmisor] = useState(false)
+  const [editandoCliente, setEditandoCliente] = useState<ClienteRegistrado>()
+  const clientes = clientesRegistrados(facturacion)
+  const nuevoCliente = (): ClienteRegistrado => ({ id: crypto.randomUUID(), tipo: 'cliente', nombre: '' })
   const { compartir, ocupado } = useCompartir(() => setEditandoEmisor(true))
   useEffect(() => {
     // pdf-lib se carga ya, para que al compartir el iPhone no pierda el toque del dedo esperando.
@@ -79,7 +82,7 @@ export function Facturas() {
     setParams(p, { replace: true })
   }, [params, setParams])
 
-  const lista = docs.filter((d) => d.tipo === tipo).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numero.localeCompare(a.numero))
+  const lista = docs.filter((d) => d.tipo === vista).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numero.localeCompare(a.numero))
   const anyos = [...new Set(lista.map((d) => d.fecha.slice(0, 4)))]
   const facturados = new Set(docs.map((d) => d.presupuestoId).filter(Boolean))
 
@@ -98,22 +101,53 @@ export function Facturas() {
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex min-w-60 flex-1 gap-1 rounded-full bg-ink/[0.05] p-1" role="tablist">
-            {(['factura', 'presupuesto'] as TipoDocumento[]).map((x) => (
-              <button key={x} role="tab" aria-selected={tipo === x} onClick={() => setTipo(x)}
-                className={clsx('min-h-10 flex-1 rounded-full text-sm font-semibold', tipo === x ? 'bg-ink text-white' : 'text-muted')}>
-                {x === 'factura' ? t.fcFacturas : t.fcPresupuestos} <span className="opacity-70">{docs.filter((d) => d.tipo === x).length}</span>
+          <div className="flex min-w-72 flex-1 gap-1 rounded-full bg-ink/[0.05] p-1" role="tablist">
+            {(['factura', 'presupuesto', 'clientes'] as const).map((x) => (
+              <button key={x} role="tab" aria-selected={vista === x} onClick={() => setVista(x)}
+                className={clsx('min-h-10 flex-1 rounded-full px-1 text-sm font-semibold', vista === x ? 'bg-ink text-white' : 'text-muted')}>
+                {x === 'factura' ? t.fcFacturas : x === 'presupuesto' ? t.fcPresupuestos : t.fcClientes}{' '}
+                <span className="opacity-70">{x === 'clientes' ? clientes.length : docs.filter((d) => d.tipo === x).length}</span>
               </button>
             ))}
           </div>
-          <button onClick={() => setEditando(documentoNuevo(tipo, facturacion, undefined, undefined, lang))}
+          <button onClick={() => (vista === 'clientes' ? setEditandoCliente(nuevoCliente()) : setEditando(documentoNuevo(vista, facturacion, undefined, undefined, lang)))}
             className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-(--mp-acento) px-4 font-semibold text-white sm:flex-none">
-            <Plus size={18} aria-hidden />{tipo === 'factura' ? t.fcNuevaFactura : t.fcNuevoPresupuesto}
+            <Plus size={18} aria-hidden />{vista === 'factura' ? t.fcNuevaFactura : vista === 'presupuesto' ? t.fcNuevoPresupuesto : t.fcNuevoCliente}
           </button>
         </div>
 
-        {lista.length === 0 && <p className="rounded-3xl border border-dashed border-line p-6 text-center text-sm text-muted">{t.fcVacio}</p>}
-        {anyos.map((anyo) => (
+        {vista === 'clientes' && (clientes.length === 0
+          ? <p className="rounded-3xl border border-dashed border-line p-6 text-center text-sm text-muted">{t.fcSinClientes}</p>
+          : (
+            <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+              {clientes.map((c) => {
+                const suyos = documentosDeCliente(facturacion, c)
+                const facturado = suyos.filter((d) => d.tipo === 'factura').reduce((s, d) => s + calcularTotales(d).total, 0)
+                return (
+                  <li key={c.id}>
+                    <button onClick={() => setEditandoCliente(c)} className="flex w-full items-center gap-3 px-3.5 py-3 text-left">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-(--mp-acento)/12 font-bold text-(--mp-acento)" aria-hidden>
+                        {c.nombre.trim().charAt(0).toLocaleUpperCase() || '?'}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{c.nombre || '—'}</span>
+                        <span className="block truncate text-sm text-muted">{[c.nif, c.telefono, c.email].filter(Boolean).join(' · ') || t.fcSinDatosCliente}</span>
+                      </span>
+                      {suyos.length > 0 && (
+                        <span className="shrink-0 text-right text-sm tabular-nums">
+                          {facturado > 0 && <span className="block font-semibold">{eur(facturado, lang)}</span>}
+                          <span className="block text-muted"><FileText size={13} className="inline align-[-2px]" aria-hidden /> {suyos.length}</span>
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          ))}
+
+        {vista !== 'clientes' && lista.length === 0 && <p className="rounded-3xl border border-dashed border-line p-6 text-center text-sm text-muted">{t.fcVacio}</p>}
+        {vista !== 'clientes' && anyos.map((anyo) => (
           <section key={anyo}>
             <h2 className="px-1 pb-1.5 text-sm font-semibold text-muted">{anyo}</h2>
             <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
@@ -142,8 +176,11 @@ export function Facturas() {
         <p className="px-1 text-xs text-muted">{t.fcVerifactu}</p>
       </div>
 
-      {editando && <EditorDocumento key={editando.id} inicial={editando} onClose={() => setEditando(undefined)} onAbrir={(d) => { setTipo(d.tipo); setEditando(d) }}
+      {editando && <EditorDocumento key={editando.id} inicial={editando} onClose={() => setEditando(undefined)} onAbrir={(d) => { setVista(d.tipo); setEditando(d) }}
         onFaltaEmisor={() => setEditandoEmisor(true)} />}
+      {editandoCliente && <EditorCliente key={editandoCliente.id} inicial={editandoCliente} onClose={() => setEditandoCliente(undefined)}
+        onDocumento={(tipo, c) => { setEditandoCliente(undefined); setVista(tipo); setEditando(documentoNuevo(tipo, facturacion, undefined, undefined, lang, c)) }}
+        onAbrir={(d) => { setEditandoCliente(undefined); setVista(d.tipo); setEditando(d) }} />}
       {editandoEmisor && <EditorEmisor inicial={emisor ?? emisorVacio(lang)} onClose={() => setEditandoEmisor(false)} />}
     </>
   )
@@ -183,7 +220,7 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
   const cambiar = (c: Partial<DocumentoVenta>) => setD((x) => ({ ...x, ...c }))
   const cambiarCliente = (c: Partial<ClienteDocumento>) => setD((x) => ({ ...x, cliente: { ...x.cliente, ...c } }))
   const cambiarLinea = (id: string, c: Partial<LineaDocumento>) => setD((x) => ({ ...x, lineas: x.lineas.map((l) => (l.id === id ? { ...l, ...c } : l)) }))
-  const conocidos = clientesConocidos(docs)
+  const conocidos = clientesConocidos(facturacion)
   const repetido = numeroRepetido(docs, d)
   const tot = calcularTotales(d)
   const encargo = d.quehacerId ? quehaceres.find((q) => q.id === d.quehacerId) : undefined
@@ -192,13 +229,17 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
   const limpio = (): DocumentoVenta => ({
     ...d,
     numero: d.numero.trim(),
-    cliente: { nombre: d.cliente.nombre.trim(), nif: vacio(d.cliente.nif)?.toUpperCase(), direccion: vacio(d.cliente.direccion), email: vacio(d.cliente.email) },
+    cliente: { id: d.cliente.id, nombre: d.cliente.nombre.trim(), nif: vacio(d.cliente.nif)?.toUpperCase(), direccion: vacio(d.cliente.direccion), email: vacio(d.cliente.email) },
     lineas: d.lineas.filter((l) => l.concepto.trim() || l.precio).map((l) => ({ ...l, concepto: l.concepto.trim() })),
     notas: d.notas?.trim() || undefined,
     asunto: d.asunto?.trim() || undefined,
   })
   const guardar = () => {
-    const x = limpio()
+    // El cliente queda registrado (o se completan sus datos) y el documento guarda su id.
+    const { fila, cliente } = registrarCliente(facturacion, limpio().cliente)
+    if (fila) guardarFacturacion(fila)
+    const x = { ...limpio(), cliente }
+    setD(x)
     guardarFacturacion(x)
     // Imágenes del diseño: una fila cada una; las quitadas se borran.
     imagenes.forEach((img, orden) => guardarFacturacion({ ...img, orden }))
@@ -279,10 +320,12 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
             <input list="clientes-facturacion" value={d.cliente.nombre} className={claseInput}
               onChange={(e) => {
                 const c = conocidos.find((x) => x.nombre.toLocaleLowerCase() === e.target.value.trim().toLocaleLowerCase())
-                setD((x) => ({ ...x, cliente: c && !x.cliente.nif && !x.cliente.direccion ? { ...c, nombre: e.target.value } : { ...x.cliente, nombre: e.target.value } }))
+                // Al elegir un cliente conocido se rellenan sus datos; si se escribe otro nombre, deja de ser ese cliente.
+                setD((x) => ({ ...x, cliente: c ? { ...c, nombre: e.target.value } : { ...x.cliente, id: undefined, nombre: e.target.value } }))
               }} />
             <datalist id="clientes-facturacion">{conocidos.map((c) => <option key={c.nombre} value={c.nombre} />)}</datalist>
-          </Campo></div>
+          </Campo>
+          <p className="mt-1 text-xs text-muted">{t.fcClienteAyuda}</p></div>
           <Campo label={t.fcNif}><input value={d.cliente.nif ?? ''} onChange={(e) => cambiarCliente({ nif: e.target.value })} autoCapitalize="characters" className={claseInput} /></Campo>
           <Campo label={t.fcEmail}><input type="email" value={d.cliente.email ?? ''} onChange={(e) => cambiarCliente({ email: e.target.value })} className={claseInput} /></Campo>
           <div className="col-span-2"><Campo label={t.fcDireccion}>
@@ -532,5 +575,83 @@ function EditorMarcas({ marcas, onCambiar }: { marcas: MarcaEmisor[]; onCambiar:
         <input type="file" accept="image/png,image/jpeg" multiple className="sr-only" onChange={(ev) => { void anadir(ev.target.files); ev.target.value = '' }} />
       </label>
     </div>
+  )
+}
+
+/** Ficha de un cliente registrado: sus datos, sus presupuestos y facturas, y atajos para hacerle uno nuevo. */
+function EditorCliente({ inicial, onClose, onDocumento, onAbrir }: {
+  inicial: ClienteRegistrado
+  onClose: () => void
+  onDocumento: (tipo: TipoDocumento, c: ClienteRegistrado) => void
+  onAbrir: (d: DocumentoVenta) => void
+}) {
+  const { t, lang } = useI18n()
+  const { facturacion, guardarFacturacion, borrarFacturacion } = useStore()
+  const [c, setC] = useState(inicial)
+  const existe = clientesRegistrados(facturacion).some((x) => x.id === c.id)
+  const suyos = documentosDeCliente(facturacion, inicial).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numero.localeCompare(a.numero))
+  const cambiar = (x: Partial<ClienteRegistrado>) => setC((y) => ({ ...y, ...x }))
+  const texto = (k: 'nombre' | 'nif' | 'telefono' | 'email') => ({ value: c[k] ?? '', onChange: (e: { target: { value: string } }) => cambiar({ [k]: e.target.value }) })
+  const guardar = () => {
+    const x: ClienteRegistrado = {
+      id: c.id, tipo: 'cliente', nombre: c.nombre.trim(), nif: vacio(c.nif)?.toUpperCase(), direccion: vacio(c.direccion),
+      email: vacio(c.email), telefono: vacio(c.telefono), notas: vacio(c.notas),
+    }
+    guardarFacturacion(x)
+    return x
+  }
+  const valido = Boolean(c.nombre.trim())
+  return (
+    <Hoja titulo={existe ? c.nombre || t.fcCliente : t.fcNuevoCliente} onClose={onClose} onGuardar={() => { guardar(); onClose() }} puedeGuardar={valido}>
+      <div className="mis-pendents space-y-4">
+        <Campo label={t.fcNombreCliente}><input {...texto('nombre')} className={clsx(claseInput, 'font-semibold')} /></Campo>
+        <div className="grid grid-cols-2 gap-3">
+          <Campo label={t.fcNif}><input {...texto('nif')} autoCapitalize="characters" className={claseInput} /></Campo>
+          <Campo label={t.fcTelefono}><input type="tel" {...texto('telefono')} className={claseInput} /></Campo>
+        </div>
+        <Campo label={t.fcEmail}><input type="email" {...texto('email')} className={claseInput} /></Campo>
+        <Campo label={t.fcDireccion}>
+          <textarea value={c.direccion ?? ''} onChange={(e) => cambiar({ direccion: e.target.value })} rows={2} className={claseTextarea} />
+        </Campo>
+        <Campo label={t.fcNotas}>
+          <textarea value={c.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value })} rows={2} className={claseTextarea} />
+        </Campo>
+
+        <div className="grid grid-cols-2 gap-2">
+          {(['presupuesto', 'factura'] as TipoDocumento[]).map((tipo) => (
+            <button key={tipo} type="button" disabled={!valido} onClick={() => onDocumento(tipo, guardar())}
+              className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-2 text-sm font-semibold text-(--mp-acento) disabled:opacity-40">
+              <Plus size={16} aria-hidden /> {tipo === 'presupuesto' ? t.fcPresupuesto : t.fcFactura}
+            </button>
+          ))}
+        </div>
+
+        {suyos.length > 0 && (
+          <div>
+            <p className="mb-1 text-xs font-semibold uppercase text-muted">{t.fcDocumentosCliente}</p>
+            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+              {suyos.map((d) => (
+                <li key={d.id}>
+                  <button type="button" onClick={() => onAbrir(d)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{d.tipo === 'factura' ? t.fcFactura : t.fcPresupuesto} {d.numero}</span>
+                      <span className="block truncate text-xs text-muted">{new Date(`${d.fecha}T12:00`).toLocaleDateString(lang === 'oc' ? 'ca-ES' : 'es-ES')}{d.asunto && ` · ${d.asunto}`}</span>
+                    </span>
+                    <span className="text-sm font-semibold tabular-nums">{eur(calcularTotales(d).total, lang)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {existe && (
+          <button type="button" onClick={() => { if (confirm(t.fcBorrarCliente)) { borrarFacturacion(c.id); onClose() } }}
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-semibold text-danger hover:bg-danger-soft">
+            <Trash2 size={17} aria-hidden /> {t.borrar}
+          </button>
+        )}
+      </div>
+    </Hoja>
   )
 }
