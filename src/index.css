@@ -561,3 +561,9 @@ input::-webkit-datetime-edit {
 @media (prefers-reduced-motion: reduce) {
   .modo-firma *, .modo-firma *::before, .modo-firma *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Mis pendientes (decisión 0032): menta y mandarina, solo en esta pantalla. */
+.mis-pendents {
+  --mp-acento: #ff6f2c;
+  --mp-verde: #13805c;
+}

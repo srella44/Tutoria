@@ -49,14 +49,16 @@ PWA para un solo usuario, en `tutoria.pretzhet.app`, sin cuotas.
 src/
   App.tsx              rutas
   components/          Layout (barra inferior / lateral), Ajustes, QuickCapture, RegistroItem, ui
-  pages/               Inicio (horario, pòst-its, hoy), Agenda (calendario, Apunts y Pendents), Alumnado, AlumnoFicha, Reuniones, Reunion (modo reunión)
+  pages/               MisPendents (Pretzhet, Escòla, Dia a dia; decisión 0032), Inicio (horario, pòst-its, hoy), Agenda (calendario, Apunts y Pendents), Alumnado, AlumnoFicha, Reuniones, Reunion (modo reunión)
   data/types.ts        modelo de datos
   data/demo.ts         alumnado ficticio (fechas relativas a hoy)
   data/store.tsx       estado y ciclo de sincronización
   data/db.ts           IndexedDB (Dexie), cifrado por fila, cola y sincronización
   lib/cripto.ts        llave de datos, PIN, clave de recuperación (AES-GCM, PBKDF2)
   components/Cerradura.tsx  crear PIN, desbloquear, recuperar, unir dispositivo, bloqueo automático
-functions/api/         API de sincronización (Cloudflare Pages Functions + D1)
+functions/api/         API de sincronización y avisos (Cloudflare Pages Functions + D1)
+servidor/webpush.ts    envío de avisos Web Push (lo usan la API y el Worker)
+workers/avisos/        Worker con cron que envía los avisos (decisión 0032)
 migrations/            esquema de D1
   lib/i18n.tsx         textos oc / es
   lib/fechas.ts        utilidades de fecha

@@ -12,6 +12,8 @@
 - [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
 - [x] Pendiente de comprobar: «Desfixar».
 
+- [ ] Validar los textos nuevos de **Es mèns pendents y avisos** (2026-12-12, `mp*` y `avisos*` en `src/lib/i18n.tsx`): «Es mèns pendents», «Escòla», «Dia a dia», las etapas «Demanat», «Dessenhat», «Començat», «Acabat», «Liurat», «Pendent nau», «Qué cau hèr?», «Icona», «Procès», «Passi», «Apondre un pas», «Avís», «Avisi», «Treir er avís», «Prètz de venda», «Còst de material», «Cobrat», «Per cobrar», «Benefici», «Vendes de», «Liurats sense cobrar», «Veir es mesi e er an», «Mercar com hèt», «Veir es acabats», «Tablèr», «en marcha», «As un avís: tòca entà veder-lo.» y los textos de ayuda de los avisos.
+
 Todos los textos en aranés del prototipo son **provisionales** y deben revisarse según la normativa del IEA:
 
 - [x] Etiquetas de interfaz en `src/lib/i18n.tsx` (objeto `oc`), en especial: «Enregistrar» (guardar), «Registre nau», «Donades», «Tipe», «Escríuer», «Trucar», «Neishement», «Pròximes amassades», «Daurir amassada», «Toti», «Inici», «Amassada naua», «Passades», «Pendents», «Ajustaments», «Data», «Ora», «vençut», «Bon dia», «Ahèrs pendents». **Validado por Sergio (27/11/2026) y aplicado.**
@@ -157,3 +159,12 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - Validar «Calendaris que se veden» y «principau» (selector de calendarios de Google en la Agenda).
 
 > Revisión de Sergio del 29/11/2026 aplicada a todos los textos que estaban por validar (ver `docs/glossari-aranes.md`).
+
+## Es mèns pendents y avisos (decisión 0032)
+
+- [ ] Poner en marcha los avisos en Cloudflare (docs/despliegue.md §5): migración `0002_avisos.sql`, claves VAPID,
+      Worker `tutoria-avisos` y probar el aviso de prueba en el iPhone con la app añadida a la pantalla de inicio.
+- [ ] Probar en el iPhone real: activar avisos, aviso de prueba, un pendiente con aviso dentro de 2 minutos y un Ahèr
+      con fecha y hora.
+- [ ] Opcional: importar los pendientes que hubiera en la app aparte «Mis pendientes» (artefacto de Claude), si se usó.
+

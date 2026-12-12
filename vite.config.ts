@@ -42,6 +42,8 @@ export default defineConfig(({ mode }) => {
         // Solo sin conexión se usa la copia guardada. La API nunca se sirve desde la caché.
         workbox: {
           navigateFallback: null,
+          // Avisos de Mis pendientes en el iPhone (decisión 0032).
+          importScripts: ['avisos-sw.js'],
           runtimeCaching: [
             {
               // Ni la API ni las páginas de Cloudflare Access (/cdn-cgi/) pasan por el service worker.

@@ -5,7 +5,7 @@ import { separarPuntos } from '../lib/puntos'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BorradorOficial } from './borradoresOficiales'
 import { activarSync, alCambiarLocal, AUTORIZACIONES_INICIALES, cargarDatos, restaurarDatos, conEjemplo, estadoServidor, idsDemo, datosDemo, datosVacios, estadoSync, leerCandado, reiniciarDatos, sincronizar, sincronizarAhora, type Coleccion, type Datos } from './db'
-import { citaRealizada, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion } from './types'
+import { citaRealizada, ETAPAS, type Etapa, type Quehacer, type Acuerdo, type Aher, type Alumno, type ContactoFamiliar, type CursoEscolar, type FraseFrecuente, type Profesional, type Registro, type SesionHorario, type BorradorActa, type PlantillaOficial, type ActaFirmada, type EstadoAutorizacion, type TipoAutorizacion } from './types'
 
 interface Store {
   /** 'guardado': en IndexedDB · 'memoria': el navegador no deja guardar */
@@ -81,6 +81,12 @@ interface Store {
   guardarActaPropia: (acta: ActaFirmada) => void
   acuerdos: Acuerdo[]
   ahers: Aher[]
+  /** Mis pendientes: encargos de Pretzhet y cosas del día a día (decisión 0032). */
+  quehaceres: Quehacer[]
+  guardarQuehacer: (q: Quehacer) => void
+  borrarQuehacer: (id: string) => void
+  /** Cambia de etapa y anota el momento en el historial. */
+  moverQuehacer: (id: string, etapa: Etapa) => void
   addAher: (texto: string, fecha?: string, detalle?: Pick<Aher, 'responsable' | 'origen' | 'hora' | 'clase' | 'color' | 'alumnoId'>) => void
   toggleAher: (id: string) => void
   toggleCita: (id: string) => void
@@ -439,6 +445,14 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   usePersistir('registros', registros, guardar)
   usePersistir('acuerdos', acuerdosGuardados, guardar)
   usePersistir('ahers', ahers, guardar)
+  const [quehaceres, setQuehaceres] = useState<Quehacer[]>(datos.quehaceres ?? [])
+  usePersistir('quehaceres', quehaceres, guardar)
+  const guardarQuehacer = (q: Quehacer) => setQuehaceres((items) => upsert(items, q))
+  const borrarQuehacer = (id: string) => setQuehaceres((items) => items.filter((q) => q.id !== id))
+  const moverQuehacer = (id: string, etapa: Etapa) => setQuehaceres((items) => items.map((q) => {
+    if (q.id !== id || q.etapa === etapa || !ETAPAS[etapa]) return q
+    return { ...q, etapa, historial: { ...q.historial, [etapa]: new Date().toISOString() } }
+  }))
 
   // App publicada: borra el alumnado de ejemplo que pudiera quedar (también en el servidor y los demás
   // dispositivos, porque los borrados se sincronizan). Las frases de ejemplo se conservan.
@@ -455,6 +469,7 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
     setRegistros(fuera('registros'))
     setAcuerdos(fuera('acuerdos'))
     setAhers(fuera('ahers'))
+    setQuehaceres(fuera('quehaceres'))
     setHorario(fuera('horario'))
     // El curso de ejemplo se conserva como curso vacío (sus grupos ficticios se quitan).
     setCursos((items) => items.map((c) => (demo.cursos.has(c.id) && c.grupos.includes('4t A')
@@ -602,6 +617,10 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         guardarActaPropia,
         acuerdos,
         ahers,
+        quehaceres,
+        guardarQuehacer,
+        borrarQuehacer,
+        moverQuehacer,
         addAher,
         toggleAher,
         toggleCita,
