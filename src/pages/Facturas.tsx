@@ -1,0 +1,534 @@
+// Ahèrs › Presupuestos y facturas de Pretzhet (decisión 0043). Página «?ver=facturas»: lista, datos del emisor y editor.
+// Se puede abrir con «&nuevo=presupuesto|factura&de=<id del encargo>» para empezar desde un encargo.
+import clsx from 'clsx'
+import { ImagePlus, Plus, Receipt, Share, Trash2, X } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Campo, Grupo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
+import { PageHeader } from '../components/ui'
+import { useStore } from '../data/store'
+import type { ClienteDocumento, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TipoDocumento } from '../data/types'
+import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, emisorCompleto, emisorDe, emisorVacio, facturaDePresupuesto, imagenesDe, marcaDe, nombreArchivo, numeroRepetido } from '../lib/facturacion'
+import { nombreLengua, textosDe, useI18n, type Lang } from '../lib/i18n'
+import { prepararLogo } from '../lib/logos'
+import { COLOR_MARCA, compartirPdf, generarPdfDocumento, type TextosPdf } from '../lib/pdfFactura'
+
+const eur = (n: number, lang: string) => n.toLocaleString(lang === 'oc' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' })
+const IVAS = [21, 10, 4, 0]
+const vacio = (s?: string) => s?.trim() || undefined
+const LENGUAS: Lang[] = ['oc', 'es']
+
+/** Hace el PDF y lo comparte; sin datos del emisor, avisa y abre su formulario. */
+function useCompartir(onFaltaEmisor: () => void) {
+  const { t, lang } = useI18n()
+  const { facturacion } = useStore()
+  const [ocupado, setOcupado] = useState(false)
+  /** `imagenes`: las del editor abierto (aún sin guardar); si no, las guardadas. */
+  const compartir = async (doc: DocumentoVenta, imagenes?: string[]) => {
+    const emisor = emisorDe(facturacion)
+    if (!emisor || !emisorCompleto(emisor)) {
+      alert(t.fcFaltaEmisor)
+      onFaltaEmisor()
+      return
+    }
+    // El PDF va en la lengua del documento, que puede no ser la de la app.
+    const lengua = doc.lengua ?? lang
+    const x = textosDe(lengua)
+    const fotos = doc.tipo === 'presupuesto' ? imagenes ?? imagenesDe(facturacion, doc.id).map((i) => i.datos) : []
+    const titulo = doc.tipo === 'factura' ? x.fcFactura : fotos.length ? x.fcPropuesta : x.fcPresupuesto
+    const textos: TextosPdf = {
+      titulo: doc.tipo === 'factura' ? x.fcFactura : x.fcPresupuesto, propuesta: x.fcPropuesta, presupuesto: x.fcPresupuesto,
+      numero: x.fcNumero, fecha: x.fcFecha, validoHasta: x.fcValidoHasta, de: x.fcDe, para: x.fcPara, nif: x.fcNif,
+      concepto: x.fcConcepto, cantidad: x.fcCantidad, precio: x.fcPrecio, importe: x.fcImporte, base: x.fcBase, iva: x.fcIva,
+      irpf: x.fcIrpf, total: x.fcTotal, notas: x.fcNotas, pago: x.fcPago, pagoEn: x.fcPagoEn, dias: x.fcDias,
+      pagina: x.fcPagina, preciosSinIva: x.fcPreciosSinIva,
+    }
+    setOcupado(true)
+    try {
+      const bytes = await generarPdfDocumento(doc, emisor, marcaDe(emisor, doc), fotos, textos, lengua)
+      await compartirPdf(bytes, nombreArchivo(doc, titulo))
+    } finally {
+      setOcupado(false)
+    }
+  }
+  return { compartir, ocupado }
+}
+
+export function Facturas() {
+  const { t, lang } = useI18n()
+  const { facturacion, quehaceres } = useStore()
+  const [params, setParams] = useSearchParams()
+  const docs = documentosDe(facturacion)
+  const emisor = emisorDe(facturacion)
+  // Si se llega desde un encargo, el editor se abre ya con sus datos.
+  const [editando, setEditando] = useState<DocumentoVenta | undefined>(() => {
+    const nuevo = params.get('nuevo')
+    if (nuevo !== 'presupuesto' && nuevo !== 'factura') return undefined
+    return documentoNuevo(nuevo, facturacion, quehaceres.find((q) => q.id === params.get('de')), undefined, lang)
+  })
+  const [tipo, setTipo] = useState<TipoDocumento>(editando?.tipo ?? 'factura')
+  const [editandoEmisor, setEditandoEmisor] = useState(false)
+  const { compartir, ocupado } = useCompartir(() => setEditandoEmisor(true))
+  useEffect(() => {
+    // pdf-lib se carga ya, para que al compartir el iPhone no pierda el toque del dedo esperando.
+    void import('pdf-lib')
+    if (!params.has('nuevo')) return
+    const p = new URLSearchParams(params)
+    p.delete('nuevo')
+    p.delete('de')
+    setParams(p, { replace: true })
+  }, [params, setParams])
+
+  const lista = docs.filter((d) => d.tipo === tipo).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.numero.localeCompare(a.numero))
+  const anyos = [...new Set(lista.map((d) => d.fecha.slice(0, 4)))]
+  const facturados = new Set(docs.map((d) => d.presupuestoId).filter(Boolean))
+
+  return (
+    <>
+      <PageHeader title={t.fcTitulo} />
+      <div className="mis-pendents mx-auto max-w-3xl space-y-4 px-4 py-4">
+        <button onClick={() => setEditandoEmisor(true)}
+          className={clsx('flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left', emisorCompleto(emisor) ? 'border-line bg-surface' : 'border-(--mp-acento) bg-(--mp-acento)/[0.07]')}>
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink/[0.05] text-2xl" aria-hidden>🧾</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold uppercase text-muted">{t.fcEmisor}</span>
+            <span className="block truncate font-semibold">{emisorCompleto(emisor) ? `${emisor!.nombre} · ${emisor!.nif}` : t.fcSinEmisor}</span>
+          </span>
+          <span className="text-sm font-semibold text-accent">{t.fcEditar}</span>
+        </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-60 flex-1 gap-1 rounded-full bg-ink/[0.05] p-1" role="tablist">
+            {(['factura', 'presupuesto'] as TipoDocumento[]).map((x) => (
+              <button key={x} role="tab" aria-selected={tipo === x} onClick={() => setTipo(x)}
+                className={clsx('min-h-10 flex-1 rounded-full text-sm font-semibold', tipo === x ? 'bg-ink text-white' : 'text-muted')}>
+                {x === 'factura' ? t.fcFacturas : t.fcPresupuestos} <span className="opacity-70">{docs.filter((d) => d.tipo === x).length}</span>
+              </button>
+            ))}
+          </div>
+          <button onClick={() => setEditando(documentoNuevo(tipo, facturacion, undefined, undefined, lang))}
+            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-(--mp-acento) px-4 font-semibold text-white sm:flex-none">
+            <Plus size={18} aria-hidden />{tipo === 'factura' ? t.fcNuevaFactura : t.fcNuevoPresupuesto}
+          </button>
+        </div>
+
+        {lista.length === 0 && <p className="rounded-3xl border border-dashed border-line p-6 text-center text-sm text-muted">{t.fcVacio}</p>}
+        {anyos.map((anyo) => (
+          <section key={anyo}>
+            <h2 className="px-1 pb-1.5 text-sm font-semibold text-muted">{anyo}</h2>
+            <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface">
+              {lista.filter((d) => d.fecha.startsWith(anyo)).map((d) => (
+                <li key={d.id} className="flex items-center gap-2 pr-2">
+                  <button onClick={() => setEditando(d)} className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{d.cliente.nombre || '—'}{d.asunto && <span className="font-normal text-muted"> · {d.asunto}</span>}</span>
+                      <span className="block text-sm text-muted tabular-nums">
+                        {d.numero} · {new Date(`${d.fecha}T12:00`).toLocaleDateString(lang === 'oc' ? 'ca-ES' : 'es-ES')}
+                        {facturados.has(d.id) && <span className="ml-1.5 rounded-full bg-(--mp-verde)/12 px-2 py-0.5 text-xs font-semibold text-(--mp-verde)">{t.fcFacturado}</span>}
+                      </span>
+                    </span>
+                    <span className="font-semibold tabular-nums">{eur(calcularTotales(d).total, lang)}</span>
+                  </button>
+                  <button onClick={() => void compartir(d)} disabled={ocupado} aria-label={t.fcPdf} title={t.fcPdf}
+                    className="grid size-10 shrink-0 place-items-center rounded-full text-(--mp-acento) hover:bg-bg disabled:opacity-40">
+                    <Share size={19} aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <p className="px-1 text-xs text-muted">{t.fcVerifactu}</p>
+      </div>
+
+      {editando && <EditorDocumento key={editando.id} inicial={editando} onClose={() => setEditando(undefined)} onAbrir={(d) => { setTipo(d.tipo); setEditando(d) }}
+        onFaltaEmisor={() => setEditandoEmisor(true)} />}
+      {editandoEmisor && <EditorEmisor inicial={emisor ?? emisorVacio(lang)} onClose={() => setEditandoEmisor(false)} />}
+    </>
+  )
+}
+
+/** Número con coma o punto decimal; mientras se escribe se guarda el texto tal cual. */
+function CampoNumero({ valor, onCambiar, className, ...rest }: { valor: number; onCambiar: (n: number) => void; className?: string; 'aria-label'?: string }) {
+  const [texto, setTexto] = useState<string>()
+  const mostrado = texto ?? (Number.isFinite(valor) ? String(valor).replace('.', ',') : '')
+  return (
+    <input inputMode="decimal" value={mostrado} className={className} {...rest}
+      onChange={(e) => {
+        setTexto(e.target.value)
+        const n = Number(e.target.value.replace(',', '.'))
+        if (e.target.value.trim() === '' || Number.isFinite(n)) onCambiar(e.target.value.trim() === '' ? 0 : n)
+      }}
+      onBlur={() => setTexto(undefined)} />
+  )
+}
+
+function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
+  inicial: DocumentoVenta
+  onClose: () => void
+  onAbrir: (d: DocumentoVenta) => void
+  onFaltaEmisor: () => void
+}) {
+  const { t, lang } = useI18n()
+  const { facturacion, quehaceres, guardarFacturacion, borrarFacturacion } = useStore()
+  const docs = documentosDe(facturacion)
+  const existe = docs.some((d) => d.id === inicial.id)
+  const [d, setD] = useState(inicial)
+  const marcas = emisorDe(facturacion)?.marcas ?? []
+  const marcaElegida = marcaDe(emisorDe(facturacion), d)
+  const guardadas = imagenesDe(facturacion, inicial.id)
+  const [imagenes, setImagenes] = useState<ImagenDocumento[]>(guardadas)
+  const { compartir, ocupado } = useCompartir(onFaltaEmisor)
+  const cambiar = (c: Partial<DocumentoVenta>) => setD((x) => ({ ...x, ...c }))
+  const cambiarCliente = (c: Partial<ClienteDocumento>) => setD((x) => ({ ...x, cliente: { ...x.cliente, ...c } }))
+  const cambiarLinea = (id: string, c: Partial<LineaDocumento>) => setD((x) => ({ ...x, lineas: x.lineas.map((l) => (l.id === id ? { ...l, ...c } : l)) }))
+  const conocidos = clientesConocidos(docs)
+  const repetido = numeroRepetido(docs, d)
+  const tot = calcularTotales(d)
+  const encargo = d.quehacerId ? quehaceres.find((q) => q.id === d.quehacerId) : undefined
+  const factura = docs.find((x) => x.presupuestoId === d.id)
+
+  const limpio = (): DocumentoVenta => ({
+    ...d,
+    numero: d.numero.trim(),
+    cliente: { nombre: d.cliente.nombre.trim(), nif: vacio(d.cliente.nif)?.toUpperCase(), direccion: vacio(d.cliente.direccion), email: vacio(d.cliente.email) },
+    lineas: d.lineas.filter((l) => l.concepto.trim() || l.precio).map((l) => ({ ...l, concepto: l.concepto.trim() })),
+    notas: d.notas?.trim() || undefined,
+    asunto: d.asunto?.trim() || undefined,
+  })
+  const guardar = () => {
+    const x = limpio()
+    guardarFacturacion(x)
+    // Imágenes del diseño: una fila cada una; las quitadas se borran.
+    imagenes.forEach((img, orden) => guardarFacturacion({ ...img, orden }))
+    guardadas.filter((g) => !imagenes.some((i) => i.id === g.id)).forEach((g) => borrarFacturacion(g.id))
+    return x
+  }
+  const borrar = () => {
+    guardadas.forEach((g) => borrarFacturacion(g.id))
+    borrarFacturacion(d.id)
+  }
+  const anadirImagenes = async (archivos: FileList | null) => {
+    const nuevas = await Promise.all([...(archivos ?? [])].map(async (f) => ({
+      id: crypto.randomUUID(), tipo: 'imagen' as const, documentoId: d.id, datos: await imagenReducida(f, 1200, 'image/jpeg'), orden: 0,
+    })))
+    setImagenes((xs) => [...xs, ...nuevas])
+  }
+  const titulo = existe ? `${d.tipo === 'factura' ? t.fcFactura : t.fcPresupuesto} ${d.numero}` : d.tipo === 'factura' ? t.fcNuevaFactura : t.fcNuevoPresupuesto
+
+  return (
+    <Hoja titulo={titulo} onClose={onClose} onGuardar={() => { guardar(); onClose() }} puedeGuardar={Boolean(d.numero.trim()) && !repetido}
+      pie={<>
+        <button type="button" disabled={ocupado || repetido || !d.numero.trim()} onClick={() => { const x = guardar(); void compartir(x, imagenes.map((i) => i.datos)) }}
+          className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 font-semibold text-(--mp-acento) hover:bg-bg disabled:opacity-40">
+          <Share size={17} aria-hidden /> {ocupado ? t.fcGenerando : t.fcPdf}
+        </button>
+      </>}>
+      <div className="mis-pendents space-y-4">
+        {(encargo || factura) && (
+          <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted">
+            {encargo && <span>{t.fcEncargo}: <b className="text-ink">{encargo.emoji} {encargo.titulo}</b></span>}
+            {factura && <button type="button" onClick={() => onAbrir(factura)} className="font-semibold text-(--mp-verde) underline">{t.fcFacturado}: {factura.numero}</button>}
+          </p>
+        )}
+        {d.tipo === 'presupuesto' && existe && !factura && (
+          <button type="button" onClick={() => { const p = guardar(); onAbrir(facturaDePresupuesto(p, facturacion)) }}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-(--mp-verde) font-semibold text-white">
+            <Receipt size={18} aria-hidden /> {t.fcHacerFactura}
+          </button>
+        )}
+        {marcas.length > 0 && (
+          <Campo label={t.fcMarca}>
+            <span className="flex items-center gap-3">
+              {marcaElegida?.logo && <img src={marcaElegida.logo} alt="" className="h-11 w-16 shrink-0 object-contain" />}
+              <select value={marcaElegida?.id ?? ''} onChange={(ev) => cambiar({ marcaId: ev.target.value })} className={clsx(claseInput, 'min-w-0 flex-1 font-semibold')}
+                style={{ borderColor: marcaElegida?.color }}>
+                {marcas.map((m) => <option key={m.id} value={m.id}>{m.nombre || '—'}</option>)}
+              </select>
+            </span>
+          </Campo>
+        )}
+        <div className="grid grid-cols-2 gap-3">
+          <Campo label={t.fcNumero}>
+            <input value={d.numero} onChange={(e) => cambiar({ numero: e.target.value })} className={clsx(claseInput, 'font-semibold tabular-nums', repetido && 'border-danger')} />
+          </Campo>
+          <Campo label={t.fcFecha}>
+            <input type="date" value={d.fecha} onChange={(e) => e.target.value && cambiar({ fecha: e.target.value })} className={`${claseInput} min-w-0`} />
+          </Campo>
+          {repetido && <p className="col-span-2 -mt-1 text-sm font-semibold text-danger">{t.fcNumeroRepetido}</p>}
+          {d.tipo === 'presupuesto' ? (
+            <div className="col-span-2"><Campo label={t.fcValidoHasta}>
+              <input type="date" value={d.validoHasta ?? ''} onChange={(e) => cambiar({ validoHasta: e.target.value || undefined })} className={`${claseInput} min-w-0`} />
+            </Campo></div>
+          ) : (
+            <Campo label={t.fcDiasPago}>
+              <CampoNumero valor={d.diasPago ?? 0} onCambiar={(n) => cambiar({ diasPago: Math.round(n) || undefined })} className={clsx(claseInput, 'tabular-nums')} />
+            </Campo>
+          )}
+          <div className={d.tipo === 'presupuesto' ? 'col-span-2' : undefined}>
+            <SelectorLengua valor={d.lengua ?? lang} onCambiar={(lengua) => cambiar({ lengua })} />
+          </div>
+        </div>
+        <Campo label={t.fcAsunto}>
+          <input value={d.asunto ?? ''} onChange={(e) => cambiar({ asunto: e.target.value })} className={clsx(claseInput, 'font-semibold')} />
+        </Campo>
+
+        <fieldset className="grid grid-cols-2 gap-3 rounded-2xl bg-(--mp-acento)/[0.07] p-3">
+          <div className="col-span-2"><Campo label={t.fcCliente}>
+            <input list="clientes-facturacion" value={d.cliente.nombre} className={claseInput}
+              onChange={(e) => {
+                const c = conocidos.find((x) => x.nombre.toLocaleLowerCase() === e.target.value.trim().toLocaleLowerCase())
+                setD((x) => ({ ...x, cliente: c && !x.cliente.nif && !x.cliente.direccion ? { ...c, nombre: e.target.value } : { ...x.cliente, nombre: e.target.value } }))
+              }} />
+            <datalist id="clientes-facturacion">{conocidos.map((c) => <option key={c.nombre} value={c.nombre} />)}</datalist>
+          </Campo></div>
+          <Campo label={t.fcNif}><input value={d.cliente.nif ?? ''} onChange={(e) => cambiarCliente({ nif: e.target.value })} autoCapitalize="characters" className={claseInput} /></Campo>
+          <Campo label={t.fcEmail}><input type="email" value={d.cliente.email ?? ''} onChange={(e) => cambiarCliente({ email: e.target.value })} className={claseInput} /></Campo>
+          <div className="col-span-2"><Campo label={t.fcDireccion}>
+            <textarea value={d.cliente.direccion ?? ''} onChange={(e) => cambiarCliente({ direccion: e.target.value })} rows={2} className={claseTextarea} />
+          </Campo></div>
+        </fieldset>
+
+        {d.tipo === 'presupuesto' && (
+          <div>
+            <p className="text-xs font-semibold uppercase text-muted">{t.fcImagenes}</p>
+            <p className="mb-2 text-xs text-muted">{t.fcImagenesAyuda}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {imagenes.map((img) => (
+                <div key={img.id} className="relative aspect-square overflow-hidden rounded-2xl border border-line bg-bg">
+                  <img src={img.datos} alt="" className="size-full object-cover" />
+                  <button type="button" onClick={() => setImagenes((xs) => xs.filter((x) => x.id !== img.id))} aria-label={t.fcQuitarImagen} title={t.fcQuitarImagen}
+                    className="absolute top-1 right-1 grid size-8 place-items-center rounded-full bg-ink/70 text-white"><X size={16} aria-hidden /></button>
+                </div>
+              ))}
+              <label className="grid aspect-square cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-line text-center text-xs font-semibold text-muted">
+                <span><ImagePlus size={24} className="mx-auto mb-1 text-(--mp-acento)" aria-hidden />{t.fcAnadirImagenes}</span>
+                <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void anadirImagenes(e.target.files); e.target.value = '' }} />
+              </label>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <p className="mb-1 text-xs font-semibold uppercase text-muted">{t.fcConceptos}</p>
+          <ul className="space-y-2">
+            {d.lineas.map((l) => (
+              <li key={l.id} className="rounded-2xl border border-line bg-surface p-2.5">
+                <div className="flex items-center gap-2">
+                  <input value={l.concepto} onChange={(e) => cambiarLinea(l.id, { concepto: e.target.value })} placeholder={t.fcConcepto} aria-label={t.fcConcepto}
+                    className={clsx(claseInput, 'min-w-0 flex-1 font-medium')} />
+                  <button type="button" onClick={() => cambiar({ lineas: d.lineas.filter((x) => x.id !== l.id) })} aria-label={t.fcQuitarLinea} title={t.fcQuitarLinea}
+                    className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={18} aria-hidden /></button>
+                </div>
+                <div className="mt-2 flex items-end gap-2">
+                  <label className="w-20"><span className="mb-0.5 block text-[11px] font-semibold text-muted">{t.fcCantidad}</span>
+                    <CampoNumero valor={l.cantidad} onCambiar={(cantidad) => cambiarLinea(l.id, { cantidad })} className={clsx(claseInput, 'tabular-nums')} /></label>
+                  <span className="pb-3 text-muted">×</span>
+                  <label className="w-28"><span className="mb-0.5 block text-[11px] font-semibold text-muted">{t.fcPrecio} (€)</span>
+                    <CampoNumero valor={l.precio} onCambiar={(precio) => cambiarLinea(l.id, { precio })} className={clsx(claseInput, 'tabular-nums')} /></label>
+                  <span className="flex-1 pb-3 text-right font-semibold tabular-nums">{eur(Math.round(l.cantidad * l.precio * 100) / 100, lang)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => cambiar({ lineas: [...d.lineas, { id: crypto.randomUUID(), concepto: '', cantidad: 1, precio: 0 }] })}
+            className="mt-2 flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-semibold text-(--mp-acento)">
+            <Plus size={18} aria-hidden /> {t.fcAnadirLinea}
+          </button>
+        </div>
+
+        <ImpuestosCampos iva={d.iva} irpf={d.irpf} preciosConIva={d.preciosConIva} onCambiar={cambiar} />
+
+        <dl className="space-y-1 rounded-2xl bg-ink/[0.04] p-3.5 tabular-nums">
+          <Fila nombre={t.fcBase}>{eur(tot.base, lang)}</Fila>
+          <Fila nombre={`${t.fcIva} ${d.iva} %`}>{eur(tot.cuotaIva, lang)}</Fila>
+          {!!d.irpf && <Fila nombre={`${t.fcIrpf} ${d.irpf} %`}>−{eur(tot.cuotaIrpf, lang)}</Fila>}
+          <div className="flex items-center justify-between border-t border-line pt-1.5 text-lg font-bold"><dt>{t.fcTotal}</dt><dd className="text-(--mp-acento)">{eur(tot.total, lang)}</dd></div>
+        </dl>
+
+        <Campo label={t.fcNotas}>
+          <textarea value={d.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value })} rows={3} className={claseTextarea} />
+        </Campo>
+
+        {existe && (
+          <button type="button" onClick={() => { if (confirm(t.fcBorrarConfirm)) { borrar(); onClose() } }}
+            className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-semibold text-danger hover:bg-danger-soft">
+            <Trash2 size={17} aria-hidden /> {t.borrar}
+          </button>
+        )}
+      </div>
+    </Hoja>
+  )
+}
+
+function Fila({ nombre, children }: { nombre: string; children: ReactNode }) {
+  return <div className="flex items-center justify-between text-sm"><dt className="text-muted">{nombre}</dt><dd className="font-semibold">{children}</dd></div>
+}
+
+/** IVA, retención y si los precios ya llevan el IVA (en cada documento y, por defecto, en los datos del emisor). */
+function ImpuestosCampos({ iva, irpf, preciosConIva, onCambiar }: {
+  iva: number
+  irpf?: number
+  preciosConIva: boolean
+  onCambiar: (c: { iva?: number; irpf?: number; preciosConIva?: boolean }) => void
+}) {
+  const { t } = useI18n()
+  return (
+    <div className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Grupo label={`${t.fcIva} (%)`}>
+          <div className="flex gap-1">
+            {IVAS.map((v) => (
+              <button key={v} type="button" onClick={() => onCambiar({ iva: v })} aria-pressed={iva === v}
+                className={clsx('h-11 flex-1 rounded-xl border text-sm font-semibold tabular-nums', iva === v ? 'border-ink bg-ink text-white' : 'border-line bg-surface')}>{v}</button>
+            ))}
+          </div>
+        </Grupo>
+        <Campo label={`${t.fcIrpf} (%)`}>
+          <CampoNumero valor={irpf ?? 0} onCambiar={(n) => onCambiar({ irpf: n || undefined })} className={clsx(claseInput, 'tabular-nums')} />
+        </Campo>
+      </div>
+      <label className="flex items-start gap-2.5">
+        <input type="checkbox" checked={preciosConIva} onChange={(e) => onCambiar({ preciosConIva: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-(--mp-verde)" />
+        <span><span className="block font-semibold">{t.fcPreciosConIva}</span><span className="block text-xs text-muted">{t.fcPreciosConIvaAyuda}</span></span>
+      </label>
+    </div>
+  )
+}
+
+/** Reduce una imagen (logo y firma a 400 px en PNG; fotos del diseño a 1200 px en JPEG) para que cada fila cifrada sea pequeña. */
+async function imagenReducida(archivo: File, max = 400, tipo: 'image/png' | 'image/jpeg' = 'image/png'): Promise<string> {
+  const url = URL.createObjectURL(archivo)
+  try {
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    const escala = Math.min(1, max / Math.max(img.width, img.height))
+    const lienzo = document.createElement('canvas')
+    lienzo.width = Math.round(img.width * escala)
+    lienzo.height = Math.round(img.height * escala)
+    const ctx = lienzo.getContext('2d')!
+    if (tipo === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, lienzo.width, lienzo.height) }
+    ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height)
+    return lienzo.toDataURL(tipo, 0.82)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () => void }) {
+  const { t } = useI18n()
+  const { guardarFacturacion } = useStore()
+  const [e, setE] = useState(inicial)
+  const cambiar = (c: Partial<DatosEmisor>) => setE((x) => ({ ...x, ...c }))
+  const texto = (k: 'nombre' | 'nif' | 'direccion' | 'email' | 'telefono' | 'iban' | 'pie' | 'despedida') => ({
+    value: e[k] ?? '',
+    onChange: (ev: { target: { value: string } }) => cambiar({ [k]: ev.target.value }),
+  })
+  const guardar = () => {
+    const limpio = (s?: string) => s?.trim() || undefined
+    guardarFacturacion({
+      ...e, nombre: e.nombre.trim(), marcas: e.marcas?.map((m) => ({ ...m, nombre: m.nombre.trim() })), nif: e.nif.trim().toUpperCase(), direccion: e.direccion.trim(), email: limpio(e.email),
+      telefono: limpio(e.telefono), iban: limpio(e.iban)?.toUpperCase(), pie: limpio(e.pie), despedida: limpio(e.despedida),
+    })
+    onClose()
+  }
+  return (
+    <Hoja titulo={t.fcEmisor} onClose={onClose} onGuardar={guardar}>
+      <div className="mis-pendents space-y-4">
+        <p className="text-sm text-muted">{t.fcEmisorAyuda}</p>
+        <EditorMarcas marcas={e.marcas ?? []} onCambiar={(marcas) => cambiar({ marcas })} />
+        <Campo label={t.fcNombreEmisor}><input {...texto('nombre')} className={claseInput} /></Campo>
+        <div className="grid grid-cols-2 gap-3">
+          <Campo label={t.fcNif}><input {...texto('nif')} autoCapitalize="characters" className={claseInput} /></Campo>
+          <Campo label={t.fcTelefono}><input type="tel" {...texto('telefono')} className={claseInput} /></Campo>
+        </div>
+        <Campo label={t.fcDireccion}><textarea {...texto('direccion')} rows={2} className={claseTextarea} /></Campo>
+        <Campo label={t.fcEmail}><input type="email" {...texto('email')} className={claseInput} /></Campo>
+        <Campo label={t.fcIban}><input {...texto('iban')} autoCapitalize="characters" className={clsx(claseInput, 'tabular-nums')} /></Campo>
+        <Campo label={t.fcPie} ayuda={t.fcPieAyuda}><textarea {...texto('pie')} rows={2} className={claseTextarea} /></Campo>
+        <Campo label={t.fcDespedida} ayuda={t.fcDespedidaAyuda}><textarea {...texto('despedida')} rows={3} className={claseTextarea} /></Campo>
+        <div className="flex items-center gap-3">
+          <span className="grid h-16 w-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-dashed border-line bg-bg">
+            {e.firma ? <img src={e.firma} alt={t.fcFirma} className="max-h-full max-w-full object-contain" /> : <span className="text-xs text-muted">{t.fcFirma}</span>}
+          </span>
+          <label className="flex min-h-11 cursor-pointer items-center rounded-xl border border-line bg-surface px-3 font-semibold">
+            {e.firma ? t.fcCambiarFirma : t.fcFirma}
+            <input type="file" accept="image/png,image/jpeg" className="sr-only"
+              onChange={async (ev) => { const f = ev.target.files?.[0]; if (f) cambiar({ firma: await imagenReducida(f) }) }} />
+          </label>
+          {e.firma && <button type="button" onClick={() => cambiar({ firma: undefined })} className="min-h-11 px-2 text-sm text-muted underline">{t.fcQuitarFirma}</button>}
+        </div>
+        <div className="rounded-2xl bg-ink/[0.04] p-3">
+          <p className="mb-2 text-xs font-semibold uppercase text-muted">{t.fcPorDefecto}</p>
+          <div className="space-y-3">
+            <ImpuestosCampos iva={e.iva} irpf={e.irpf} preciosConIva={e.preciosConIva} onCambiar={cambiar} />
+            <div className="grid grid-cols-2 gap-3">
+              <Campo label={t.fcDiasPago}>
+                <CampoNumero valor={e.diasPago ?? 0} onCambiar={(n) => cambiar({ diasPago: Math.round(n) || undefined })} className={clsx(claseInput, 'tabular-nums')} />
+              </Campo>
+              <SelectorLengua valor={e.lengua ?? 'es'} onCambiar={(lengua) => cambiar({ lengua })} />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Hoja>
+  )
+}
+
+function SelectorLengua({ valor, onCambiar }: { valor: Lang; onCambiar: (l: Lang) => void }) {
+  const { t, lang } = useI18n()
+  return (
+    <Grupo label={t.fcLengua}>
+      <div className="flex gap-1">
+        {LENGUAS.map((l) => (
+          <button key={l} type="button" onClick={() => onCambiar(l)} aria-pressed={valor === l}
+            className={clsx('h-11 flex-1 rounded-xl border text-sm font-semibold', valor === l ? 'border-ink bg-ink text-white' : 'border-line bg-surface')}>
+            {nombreLengua[lang][l]}
+          </button>
+        ))}
+      </div>
+    </Grupo>
+  )
+}
+
+/** Marcas del emisor: se añaden subiendo el logo (se recorta y se saca su color); nombre y color se pueden cambiar. */
+function EditorMarcas({ marcas, onCambiar }: { marcas: MarcaEmisor[]; onCambiar: (m: MarcaEmisor[]) => void }) {
+  const { t } = useI18n()
+  const cambiar = (id: string, c: Partial<MarcaEmisor>) => onCambiar(marcas.map((m) => (m.id === id ? { ...m, ...c } : m)))
+  const anadir = async (archivos: FileList | null) => {
+    const nuevas = await Promise.all([...(archivos ?? [])].map(async (f) => {
+      const { datos, color } = await prepararLogo(f)
+      return { id: crypto.randomUUID(), nombre: '', logo: datos, color: color ?? COLOR_MARCA }
+    }))
+    onCambiar([...marcas, ...nuevas])
+  }
+  return (
+    <div>
+      <p className="text-xs font-semibold uppercase text-muted">{t.fcMarcas}</p>
+      <p className="mb-2 text-xs text-muted">{t.fcMarcasAyuda}</p>
+      <ul className="space-y-2">
+        {marcas.map((m) => (
+          <li key={m.id} className="flex items-center gap-2 rounded-2xl border-2 bg-surface p-2" style={{ borderColor: m.color }}>
+            <label className="grid h-14 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl bg-white" title={t.fcCambiarLogo}>
+              {m.logo ? <img src={m.logo} alt="" className="size-full object-contain p-1" /> : <ImagePlus size={20} className="text-muted" aria-hidden />}
+              <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={t.fcCambiarLogo}
+                onChange={async (ev) => { const f = ev.target.files?.[0]; if (f) { const { datos, color } = await prepararLogo(f); cambiar(m.id, { logo: datos, ...(color && { color }) }) } }} />
+            </label>
+            <input value={m.nombre} onChange={(ev) => cambiar(m.id, { nombre: ev.target.value })} aria-label={t.fcNombreMarca} placeholder={t.fcNombreMarca}
+              className={clsx(claseInput, 'min-w-0 flex-1 font-semibold')} />
+            <input type="color" value={m.color} onChange={(ev) => cambiar(m.id, { color: ev.target.value })} aria-label={t.fcColor} title={t.fcColor}
+              className="size-11 shrink-0 cursor-pointer rounded-xl border border-line bg-surface p-1" />
+            <button type="button" onClick={() => onCambiar(marcas.filter((x) => x.id !== m.id))} aria-label={t.fcQuitarMarca} title={t.fcQuitarMarca}
+              className="grid size-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={18} aria-hidden /></button>
+          </li>
+        ))}
+      </ul>
+      <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-2 font-semibold text-(--mp-acento)">
+        <Plus size={18} aria-hidden /> {t.fcAnadirMarca}
+        <input type="file" accept="image/png,image/jpeg" multiple className="sr-only" onChange={(ev) => { void anadir(ev.target.files); ev.target.value = '' }} />
+      </label>
+    </div>
+  )
+}

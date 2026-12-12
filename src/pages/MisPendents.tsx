@@ -3,7 +3,7 @@
 import clsx from 'clsx'
 import { ArrowRight, CalendarDays, Check, ChevronDown, Columns3, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CaraEtapa, COLOR_ETAPA } from '../components/CaraEtapa'
 import { BotoTreureHora, Campo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
 import { AvisoAvisos } from '../components/PanelAvisos'
@@ -109,6 +109,11 @@ export function MisPendents() {
         )}
 
         {(seccion === 'pretzhet' || seccion === 'todo') && <ResumenVentas quehaceres={quehaceres.filter((q) => q.seccion === 'pretzhet')} />}
+        {seccion === 'pretzhet' && (
+          <Link to={{ search: '?ver=facturas' }} className="flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 font-semibold">
+            <span aria-hidden className="text-xl">🧾</span><span className="flex-1">{t.fcTitulo}</span><ArrowRight size={17} className="text-muted" aria-hidden />
+          </Link>
+        )}
 
         {/* Herramientas */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -515,12 +520,13 @@ function Dato({ valor, nombre, className, extra }: { valor: string; nombre: stri
 function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () => void }) {
   const { t } = useI18n()
   const { quehaceres, guardarQuehacer, borrarQuehacer } = useStore()
+  const navigate = useNavigate()
   const existe = quehaceres.some((q) => q.id === inicial.id)
   const [q, setQ] = useState(inicial)
   const [paso, setPaso] = useState('')
   const cambiar = (c: Partial<Quehacer>) => setQ((x) => ({ ...x, ...c }))
   const numero = (v: string) => (v.trim() === '' ? undefined : Math.max(0, Number(v.replace(',', '.')) || 0))
-  const guardar = () => {
+  const guardar = (despues?: () => void) => {
     const nuevo = leePaso(paso)
     const pasos = [...(q.pasos ?? []), ...(nuevo ? [nuevo] : [])].filter((x) => x.texto.trim())
     const historial = q.etapa !== inicial.etapa ? { ...q.historial, [q.etapa]: new Date().toISOString() } : q.historial
@@ -531,13 +537,16 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
       ...(q.seccion !== 'pretzhet' && { cliente: undefined, precio: undefined, coste: undefined, cobrado: undefined }),
     })
     onClose()
+    despues?.()
   }
+  // Presupuesto o factura de este encargo: se guarda y se abre el editor con sus datos (decisión 0043).
+  const documento = (tipo: 'presupuesto' | 'factura') => guardar(() => navigate({ search: `?ver=facturas&nuevo=${tipo}&de=${q.id}` }))
   // Fecha de entrega (se guarda en `aviso`): la hora es opcional.
   const [fecha, horaAviso] = q.aviso ? [q.aviso.slice(0, 10), q.aviso.slice(11, 16)] : ['', '']
   const fijarAviso = (f: string, h: string) => cambiar({ aviso: f ? (h ? `${f}T${h}` : f) : undefined })
 
   return (
-    <Hoja titulo={existe ? t.mpEditar : t.mpNuevo} onClose={onClose} onGuardar={guardar} puedeGuardar={Boolean(q.titulo.trim())}
+    <Hoja titulo={existe ? t.mpEditar : t.mpNuevo} onClose={onClose} onGuardar={() => guardar()} puedeGuardar={Boolean(q.titulo.trim())}
       pie={<>
         <button type="button" onClick={() => cambiar({ fijado: !q.fijado })} aria-pressed={Boolean(q.fijado)}
           className={clsx('flex min-h-11 items-center gap-1.5 rounded-xl px-3 font-semibold', q.fijado ? 'bg-(--mp-acento)/12 text-(--mp-acento)' : 'text-ink hover:bg-bg')}>
@@ -601,6 +610,12 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
               <input type="checkbox" checked={Boolean(q.cobrado)} onChange={(e) => cambiar({ cobrado: e.target.checked ? new Date().toISOString() : undefined })} className="size-5 accent-(--mp-verde)" />
               💶 {t.mpCobrado}{q.cobrado && <span className="font-normal text-muted">· {diaLocal(q.cobrado)}</span>}
             </label>
+            {(['presupuesto', 'factura'] as const).map((tipo) => (
+              <button key={tipo} type="button" disabled={!q.titulo.trim()} onClick={() => documento(tipo)}
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-sm font-semibold disabled:opacity-40">
+                🧾 {tipo === 'presupuesto' ? t.fcHacerPresupuesto : t.fcHacerFactura}
+              </button>
+            ))}
           </div>
         )}
 

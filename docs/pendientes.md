@@ -20,6 +20,7 @@
 - [x] Textos de la **Agenda**: **revisados por Sergio (29/11/2026) y aplicados** («Fixadi», «Trèir», «numèro de lista», «Arren anotat. Tòca + entà apondre ua nòta.»). Unificado con Mister: «Eliminar», «brolhon», «aué». Vocabulario común en `docs/glossari-aranes.md`.
 - [x] Pendiente de comprobar: «Desfixar».
 
+- [ ] Validar los textos de **presupuestos y facturas** en Ahèrs (2026-12-12, `fc*` en `src/lib/i18n.tsx`): «Pressuposts e factures», «Pressupòst», «Pressupòst nau», «Factura naua», «Hèr un pressupòst», «Hèr era factura», «Numèro», «Valid enquiath», «Adreça», «Corrèu», «Telefòn», «Concèptes», «Concèpte», «Quant.», «Prètz», «Impòrt», «Ahíger un concèpte», «Treir aguest concèpte», «Retencion IRPF», «Es prètzi ja pòrten er IVA», «Prètzi unitaris e impòrts sense IVA.», «Basa imposabla», «Totau», «Forma de pagament», «Compartir eth PDF», «Hèt eth PDF…», «Es tues donades de facturacion», «Nòm o empresa», «Tèxte ath pè», «Cambiar eth logo», «Marques», «Ahíger ua marca (logo)», «Nòm dera marca», «Treir aguesta marca», «Puja eth logo de cada marca: se retalhe e se trè eth sòn color. En cada document tries quina i va.», «Per defècte enes documents naus», «Facturat», «Entà» (destinatario), «Pagina», «Emplena es tues donades», «Color dera marca», «Tèxte de comiat», «Dies entà pagar», «Pagament en … dies», «Projècte», «Lengua deth document», «Prepausa de projècte», «Imatges deth dessenh», «Ahíger imatges», «Treir era imatge» y los textos de ayuda y del aviso de VERI*FACTU.
 - [ ] Validar los textos de la fecha de entrega en Ahèrs (2026-12-12, `mpEntrega*`): «Data de liurament», «Liurament» y «Era ora ei opcionau. Aqueth dia er iPhone t’avisarà (a les 9:00 se non i a ora), encara qu’era aplicacion sigue barrada.»
 - [ ] Validar los textos nuevos de **Es mèns pendents y avisos** (2026-12-12, `mp*` y `avisos*` en `src/lib/i18n.tsx`): «Es mèns pendents», «Escòla», «Dia a dia», las etapas «Demanat», «Dessenhat», «Començat», «Acabat», «Liurat», «Pendent nau», «Qué cau hèr?», «Icona», «Procès», «Passi», «Apondre un pas», «Avís», «Avisi», «Treir er avís», «Prètz de venda», «Còst de material», «Cobrat», «Per cobrar», «Benefici», «Vendes de», «Liurats sense cobrar», «Veir es mesi e er an», «Mercar com hèt», «Veir es acabats», «Tablèr», «As un avís: tòca entà veder-lo.», «Ahèrs» como nombre de la app, «Tanben ena Agenda de TUTOR-ia», «Damb eth madeish PIN que TUTOR-ia; damb era sonque se partatge çò dera escòla. Se ja emplegues TUTOR-ia, tria» y los textos de ayuda de los avisos.
 
@@ -199,4 +200,9 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Probar en el iPhone real: activar avisos, aviso de prueba, un pendiente con aviso dentro de 2 minutos y un Ahèr
       con fecha y hora.
 - [ ] Opcional: importar los pendientes que hubiera en el artefacto de Claude «Mis pendientes», si se usó.
+- [ ] Presupuestos y facturas (decisión 0043): rellenar «Tus datos de facturación» en Ahèrs y probar a compartir un PDF
+      desde el iPhone (WhatsApp, Mail).
+- [ ] Antes de que entre en vigor VERI*FACTU para autónomos (prevista para julio de 2027; confirmar la fecha): decidir si
+      las facturas se hacen con la aplicación gratuita de la AEAT o con un programa adaptado, o adaptar Ahèrs (registro
+      encadenado con huella, QR y envío a la AEAT). Los presupuestos no están afectados.
 

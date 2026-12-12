@@ -396,3 +396,99 @@ export interface Quehacer {
 /** Momento del aviso de una fecha de entrega: a su hora o, sin hora, a las 9:00 de ese día. */
 export const momentoEntrega = (fecha: string, hora?: string) => new Date(`${fecha.slice(0, 10)}T${hora || fecha.slice(11, 16) || '09:00'}`)
 export const quehacerAbierto = (q: Quehacer) => q.etapa < ULTIMA_ETAPA || (q.seccion === 'pretzhet' && (q.precio ?? 0) > 0 && !q.cobrado)
+
+// ── Ahèrs › Pretzhet: presupuestos y facturas (decisión 0043) ───────────────
+export type TipoDocumento = 'presupuesto' | 'factura'
+export interface LineaDocumento {
+  id: Id
+  concepto: string
+  cantidad: number
+  /** Precio por unidad (€), con o sin IVA según `preciosConIva` del documento. */
+  precio: number
+}
+export interface ClienteDocumento {
+  nombre: string
+  nif?: string
+  direccion?: string
+  email?: string
+}
+export interface DocumentoVenta {
+  id: Id
+  tipo: TipoDocumento
+  /** «P2026-001», «F2026-001»: correlativo por tipo y año. */
+  numero: string
+  /** Fecha de emisión, «AAAA-MM-DD». */
+  fecha: string
+  cliente: ClienteDocumento
+  lineas: LineaDocumento[]
+  /** % de IVA (21, 10, 4, 0…). */
+  iva: number
+  /** % de retención de IRPF; sin valor = no hay. */
+  irpf?: number
+  /** Los precios de las líneas ya llevan el IVA dentro (lo que paga el cliente). */
+  preciosConIva: boolean
+  notas?: string
+  /** Solo presupuestos: válido hasta («AAAA-MM-DD»). */
+  validoHasta?: string
+  /** Proyecto o asunto («Trofeos 30 años…»); de un encargo, su título. */
+  asunto?: string
+  /** Lengua del PDF (puede no ser la de la app). */
+  lengua?: 'oc' | 'es'
+  /** Plazo de pago en días («Pago en 30 días»). */
+  diasPago?: number
+  /** Marca del emisor que sale en el PDF. */
+  marcaId?: Id
+  /** Encargo de Pretzhet del que sale. */
+  quehacerId?: Id
+  /** Factura hecha a partir de este presupuesto. */
+  presupuestoId?: Id
+  creado: string
+}
+/** Datos de quien factura (una sola fila, id «emisor»). */
+export interface DatosEmisor {
+  id: 'emisor'
+  tipo: 'emisor'
+  /** Nombre y apellidos o razón social (el titular). */
+  nombre: string
+  /** Marcas con su logo y su color (Ink, Làser, Digitau…); cada documento elige la suya. */
+  marcas?: MarcaEmisor[]
+  nif: string
+  direccion: string
+  email?: string
+  telefono?: string
+  iban?: string
+  /** Plazo de pago por defecto, en días. */
+  diasPago?: number
+  /** Lengua por defecto de los documentos. */
+  lengua?: 'oc' | 'es'
+  /** Despedida al final («Gracias por tu confianza…»). */
+  despedida?: string
+  /** Firma (data URL PNG), debajo de la despedida. */
+  firma?: string
+  /** Valores por defecto de los documentos nuevos. */
+  iva: number
+  irpf?: number
+  preciosConIva: boolean
+  /** Texto al pie (forma de pago, exención de IVA…). */
+  pie?: string
+}
+export interface MarcaEmisor {
+  id: Id
+  nombre: string
+  /** data URL PNG, sin márgenes blancos. */
+  logo?: string
+  /** #rrggbb; al subir el logo se saca de él. */
+  color: string
+}
+/** Imagen del diseño de un presupuesto (propuesta de proyecto); una fila por imagen para que cada una sea pequeña. */
+export interface ImagenDocumento {
+  id: Id
+  tipo: 'imagen'
+  documentoId: Id
+  /** data URL JPEG, como mucho 1200 px. */
+  datos: string
+  orden: number
+}
+export type FilaFacturacion = DocumentoVenta | DatosEmisor | ImagenDocumento
+export const esEmisor = (f: FilaFacturacion): f is DatosEmisor => f.tipo === 'emisor'
+export const esDocumentoVenta = (f: FilaFacturacion): f is DocumentoVenta => f.tipo === 'presupuesto' || f.tipo === 'factura'
