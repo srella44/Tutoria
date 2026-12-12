@@ -326,8 +326,8 @@ export const ULTIMA_ETAPA: Etapa = 4
 
 export type SeccionQuehacer = 'pretzhet' | 'dia'
 
-/** Día a día no pasa por «diseñado» ni «iniciado»: pedido › completado › entregado. */
-export const etapasDe = (s: SeccionQuehacer): Etapa[] => (s === 'dia' ? [0, 3, 4] : [0, 1, 2, 3, 4])
+/** Día a día funciona como Cole, sin etapas: pendiente (0) o hecho (última etapa). */
+export const etapasDe = (s: SeccionQuehacer): Etapa[] => (s === 'dia' ? [0, ULTIMA_ETAPA] : [0, 1, 2, 3, 4])
 
 export interface Quehacer {
   id: Id
