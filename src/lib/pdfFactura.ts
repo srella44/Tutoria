@@ -3,7 +3,7 @@
 // emisor y cliente en dos columnas, tabla con cabecera de color, despedida y firma. Se genera en el aparato con pdf-lib.
 import type { PDFFont, PDFImage, PDFPage, RGB } from 'pdf-lib'
 import type { DatosEmisor, DocumentoVenta, MarcaEmisor, TamanoImagen } from '../data/types'
-import { calcularTotales } from './facturacion'
+import { calcularTotales, firmaDe } from './facturacion'
 import { colorClaro } from './logos'
 
 export interface TextosPdf {
@@ -65,6 +65,10 @@ export function repartirFilas(tamanos: (TamanoImagen | undefined)[]) {
 
 const aBytes = (dataUrl: string) => Uint8Array.from(atob(dataUrl.split(',')[1] ?? ''), (ch) => ch.charCodeAt(0))
 
+/** Caja de la firma o el sello (puntos): cabe un sello redondo de unos 4 cm sin que una firma alargada crezca de más. */
+const ANCHO_FIRMA = 200
+const ALTO_FIRMA = 115
+
 export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmisor, marca: MarcaEmisor | undefined, imagenes: { datos: string; tamano?: TamanoImagen }[], tx: TextosPdf, lang: 'oc' | 'es') {
   const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib')
   const hex = (h: string) => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255)
@@ -116,7 +120,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
     }
   }
   const logo = await imagen(marca?.logo)
-  const firma = await imagen(emisor.firma)
+  const firma = await imagen(firmaDe(emisor, doc))
   const fotos = (await Promise.all(imagenes.map(async (i) => ({ img: await imagen(i.datos), tamano: i.tamano }))))
     .filter((x): x is { img: PDFImage; tamano: TamanoImagen | undefined } => Boolean(x.img))
 
@@ -204,7 +208,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
     emisor.pie,
   ].filter(Boolean).join('\n')
   const altoBloque = (titulo: string, cuerpo: string) => (cuerpo.trim() ? (titulo ? 14 : 0) + partir(cuerpo, normal, 10, ANCHO - 2 * M).length * 13 + 14 : 0)
-  const altoFirma = firma ? encajar(firma, 170, 70).height : 0
+  const altoFirma = firma ? encajar(firma, ANCHO_FIRMA, ALTO_FIRMA).height : 0
   const altoTabla = 22 + lineasTabla.reduce((s, l) => s + 10 + partir(l.concepto || '—', normal, 10, anchoConcepto).length * 13, 0)
     + (doc.preciosConIva && doc.iva ? 12 : 0) + 14
   const altoResto = altoTabla + filasTot.length * 16 + 58 + altoBloque(tx.pago, pago) + altoBloque(tx.notas, doc.notas ?? '')
@@ -315,7 +319,7 @@ export async function generarPdfDocumento(doc: DocumentoVenta, emisor: DatosEmis
   if (doc.notas?.trim()) bloque(tx.notas, doc.notas)
   if (emisor.despedida?.trim()) bloque('', emisor.despedida)
   if (firma) {
-    const t = encajar(firma, 170, 70)
+    const t = encajar(firma, ANCHO_FIRMA, ALTO_FIRMA)
     sitio(t.height + 6)
     p.drawImage(firma, { x: M, y: y - t.height + 6, ...t })
     y -= t.height
