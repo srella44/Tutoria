@@ -8,7 +8,7 @@ import type { ExempleEstil } from '../estil/tipus'
 import type { SeccioInforme } from './seccions'
 
 /** Cabecera del bloque de ejemplos (el servidor la busca para dar menos ejemplos a Workers AI). */
-export const CAP_EXEMPLES = 'Exemples der estil deth tutor (non copiar contengut):'
+export const CAP_EXEMPLES = 'Exemples der estil deth tutor (non còpies eth contengut):'
 export const CAP_GUIA = 'Guida d’estil deth tutor:'
 
 /** Bloque de estilo del contexto: guía y ejemplos numerados, uno por línea. */
