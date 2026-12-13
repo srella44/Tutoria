@@ -19,6 +19,9 @@ sello con su color, y se quiere elegir en cada documento con cuál se firma.
   Sin firma. Solo aparece si hay alguna firma subida. La factura hecha de un presupuesto conserva su elección.
 - La caja de la firma en el PDF pasa de 170 × 70 a 200 × 115 puntos para que un sello redondo se lea (unos 4 cm).
 
+- Con marcas, «Tus datos» ya no pide la firma general: solo aparece si no hay ninguna marca o si ya había una
+  (para poder quitarla). Una firma general antigua se sigue usando y se puede elegir como «General».
+
 ## Consecuencias
 
 - La fila del emisor crece con cada sello (unos pocos KB por imagen), cifrada y sincronizada como siempre.

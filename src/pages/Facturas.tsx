@@ -485,7 +485,8 @@ function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () 
         <Campo label={t.fcIban}><input {...texto('iban')} autoCapitalize="characters" className={clsx(claseInput, 'tabular-nums')} /></Campo>
         <Campo label={t.fcPie} ayuda={t.fcPieAyuda}><TextareaCrece {...texto('pie')} rows={2} className={claseTextarea} /></Campo>
         <Campo label={t.fcDespedida} ayuda={t.fcDespedidaAyuda}><TextareaCrece {...texto('despedida')} rows={3} className={claseTextarea} /></Campo>
-        <div>
+        {/* Con marcas, cada una lleva su sello (decisión 0049): la firma general solo se pide si no hay marcas, o para quitar una antigua. */}
+        {(!e.marcas?.length || e.firma) && <div>
           <p className="mb-1 text-xs font-semibold uppercase text-muted">{t.fcFirma}</p>
           <div className="flex items-center gap-3">
             <label className="flex h-20 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border border-dashed border-line bg-bg px-3 text-sm font-semibold text-muted">
@@ -497,8 +498,7 @@ function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () 
             </label>
             {e.firma && <button type="button" onClick={() => cambiar({ firma: undefined })} className="min-h-11 shrink-0 px-2 text-sm text-muted underline">{t.fcQuitarFirma}</button>}
           </div>
-          {e.marcas?.some((m) => m.firma) && <p className="mt-1 text-xs text-muted">{t.fcFirmaGeneralAyuda}</p>}
-        </div>
+        </div>}
         <div className="rounded-2xl bg-ink/[0.04] p-3">
           <p className="mb-2 text-xs font-semibold uppercase text-muted">{t.fcPorDefecto}</p>
           <div className="space-y-3">
