@@ -1,6 +1,6 @@
 // Formularios a pantalla completa (iPhone, iPad y ordenador).
 import { X } from 'lucide-react'
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { useRetencion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
@@ -100,6 +100,18 @@ export function Grupo({ label, children }: { label: string; children: ReactNode 
 
 export const claseInput = 'h-11 w-full rounded-xl border border-line bg-bg px-3 text-base outline-none focus:border-accent'
 export const claseTextarea = 'w-full rounded-xl border border-line bg-bg p-3 text-base outline-none focus:border-accent'
+
+/** Cuadro de texto que crece con lo que se escribe, para que no se corte la última línea (despedida, notas…). */
+export function TextareaCrece({ className, value, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + 2}px`
+  }, [value])
+  return <textarea ref={ref} value={value} {...props} className={`${className ?? claseTextarea} resize-none overflow-hidden`} />
+}
 
 /** Botón para vaciar una hora opcional (en el iPhone el selector de hora no deja dejarla en blanco). */
 export function BotoTreureHora({ onTreure }: { onTreure: () => void }) {

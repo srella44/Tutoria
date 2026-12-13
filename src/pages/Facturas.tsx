@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { ArrowLeft, ArrowRight, FileText, ImagePlus, Plus, Receipt, Share, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Campo, Grupo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
+import { Campo, Grupo, claseInput, claseTextarea, Hoja, TextareaCrece } from '../components/Hoja'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
 import type { ClienteDocumento, ClienteRegistrado, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TamanoImagen, TipoDocumento } from '../data/types'
@@ -330,7 +330,7 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
           <Campo label={t.fcNif}><input value={d.cliente.nif ?? ''} onChange={(e) => cambiarCliente({ nif: e.target.value })} autoCapitalize="characters" className={claseInput} /></Campo>
           <Campo label={t.fcEmail}><input type="email" value={d.cliente.email ?? ''} onChange={(e) => cambiarCliente({ email: e.target.value })} className={claseInput} /></Campo>
           <div className="col-span-2"><Campo label={t.fcDireccion}>
-            <textarea value={d.cliente.direccion ?? ''} onChange={(e) => cambiarCliente({ direccion: e.target.value })} rows={2} className={claseTextarea} />
+            <TextareaCrece value={d.cliente.direccion ?? ''} onChange={(e) => cambiarCliente({ direccion: e.target.value })} rows={2} className={claseTextarea} />
           </Campo></div>
         </fieldset>
 
@@ -384,7 +384,7 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
         </dl>
 
         <Campo label={t.fcNotas}>
-          <textarea value={d.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value })} rows={3} className={claseTextarea} />
+          <TextareaCrece value={d.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value })} rows={3} className={claseTextarea} />
         </Campo>
 
         {existe && (
@@ -480,11 +480,11 @@ function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () 
           <Campo label={t.fcNif}><input {...texto('nif')} autoCapitalize="characters" className={claseInput} /></Campo>
           <Campo label={t.fcTelefono}><input type="tel" {...texto('telefono')} className={claseInput} /></Campo>
         </div>
-        <Campo label={t.fcDireccion}><textarea {...texto('direccion')} rows={2} className={claseTextarea} /></Campo>
+        <Campo label={t.fcDireccion}><TextareaCrece {...texto('direccion')} rows={2} className={claseTextarea} /></Campo>
         <Campo label={t.fcEmail}><input type="email" {...texto('email')} className={claseInput} /></Campo>
         <Campo label={t.fcIban}><input {...texto('iban')} autoCapitalize="characters" className={clsx(claseInput, 'tabular-nums')} /></Campo>
-        <Campo label={t.fcPie} ayuda={t.fcPieAyuda}><textarea {...texto('pie')} rows={2} className={claseTextarea} /></Campo>
-        <Campo label={t.fcDespedida} ayuda={t.fcDespedidaAyuda}><textarea {...texto('despedida')} rows={3} className={claseTextarea} /></Campo>
+        <Campo label={t.fcPie} ayuda={t.fcPieAyuda}><TextareaCrece {...texto('pie')} rows={2} className={claseTextarea} /></Campo>
+        <Campo label={t.fcDespedida} ayuda={t.fcDespedidaAyuda}><TextareaCrece {...texto('despedida')} rows={3} className={claseTextarea} /></Campo>
         <div>
           <p className="mb-1 text-xs font-semibold uppercase text-muted">{t.fcFirma}</p>
           <div className="flex items-center gap-3">
@@ -650,10 +650,10 @@ function EditorCliente({ inicial, onClose, onDocumento, onAbrir }: {
         </div>
         <Campo label={t.fcEmail}><input type="email" {...texto('email')} className={claseInput} /></Campo>
         <Campo label={t.fcDireccion}>
-          <textarea value={c.direccion ?? ''} onChange={(e) => cambiar({ direccion: e.target.value })} rows={2} className={claseTextarea} />
+          <TextareaCrece value={c.direccion ?? ''} onChange={(e) => cambiar({ direccion: e.target.value })} rows={2} className={claseTextarea} />
         </Campo>
         <Campo label={t.fcNotas}>
-          <textarea value={c.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value })} rows={2} className={claseTextarea} />
+          <TextareaCrece value={c.notas ?? ''} onChange={(e) => cambiar({ notas: e.target.value })} rows={2} className={claseTextarea} />
         </Campo>
 
         <div className="grid grid-cols-2 gap-2">
