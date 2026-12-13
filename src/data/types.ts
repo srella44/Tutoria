@@ -184,6 +184,8 @@ export interface Aher {
   /** Ahèrs (Cole): posición elegida arrastrando y su importancia (decisión 0048). */
   orden?: number
   importancia?: Importancia
+  /** Tarjeta contraída en Ahèrs: oculta las cosas que hacer y las notas (decisión 0050). */
+  plegado?: boolean
 }
 
 /** Importancia de una tarea de Ahèrs: 3 alta · 2 media · 1 baja; sin valor, ninguna (decisión 0048). */
@@ -389,6 +391,8 @@ export interface Quehacer {
   /** Posición elegida arrastrando (menor, más arriba) y su importancia (decisión 0048). */
   orden?: number
   importancia?: Importancia
+  /** Tarjeta contraída: oculta las cosas que hacer y las notas (decisión 0050). */
+  plegado?: boolean
   // Solo Pretzhet
   cliente?: string
   /** Precio de venta (€). Si hay cosas con precio, es su total salvo que se haya escrito otro (precioFijo). */
