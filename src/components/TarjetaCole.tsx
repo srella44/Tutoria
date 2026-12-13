@@ -1,7 +1,7 @@
 // Tarjeta de una tarea del cole y sus piezas (pasos y Pendiente · Iniciado · Completado).
 // La usan Ahèrs (sección Cole) y el Inicio de TUTOR-ia, para que se vean y se toquen igual (decisión 0042).
 import clsx from 'clsx'
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../data/store'
 import { leePaso, type Aher, type EstadoSimple, type Importancia, type Paso } from '../data/types'
@@ -82,6 +82,32 @@ export function PildoraImportancia({ valor, className }: { valor?: Importancia; 
   )
 }
 
+/** Contraer o desplegar una tarjeta larga (decisión 0050): solo si tiene cosas que hacer o notas que ocultar. */
+export function BotonPlegar({ plegado, onCambiar }: { plegado?: boolean; onCambiar: (plegado: boolean) => void }) {
+  const { t } = useI18n()
+  const etiqueta = plegado ? t.mpDesplegar : t.mpPlegar
+  return (
+    <button type="button" onClick={() => onCambiar(!plegado)} aria-expanded={!plegado} aria-label={etiqueta} title={etiqueta}
+      className="-mt-1 grid size-11 shrink-0 place-items-center rounded-xl text-muted active:bg-ink/[0.06]">
+      <ChevronDown size={20} className={clsx('transition-transform', plegado && '-rotate-90')} aria-hidden />
+    </button>
+  )
+}
+
+/** Lo que queda a la vista de una tarjeta contraída: cuántas cosas hay hechas y si tiene notas. */
+export function ResumenPlegado({ pasos, notas, className }: { pasos?: Paso[]; notas?: string; className?: string }) {
+  const { t } = useI18n()
+  if (!pasos?.length && !notas) return null
+  const hechos = pasos?.filter((p) => p.hecho).length ?? 0
+  return (
+    <p className={clsx('text-sm text-muted', className)}>
+      {!!pasos?.length && <span className="tabular-nums">☑️ {hechos}/{pasos.length} · {t.mpPasos.toLowerCase()}</span>}
+      {!!pasos?.length && notas && ' · '}
+      {notas && <span>📝 {t.mpNotas.toLowerCase()}</span>}
+    </p>
+  )
+}
+
 /** Sense · Baisha · Mejana · Nauta, en los editores. */
 export function SelectorImportancia({ valor, onCambiar }: { valor?: Importancia; onCambiar: (v: Importancia | undefined) => void }) {
   const nombre = useNombreImportancia()
@@ -112,10 +138,13 @@ export function TarjetaCole({ a, onEditar, arrastre }: { a: Aher; onEditar: (a: 
           <h3 className={clsx('leading-snug font-semibold', a.completado && 'text-muted line-through')}>{a.texto || '—'}</h3>
           {a.fecha && <p className={clsx('text-sm', tarde ? 'text-danger' : 'text-muted')}>{[fechaCorta(a.fecha, lang), a.hora].filter(Boolean).join(' · ')}</p>}
         </button>
+        {!!a.pasos?.length && <BotonPlegar plegado={a.plegado} onCambiar={(plegado) => guardarAher({ ...a, plegado: plegado || undefined })} />}
         {arrastre && <Asa etiqueta={t.mpArrastrar} {...arrastre.asa(a.id)} />}
       </div>
       {a.importancia && <div className="mt-2 flex"><PildoraImportancia valor={a.importancia} /></div>}
-      <ListaPasos className="mt-2" pasos={a.pasos} onCambiar={(pasos) => guardarAher({ ...a, pasos })} />
+      {a.plegado && a.pasos?.length
+        ? <ResumenPlegado className="mt-2" pasos={a.pasos} />
+        : <ListaPasos className="mt-2" pasos={a.pasos} onCambiar={(pasos) => guardarAher({ ...a, pasos })} />}
       <SelectorEstado className="mt-3" valor={estado} onCambiar={(v) => guardarAher({ ...a, completado: v === 2, iniciado: v === 1 || undefined })} />
     </article>
   )

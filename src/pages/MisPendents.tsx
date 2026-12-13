@@ -9,7 +9,7 @@ import { useArrastre } from '../lib/useArrastre'
 import { CaraEtapa, COLOR_ETAPA } from '../components/CaraEtapa'
 import { BotoTreureHora, Campo, claseInput, claseTextarea, Grupo as GrupoCampo, Hoja } from '../components/Hoja'
 import { AvisoAvisos } from '../components/PanelAvisos'
-import { ListaPasos, PildoraImportancia, SelectorEstado, SelectorImportancia, TarjetaCole } from '../components/TarjetaCole'
+import { BotonPlegar, ListaPasos, PildoraImportancia, ResumenPlegado, SelectorEstado, SelectorImportancia, TarjetaCole } from '../components/TarjetaCole'
 import { useNombreImportancia } from '../lib/importancia'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
@@ -261,6 +261,8 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion, arrastre }: { q: Q
   const siguiente = etapas.find((e) => e > q.etapa) ?? null
   const sub = [q.cliente && `👤 ${q.cliente}`, verSeccion && ETIQUETA_SECCION[q.seccion](t)].filter(Boolean).join(' · ')
   const marca = arrastre?.tarjeta(q.id)
+  // Contraer (decisión 0050): oculta las cosas que hacer y las notas, que son lo que alarga la tarjeta.
+  const plegable = !compacta && Boolean(q.notas || q.pasos?.length)
   return (
     <article {...marca} className={clsx('rounded-3xl border bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]', q.fijado ? 'border-(--mp-acento)/40' : 'border-line', marca?.className)}>
       <div className="flex items-start gap-3">
@@ -272,10 +274,13 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion, arrastre }: { q: Q
           {sub && <p className="truncate text-sm text-muted">{sub}</p>}
         </button>
         {q.fijado && <Pin size={16} className="mt-1 shrink-0 text-(--mp-acento)" aria-label={t.fixats} />}
+        {plegable && <BotonPlegar plegado={q.plegado} onCambiar={(plegado) => guardarQuehacer({ ...q, plegado: plegado || undefined })} />}
         {arrastre && <Asa etiqueta={t.mpArrastrar} {...arrastre.asa(q.id)} />}
       </div>
-      {!compacta && q.notas && <p className="mt-2 line-clamp-2 text-[15px] text-ink/80">{q.notas}</p>}
-      {!compacta && <ListaPasos className="mt-2" pasos={q.pasos} onCambiar={(pasos) => guardarQuehacer({ ...q, pasos })} />}
+      {plegable && q.plegado ? <ResumenPlegado className="mt-2" pasos={q.pasos} notas={q.notas} /> : <>
+        {!compacta && q.notas && <p className="mt-2 line-clamp-2 text-[15px] text-ink/80">{q.notas}</p>}
+        {!compacta && <ListaPasos className="mt-2" pasos={q.pasos} onCambiar={(pasos) => guardarQuehacer({ ...q, pasos })} />}
+      </>}
       {(venta || q.aviso || q.importancia) && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           <PildoraImportancia valor={q.importancia} />
