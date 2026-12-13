@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClienteRegistrado, DocumentoVenta, FilaFacturacion, Quehacer } from '../data/types'
-import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
+import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, firmaDe, firmasDe, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
 
 const doc = (x: Partial<DocumentoVenta>): DocumentoVenta => ({
   id: crypto.randomUUID(), tipo: 'factura', numero: 'F2026-001', fecha: '2026-12-12', cliente: { nombre: 'Cliente' },
@@ -122,6 +122,17 @@ describe('marcas', () => {
     expect(marcaDe(emisor, { marcaId: 'laser' })?.nombre).toBe('Làser')
     expect(marcaDe(emisor, { marcaId: 'borrada' })?.nombre).toBe('Ink')
     expect(marcaDe(undefined, {})).toBeUndefined()
+  })
+  it('firma: automática (sello de la marca o la general), elegida o ninguna', () => {
+    const conSellos = { ...emisor, firma: 'general', marcas: [{ ...emisor.marcas[0], firma: 'sello-ink' }, emisor.marcas[1]] }
+    expect(firmasDe(conSellos).map((f) => f.id)).toEqual(['emisor', 'ink'])
+    expect(firmaDe(conSellos, { marcaId: 'ink' })).toBe('sello-ink')
+    expect(firmaDe(conSellos, { marcaId: 'laser' })).toBe('general')
+    expect(firmaDe(conSellos, { marcaId: 'laser', firmaId: 'ink' })).toBe('sello-ink')
+    expect(firmaDe(conSellos, { marcaId: 'ink', firmaId: 'emisor' })).toBe('general')
+    expect(firmaDe(conSellos, { marcaId: 'ink', firmaId: 'ninguna' })).toBeUndefined()
+    expect(firmaDe(conSellos, { marcaId: 'ink', firmaId: 'borrada' })).toBe('sello-ink')
+    expect(firmaDe(emisor, { marcaId: 'ink' })).toBeUndefined()
   })
 })
 

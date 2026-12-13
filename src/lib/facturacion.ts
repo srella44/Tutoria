@@ -176,6 +176,19 @@ export const nombreArchivo = (doc: DocumentoVenta, etiqueta: string) =>
 export const marcaDe = (emisor: DatosEmisor | undefined, doc: Pick<DocumentoVenta, 'marcaId'>): MarcaEmisor | undefined =>
   emisor?.marcas?.find((m) => m.id === doc.marcaId) ?? emisor?.marcas?.[0]
 
+/** Firmas que se pueden elegir en un documento (decisión 0049): la general y el sello de cada marca que lo tenga. */
+export const firmasDe = (emisor: DatosEmisor | undefined): { id: string; imagen: string; marca?: MarcaEmisor }[] => [
+  ...(emisor?.firma ? [{ id: 'emisor', imagen: emisor.firma }] : []),
+  ...(emisor?.marcas ?? []).filter((m) => m.firma).map((m) => ({ id: m.id, imagen: m.firma!, marca: m })),
+]
+
+/** Firma que lleva el PDF: la elegida; si no hay elección (o ya no existe), el sello de su marca o la general. */
+export function firmaDe(emisor: DatosEmisor | undefined, doc: Pick<DocumentoVenta, 'marcaId' | 'firmaId'>): string | undefined {
+  if (doc.firmaId === 'ninguna') return undefined
+  const elegida = doc.firmaId ? firmasDe(emisor).find((f) => f.id === doc.firmaId) : undefined
+  return elegida?.imagen ?? marcaDe(emisor, doc)?.firma ?? emisor?.firma
+}
+
 /** Para un documento nuevo: la marca del último documento de ese cliente; si no hay, la primera. */
 export function marcaParaCliente(docs: DocumentoVenta[], emisor: DatosEmisor | undefined, cliente?: string) {
   const marcas = emisor?.marcas ?? []

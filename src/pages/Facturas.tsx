@@ -8,7 +8,7 @@ import { Campo, Grupo, claseInput, claseTextarea, Hoja } from '../components/Hoj
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
 import type { ClienteDocumento, ClienteRegistrado, DatosEmisor, DocumentoVenta, ImagenDocumento, LineaDocumento, MarcaEmisor, TamanoImagen, TipoDocumento } from '../data/types'
-import { calcularTotales, clientesConocidos, clientesRegistrados, documentoNuevo, documentosDe, documentosDeCliente, emisorCompleto, emisorDe, emisorVacio, facturaDePresupuesto, imagenesDe, marcaDe, nombreArchivo, numeroRepetido, registrarCliente } from '../lib/facturacion'
+import { calcularTotales, clientesConocidos, clientesRegistrados, documentoNuevo, documentosDe, documentosDeCliente, emisorCompleto, emisorDe, emisorVacio, facturaDePresupuesto, firmaDe, firmasDe, imagenesDe, marcaDe, nombreArchivo, numeroRepetido, registrarCliente } from '../lib/facturacion'
 import { nombreLengua, textosDe, useI18n, type Lang } from '../lib/i18n'
 import { prepararLogo } from '../lib/logos'
 import { COLOR_MARCA, compartirPdf, generarPdfDocumento, repartirFilas, type TextosPdf } from '../lib/pdfFactura'
@@ -290,6 +290,7 @@ function EditorDocumento({ inicial, onClose, onAbrir, onFaltaEmisor }: {
             </span>
           </Campo>
         )}
+        <SelectorFirma doc={d} onCambiar={(firmaId) => cambiar({ firmaId })} />
         <div className="grid grid-cols-2 gap-3">
           <Campo label={t.fcNumero}>
             <input value={d.numero} onChange={(e) => cambiar({ numero: e.target.value })} className={clsx(claseInput, 'font-semibold tabular-nums', repetido && 'border-danger')} />
@@ -496,6 +497,7 @@ function EditorEmisor({ inicial, onClose }: { inicial: DatosEmisor; onClose: () 
             </label>
             {e.firma && <button type="button" onClick={() => cambiar({ firma: undefined })} className="min-h-11 shrink-0 px-2 text-sm text-muted underline">{t.fcQuitarFirma}</button>}
           </div>
+          {e.marcas?.some((m) => m.firma) && <p className="mt-1 text-xs text-muted">{t.fcFirmaGeneralAyuda}</p>}
         </div>
         <div className="rounded-2xl bg-ink/[0.04] p-3">
           <p className="mb-2 text-xs font-semibold uppercase text-muted">{t.fcPorDefecto}</p>
@@ -530,6 +532,38 @@ function SelectorLengua({ valor, onCambiar }: { valor: Lang; onCambiar: (l: Lang
   )
 }
 
+/** Con qué se firma el documento (decisión 0049): automática, la firma general, el sello de una marca o sin firma. */
+function SelectorFirma({ doc, onCambiar }: { doc: DocumentoVenta; onCambiar: (firmaId: string | undefined) => void }) {
+  const { t } = useI18n()
+  const { facturacion } = useStore()
+  const emisor = emisorDe(facturacion)
+  const firmas = firmasDe(emisor)
+  if (!firmas.length) return null
+  const auto = firmaDe(emisor, { marcaId: doc.marcaId })
+  const elegida = doc.firmaId === 'ninguna' || firmas.some((f) => f.id === doc.firmaId) ? doc.firmaId : undefined
+  const opciones: { id?: string; imagen?: string; nombre: string }[] = [
+    { id: undefined, imagen: auto, nombre: t.fcFirmaAuto },
+    ...firmas.map((f) => ({ id: f.id, imagen: f.imagen, nombre: f.marca ? f.marca.nombre || '—' : t.fcFirmaGeneral })),
+    { id: 'ninguna', nombre: t.fcSinFirma },
+  ]
+  return (
+    <Grupo label={t.fcFirma}>
+      <div className="grid grid-cols-3 gap-2">
+        {opciones.map((o) => (
+          <button key={o.id ?? 'auto'} type="button" onClick={() => onCambiar(o.id)} aria-pressed={elegida === o.id}
+            className={clsx('flex flex-col items-center gap-1 rounded-2xl border-2 bg-surface p-1.5 text-xs font-semibold', elegida === o.id ? 'border-(--mp-acento)' : 'border-line')}>
+            <span className="flex h-16 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-1">
+              {o.imagen ? <img src={o.imagen} alt="" className="max-h-full max-w-full object-contain" /> : <X size={18} className="text-muted" aria-hidden />}
+            </span>
+            <span className="max-w-full truncate">{o.nombre}</span>
+          </button>
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-muted">{t.fcFirmaDocAyuda}</p>
+    </Grupo>
+  )
+}
+
 /** Marcas del emisor: se añaden subiendo el logo (se recorta y se saca su color); nombre y color se pueden cambiar. */
 function EditorMarcas({ marcas, onCambiar }: { marcas: MarcaEmisor[]; onCambiar: (m: MarcaEmisor[]) => void }) {
   const { t } = useI18n()
@@ -547,7 +581,8 @@ function EditorMarcas({ marcas, onCambiar }: { marcas: MarcaEmisor[]; onCambiar:
       <p className="mb-2 text-xs text-muted">{t.fcMarcasAyuda}</p>
       <ul className="space-y-2">
         {marcas.map((m) => (
-          <li key={m.id} className="flex items-center gap-2 rounded-2xl border-2 bg-surface p-2" style={{ borderColor: m.color }}>
+          <li key={m.id} className="rounded-2xl border-2 bg-surface p-2" style={{ borderColor: m.color }}>
+            <div className="flex items-center gap-2">
             <label className="grid h-14 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-xl bg-white" title={t.fcCambiarLogo}>
               {m.logo ? <img src={m.logo} alt="" className="size-full object-contain p-1" /> : <ImagePlus size={20} className="text-muted" aria-hidden />}
               <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={t.fcCambiarLogo}
@@ -559,6 +594,18 @@ function EditorMarcas({ marcas, onCambiar }: { marcas: MarcaEmisor[]; onCambiar:
               className="size-11 shrink-0 cursor-pointer rounded-xl border border-line bg-surface p-1" />
             <button type="button" onClick={() => onCambiar(marcas.filter((x) => x.id !== m.id))} aria-label={t.fcQuitarMarca} title={t.fcQuitarMarca}
               className="grid size-10 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg"><X size={18} aria-hidden /></button>
+            </div>
+            {/* Sello propio de la marca (decisión 0049): los documentos de esta marca lo llevan por defecto. */}
+            <div className="mt-2 flex items-center gap-2">
+              <label className="flex h-16 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-line bg-bg px-2 text-sm font-semibold text-muted">
+                {m.firma
+                  ? <img src={m.firma} alt={`${t.fcSelloMarca} ${m.nombre}`} className="size-full object-contain p-1" />
+                  : <><ImagePlus size={18} aria-hidden /> {t.fcSubirSello}</>}
+                <input type="file" accept="image/png,image/jpeg" className="sr-only" aria-label={`${t.fcSelloMarca} ${m.nombre}`.trim()}
+                  onChange={async (ev) => { const f = ev.target.files?.[0]; if (f) cambiar(m.id, { firma: await imagenReducida(f) }); ev.target.value = '' }} />
+              </label>
+              {m.firma && <button type="button" onClick={() => cambiar(m.id, { firma: undefined })} className="min-h-11 shrink-0 px-2 text-sm text-muted underline">{t.fcQuitarFirma}</button>}
+            </div>
           </li>
         ))}
       </ul>

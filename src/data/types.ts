@@ -449,6 +449,9 @@ export interface DocumentoVenta {
   diasPago?: number
   /** Marca del emisor que sale en el PDF. */
   marcaId?: Id
+  /** Firma del PDF (decisión 0049): «emisor» (la general), el id de una marca (su sello) o «ninguna».
+   * Sin valor, automática: el sello de la marca del documento o, si no tiene, la general. */
+  firmaId?: string
   /** Encargo de Pretzhet del que sale. */
   quehacerId?: Id
   /** Factura hecha a partir de este presupuesto. */
@@ -490,6 +493,8 @@ export interface MarcaEmisor {
   logo?: string
   /** #rrggbb; al subir el logo se saca de él. */
   color: string
+  /** Sello o firma propia de la marca (data URL PNG, decisión 0049). */
+  firma?: string
 }
 /** Imagen del diseño de un presupuesto (propuesta de proyecto); una fila por imagen para que cada una sea pequeña. */
 export interface ImagenDocumento {
