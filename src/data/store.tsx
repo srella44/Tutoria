@@ -10,6 +10,7 @@ import { CONFIG_ESTIL, type AlumnePassat, type ConfigEstil, type ExempleEstil } 
 import type { ValorsAlumne } from '../lib/informe/tipus'
 import type { AreaNota, Nota, ValorNota } from '../lib/notes/arees'
 import { cursoDeRubrica, migrarRubriques, type RubricaImportada } from '../lib/rubriquesWord'
+import { aplicarOrden, type CambioOrden } from '../lib/ordenar'
 
 interface Store {
   /** 'guardado': en IndexedDB · 'memoria': el navegador no deja guardar */
@@ -67,6 +68,8 @@ interface Store {
   crearAhersDeActa: (cita: Registro, textos: string[], fechaRevision: string) => void
   borrarAcuerdo: (id: string) => void
   guardarAher: (a: Aher) => void
+  /** Orden e importancia de las tareas de Ahèrs tras arrastrar (decisión 0048). */
+  ordenarAhers: (cambios: Map<string, CambioOrden>) => void
   borrarAher: (id: string) => void
   documentosClaustre: File[]
   addDocumentosClaustre: (archivos: File[]) => void
@@ -88,6 +91,7 @@ interface Store {
   /** Mis pendientes: encargos de Pretzhet y cosas del día a día (decisión 0039). */
   quehaceres: Quehacer[]
   guardarQuehacer: (q: Quehacer) => void
+  ordenarQuehaceres: (cambios: Map<string, CambioOrden>) => void
   borrarQuehacer: (id: string) => void
   /** Cambia de etapa y anota el momento en el historial. */
   moverQuehacer: (id: string, etapa: Etapa) => void
@@ -498,6 +502,8 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
   const [quehaceres, setQuehaceres] = useState<Quehacer[]>(datos.quehaceres ?? [])
   usePersistir('quehaceres', quehaceres, guardar)
   const guardarQuehacer = (q: Quehacer) => setQuehaceres((items) => upsert(items, q))
+  const ordenarQuehaceres = (cambios: Map<string, CambioOrden>) => { if (cambios.size) setQuehaceres((items) => aplicarOrden(items, cambios)) }
+  const ordenarAhers = (cambios: Map<string, CambioOrden>) => { if (cambios.size) setAhers((items) => aplicarOrden(items, cambios)) }
   const borrarQuehacer = (id: string) => setQuehaceres((items) => items.filter((q) => q.id !== id))
   const [facturacion, setFacturacion] = useState<FilaFacturacion[]>(datos.facturacion ?? [])
   usePersistir('facturacion', facturacion, guardar)
@@ -728,6 +734,7 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         crearAhersDeActa,
         borrarAcuerdo,
         guardarAher,
+        ordenarAhers,
         borrarAher,
         documentosClaustre,
         addDocumentosClaustre,
@@ -747,6 +754,7 @@ function StoreCargado({ datos, modo, almacenamiento, onReiniciar, children }: {
         ahers,
         quehaceres,
         guardarQuehacer,
+        ordenarQuehaceres,
         borrarQuehacer,
         moverQuehacer,
         facturacion,

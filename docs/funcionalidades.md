@@ -192,6 +192,7 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 ## Ahèrs: encargos y avisos (decisiones 0039 y 0040)
 
 - App aparte **Ahèrs** en `ahers.pretzhet.app` (página `/ahers/`), con su propio icono en la pantalla de inicio.
+- **Ordenar** (decisión 0048): «Mi orden» (se arrastran las tarjetas por el asa ⠿, con el dedo o el ratón; la página se desplaza sola cerca de los bordes; con el teclado, flechas), «Importancia» (grupos Alta · Media · Baja · Sin importancia; al soltar una tarea sobre otra toma su importancia) y «Entrega» (por fecha, como antes). El modo elegido se recuerda en el aparato. La importancia también se elige en el editor y se ve como píldora en la tarjeta, también en las tareas del cole y en el Inicio de TUTOR-ia.
   Mismo PIN que TUTOR-ia («Ya uso TUTOR-ia en otro dispositivo»), pero solo comparte con ella lo del cole:
   las tareas del cole van y vienen entre las dos; Pretzhet y Día a día solo están en Ahèrs; Ahèrs no descarga el resto de
   datos de TUTOR-ia. TUTOR-ia no tiene pantalla de Ahèrs: lo del cole se ve en su Agenda.

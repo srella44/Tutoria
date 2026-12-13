@@ -1,21 +1,34 @@
 // Mis pendientes (decisión 0039): encargos de Pretzhet con su proceso y sus ventas, cosas del día a día
 // y lo de la escuela, que son los Ahèrs de la Agenda (lo que se apunta en un sitio aparece en el otro).
 import clsx from 'clsx'
-import { ArrowRight, CalendarDays, Check, ChevronDown, Columns3, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, CalendarClock, CalendarDays, Check, ChevronDown, Columns3, Flame, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Asa } from '../components/Arrastre'
+import { useArrastre } from '../lib/useArrastre'
 import { CaraEtapa, COLOR_ETAPA } from '../components/CaraEtapa'
-import { BotoTreureHora, Campo, claseInput, claseTextarea, Hoja } from '../components/Hoja'
+import { BotoTreureHora, Campo, claseInput, claseTextarea, Grupo as GrupoCampo, Hoja } from '../components/Hoja'
 import { AvisoAvisos } from '../components/PanelAvisos'
-import { ListaPasos, SelectorEstado, TarjetaCole } from '../components/TarjetaCole'
+import { ListaPasos, PildoraImportancia, SelectorEstado, SelectorImportancia, TarjetaCole } from '../components/TarjetaCole'
+import { useNombreImportancia } from '../lib/importancia'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
 import { esTarea, etapasDe, leePaso, totalPasos, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
 import { diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
 import { clientesConocidos } from '../lib/facturacion'
 import { useI18n } from '../lib/i18n'
+import { mover, ordenImportancia, ordenManual } from '../lib/ordenar'
 
 type Seccion = 'todo' | SeccionQuehacer | 'cole'
+/** Cómo se ordena la lista (decisión 0048): a mano arrastrando, por importancia o por fecha de entrega. */
+type ModoOrden = 'mio' | 'importancia' | 'entrega'
+const CLAVE_ORDEN = 'ahers.orden'
+const leerModo = (): ModoOrden => { try { const v = localStorage.getItem(CLAVE_ORDEN); return v === 'importancia' || v === 'entrega' ? v : 'mio' } catch { return 'mio' } }
+// Orden de antes (y desempate): por fecha de entrega y, sin ella, lo más nuevo primero.
+const baseQuehacer = (a: Quehacer, b: Quehacer) => (a.aviso ?? '9').localeCompare(b.aviso ?? '9') || b.creado.localeCompare(a.creado)
+const baseCole = (a: Aher, b: Aher) => (a.fecha ?? '9').localeCompare(b.fecha ?? '9')
+const completadosAlFinal = (xs: Aher[]) => [...xs].sort((a, b) => Number(a.completado) - Number(b.completado))
+const IMPORTANCIAS = [3, 2, 1, undefined] as const
 const SECCIONES: { id: Seccion; emoji: string }[] = [
   { id: 'todo', emoji: '🗂️' }, { id: 'pretzhet', emoji: '🧩' }, { id: 'cole', emoji: '🎒' }, { id: 'dia', emoji: '🌷' }, { id: 'emma', emoji: '💜' },
 ]
@@ -35,8 +48,11 @@ function useNombreSeccion() {
 
 export function MisPendents() {
   const { t } = useI18n()
-  const { quehaceres, ahers } = useStore()
+  const { quehaceres, ahers, ordenarQuehaceres, ordenarAhers } = useStore()
   const nombreSeccion = useNombreSeccion()
+  const nombreImportancia = useNombreImportancia()
+  const [modo, setModoEstado] = useState<ModoOrden>(leerModo)
+  const setModo = (m: ModoOrden) => { setModoEstado(m); try { localStorage.setItem(CLAVE_ORDEN, m) } catch { /* sin almacenamiento */ } }
   const [params, setParams] = useSearchParams()
   const seccion = (SECCIONES.some((s) => s.id === params.get('s')) ? params.get('s') : 'todo') as Seccion
   const [vista, setVista] = useState<'lista' | 'tablero'>('lista')
@@ -52,17 +68,13 @@ export function MisPendents() {
   const cuenta = (s: Seccion) => (s === 'cole' ? 0 : enSeccion(s).filter(quehacerAbierto).length)
     + (s === 'cole' || s === 'todo' ? tareasCole.filter((a) => !a.completado).length : 0)
 
-  const lista = enSeccion(seccion)
+  const filtrados = enSeccion(seccion)
     .filter((q) => verTerminados || quehacerAbierto(q))
     .filter((q) => etapaFiltro === null || q.etapa === etapaFiltro)
     .filter((q) => coincide(q.titulo, q.cliente, q.notas))
-    .sort((a, b) => Number(Boolean(b.fijado)) - Number(Boolean(a.fijado))
-      || (a.aviso ?? '9').localeCompare(b.aviso ?? '9')
-      || b.creado.localeCompare(a.creado))
-  const cole = seccion === 'cole' || seccion === 'todo'
-    ? tareasCole.filter((a) => (verTerminados || !a.completado) && coincide(a.texto))
-      .sort((a, b) => Number(a.completado) - Number(b.completado) || (a.fecha ?? '9').localeCompare(b.fecha ?? '9'))
-    : []
+  const lista = modo === 'entrega' ? [...filtrados].sort(baseQuehacer) : modo === 'importancia' ? ordenImportancia(filtrados, baseQuehacer) : ordenManual(filtrados, baseQuehacer)
+  const coleFiltrado = seccion === 'cole' || seccion === 'todo' ? tareasCole.filter((a) => (verTerminados || !a.completado) && coincide(a.texto)) : []
+  const cole = completadosAlFinal(modo === 'entrega' ? [...coleFiltrado].sort(baseCole) : modo === 'importancia' ? ordenImportancia(coleFiltrado, baseCole) : ordenManual(coleFiltrado, baseCole))
   // Cole y Día a día son listas sencillas (pendiente o hecho), sin etapas.
   const conEtapas = seccion === 'pretzhet' || seccion === 'todo'
 
@@ -70,8 +82,21 @@ export function MisPendents() {
     if (seccion === 'cole') { setEditandoCole({ id: crypto.randomUUID(), texto: '', completado: false }); return }
     setEditando({ id: crypto.randomUUID(), seccion: seccion === 'todo' ? 'pretzhet' : seccion, titulo: '', etapa: 0, creado: new Date().toISOString(), historial: { 0: new Date().toISOString() } })
   }
-  const fijados = lista.filter((q) => q.fijado)
-  const otros = lista.filter((q) => !q.fijado)
+  // Por importancia se agrupa por importancia; si no, los fijados van arriba.
+  const fijados = modo === 'importancia' ? [] : lista.filter((q) => q.fijado)
+  const otros = modo === 'importancia' ? lista : lista.filter((q) => !q.fijado)
+
+  // Arrastrar (decisión 0048): se mueve en el orden de todas las tareas de la colección, así que el orden se
+  // conserva al cambiar de sección o de filtro. Por importancia, la tarea toma la importancia de donde se suelta.
+  const puedeArrastrar = modo !== 'entrega' && !(conEtapas && vista === 'tablero')
+  const arrastreQ = useArrastre('quehaceres', [...fijados, ...otros].map((q) => q.id), (id, destino, despues) =>
+    ordenarQuehaceres(mover(ordenManual(quehaceres, baseQuehacer), id, destino, despues,
+      modo === 'importancia' ? { valor: quehaceres.find((q) => q.id === destino)?.importancia } : undefined)))
+  const arrastreC = useArrastre('cole', cole.map((a) => a.id), (id, destino, despues) =>
+    ordenarAhers(mover(ordenManual(tareasCole, baseCole), id, destino, despues,
+      modo === 'importancia' ? { valor: tareasCole.find((a) => a.id === destino)?.importancia } : undefined)))
+  const tarjeta = (q: Quehacer) => <TarjetaQuehacer key={q.id} q={q} onEditar={setEditando} verSeccion={seccion === 'todo'} arrastre={puedeArrastrar ? arrastreQ : undefined} />
+  const sinOrdenarAun = !quehaceres.some((q) => q.orden !== undefined) && !tareasCole.some((a) => a.orden !== undefined)
 
   return (
     <div className="mis-pendents min-h-full">
@@ -134,6 +159,16 @@ export function MisPendents() {
               ))}
             </div>
           )}
+          {!(conEtapas && vista === 'tablero') && (
+            <div className="flex rounded-full border border-line bg-surface p-1" role="group" aria-label={t.ordenarPor}>
+              {([['mio', ArrowUpDown, t.mpOrdenMio], ['importancia', Flame, t.mpImportancia], ['entrega', CalendarClock, t.mpEntregaCorta]] as const).map(([m, Icono, nombre]) => (
+                <button key={m} onClick={() => setModo(m)} aria-pressed={modo === m}
+                  className={clsx('flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', modo === m ? 'bg-(--mp-acento) text-white' : 'text-muted')}>
+                  <Icono size={16} aria-hidden />{nombre}
+                </button>
+              ))}
+            </div>
+          )}
           <label className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
             <input type="checkbox" checked={verTerminados} onChange={(e) => setVerTerminados(e.target.checked)} className="size-5 accent-accent" />
             {t.mpVerTerminados}
@@ -166,8 +201,14 @@ export function MisPendents() {
                 <button onClick={nuevo} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-(--mp-acento) px-5 font-semibold text-white"><Plus size={18} />{t.mpNuevo}</button>
               </div>
             )}
-            {fijados.length > 0 && <Grupo titulo={<><Pin size={14} aria-hidden /> {t.mpFijados}</>}>{fijados.map((q) => <TarjetaQuehacer key={q.id} q={q} onEditar={setEditando} verSeccion={seccion === 'todo'} />)}</Grupo>}
-            {otros.length > 0 && <Grupo titulo={fijados.length ? t.mpOtros : undefined}>{otros.map((q) => <TarjetaQuehacer key={q.id} q={q} onEditar={setEditando} verSeccion={seccion === 'todo'} />)}</Grupo>}
+            {puedeArrastrar && sinOrdenarAun && lista.length + cole.length > 1 && <p className="mb-3 px-1 text-sm text-muted">{t.mpOrdenAyuda}</p>}
+            {modo === 'importancia' ? IMPORTANCIAS.map((imp) => {
+              const xs = lista.filter((q) => q.importancia === imp)
+              return xs.length > 0 && <Grupo key={imp ?? 0} titulo={imp ? <>{'!'.repeat(imp)} {nombreImportancia(imp)}</> : t.mpSinImportancia}>{xs.map(tarjeta)}</Grupo>
+            }) : <>
+              {fijados.length > 0 && <Grupo titulo={<><Pin size={14} aria-hidden /> {t.mpFijados}</>}>{fijados.map(tarjeta)}</Grupo>}
+              {otros.length > 0 && <Grupo titulo={fijados.length ? t.mpOtros : undefined}>{otros.map(tarjeta)}</Grupo>}
+            </>}
             {(seccion === 'cole' || (seccion === 'todo' && cole.length > 0)) && (
               <section className="mt-5">
                 <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
@@ -175,7 +216,7 @@ export function MisPendents() {
                   {/* Lo de la escuela son los Ahèrs: también se ven en la Agenda de TUTOR-ia (decisión 0039). */}
                   <span className="ml-auto flex items-center gap-1 normal-case tracking-normal font-medium"><CalendarDays size={14} aria-hidden />{t.mpVerAgenda}</span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cole.map((a) => <TarjetaCole key={a.id} a={a} onEditar={setEditandoCole} />)}</div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cole.map((a) => <TarjetaCole key={a.id} a={a} onEditar={setEditandoCole} arrastre={puedeArrastrar ? arrastreC : undefined} />)}</div>
                 {cole.length === 0 && (
                   <div className="rounded-3xl border border-dashed border-line px-6 py-8 text-center">
                     <p className="font-semibold">{t.nadaPendiente}</p>
@@ -210,7 +251,7 @@ function textoEntrega(entrega: string, lang: 'oc' | 'es', t: ReturnType<typeof u
   return `${t.mpEntregaCorta}: ${dia}${entrega.length > 10 ? ` ${entrega.slice(11, 16)}` : ''}`
 }
 
-function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; onEditar: (q: Quehacer) => void; compacta?: boolean; verSeccion?: boolean }) {
+function TarjetaQuehacer({ q, onEditar, compacta, verSeccion, arrastre }: { q: Quehacer; onEditar: (q: Quehacer) => void; compacta?: boolean; verSeccion?: boolean; arrastre?: ReturnType<typeof useArrastre> }) {
   const { t, lang } = useI18n()
   const { guardarQuehacer, moverQuehacer } = useStore()
   const venta = q.seccion === 'pretzhet' && (q.precio ?? 0) > 0
@@ -219,8 +260,9 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
   const etapas = etapasDe(q.seccion)
   const siguiente = etapas.find((e) => e > q.etapa) ?? null
   const sub = [q.cliente && `👤 ${q.cliente}`, verSeccion && ETIQUETA_SECCION[q.seccion](t)].filter(Boolean).join(' · ')
+  const marca = arrastre?.tarjeta(q.id)
   return (
-    <article className={clsx('rounded-3xl border bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]', q.fijado ? 'border-(--mp-acento)/40' : 'border-line')}>
+    <article {...marca} className={clsx('rounded-3xl border bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]', q.fijado ? 'border-(--mp-acento)/40' : 'border-line', marca?.className)}>
       <div className="flex items-start gap-3">
         <button onClick={() => onEditar(q)} className="grid size-11 shrink-0 place-items-center rounded-2xl text-2xl" style={{ background: `${COLOR_ETAPA[q.etapa]}33` }} aria-label={t.mpEditar}>
           {q.emoji || '📝'}
@@ -230,11 +272,13 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion }: { q: Quehacer; o
           {sub && <p className="truncate text-sm text-muted">{sub}</p>}
         </button>
         {q.fijado && <Pin size={16} className="mt-1 shrink-0 text-(--mp-acento)" aria-label={t.fixats} />}
+        {arrastre && <Asa etiqueta={t.mpArrastrar} {...arrastre.asa(q.id)} />}
       </div>
       {!compacta && q.notas && <p className="mt-2 line-clamp-2 text-[15px] text-ink/80">{q.notas}</p>}
       {!compacta && <ListaPasos className="mt-2" pasos={q.pasos} onCambiar={(pasos) => guardarQuehacer({ ...q, pasos })} />}
-      {(venta || q.aviso) && (
+      {(venta || q.aviso || q.importancia) && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <PildoraImportancia valor={q.importancia} />
           {venta && (
             <button onClick={() => guardarQuehacer({ ...q, cobrado: q.cobrado ? undefined : new Date().toISOString() })}
               className={clsx('flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold',
@@ -370,6 +414,9 @@ function EditorCole({ inicial, onClose }: { inicial: Aher; onClose: () => void }
         <Campo label={t.mpProceso}>
           <SelectorEstado valor={estado} onCambiar={(v) => cambiar({ completado: v === 2, iniciado: v === 1 || undefined })} />
         </Campo>
+        <GrupoCampo label={t.mpImportancia}>
+          <SelectorImportancia valor={a.importancia} onCambiar={(importancia) => cambiar({ importancia })} />
+        </GrupoCampo>
         <Campo label={t.mpEntrega}>
           <span className="flex gap-1.5">
             <input type="date" value={a.fecha ?? ''} onChange={(e) => cambiar({ fecha: e.target.value || undefined, ...(!e.target.value && { hora: undefined }) })} className={`${claseInput} min-w-0`} />
@@ -551,6 +598,10 @@ function EditorQuehacer({ inicial, onClose }: { inicial: Quehacer; onClose: () =
             ))}
           </div>
         )}
+
+        <GrupoCampo label={t.mpImportancia}>
+          <SelectorImportancia valor={q.importancia} onCambiar={(importancia) => cambiar({ importancia })} />
+        </GrupoCampo>
 
         <Campo label={t.mpEntrega} ayuda={t.mpEntregaAyuda}>
           <span className="flex gap-1.5">
