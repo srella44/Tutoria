@@ -42,7 +42,7 @@ export function avanzarFirma(paso: PasoFirma, accion: AccionFirma, firmas: reado
       if (paso.tipo !== 'confirmar' || accion.indice < 0 || accion.indice >= total) return paso
       return { tipo: 'firma', indice: accion.indice, corrigiendo: true }
     case 'acabar':
-      // «Acabar» y «Confirmar e tornar ath tutor/a» llevan siempre a la pantalla del PIN: la familia no sale sola.
+      // «Acabar» y «Confirmar e tornar ath tutor o tutora» llevan siempre a la pantalla del PIN: la familia no sale sola.
       return paso.tipo === 'pin' ? paso : { tipo: 'pin', volver: paso }
     case 'anular':
       return paso.tipo === 'pin' ? paso.volver : paso

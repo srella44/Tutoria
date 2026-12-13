@@ -91,14 +91,14 @@ describe('Mòde firma paso a paso', () => {
     fireEvent.click(boton(/^Seguent/))
     trazar()
     expect(guardadas).toEqual([PNG, PNG])
-    fireEvent.click(boton(/Seguent: confirmar/))
+    fireEvent.click(boton(/Següent: confirmar/))
 
     expect(screen.getByRole('heading', { name: 'Tot ei a punt?' })).toBeTruthy()
     expect(screen.getByText(/^Firmada eth .+ a les \d\d:\d\d$/)).toBeTruthy()
     // Corregir: se elige la firma y se vuelve directamente a confirmar.
     fireEvent.click(boton('Corregir ua firma · Mèstra Ficticia'))
     expect(screen.getByRole('heading', { name: 'Mèstra Ficticia' })).toBeTruthy()
-    fireEvent.click(boton(/Seguent: confirmar/))
+    fireEvent.click(boton(/Següent: confirmar/))
     expect(screen.getByRole('heading', { name: 'Tot ei a punt?' })).toBeTruthy()
   })
 
@@ -106,14 +106,14 @@ describe('Mòde firma paso a paso', () => {
     render(<Prueba inicial={[PNG, PNG]} />)
     fireEvent.click(boton(/È liejut era acta/))
     fireEvent.click(boton(/^Seguent/))
-    fireEvent.click(boton(/Seguent: confirmar/))
-    fireEvent.click(boton('Confirmar e tornar ath tutor/a'))
+    fireEvent.click(boton(/Següent: confirmar/))
+    fireEvent.click(boton('Confirmar e tornar ath tutor o tutora'))
 
     expect(screen.getByText('Gràcies.', { exact: false })).toBeTruthy()
     fireEvent.click(boton('Anullar'))
     expect(screen.getByRole('heading', { name: 'Tot ei a punt?' })).toBeTruthy()
 
-    fireEvent.click(boton('Confirmar e tornar ath tutor/a'))
+    fireEvent.click(boton('Confirmar e tornar ath tutor o tutora'))
     // PIN equivocado: no sale y avisa.
     for (const cifra of '1111') fireEvent.click(boton(new RegExp(`^${cifra}`)))
     await act(async () => { fireEvent.click(boton('Desblocar')) })

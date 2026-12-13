@@ -38,7 +38,7 @@ export function useNotes(cursoId?: string) {
   }, [historic, alumnes, arees, curso.id, st.informes, st.informesAlumnes, st.rubriquesScenaris, st.dadesScenaris, st.assignacionsScenaris])
 
   /**
-   * Petición «Prepausa IA» de un alumno: evidencias anonimizadas y sin salud (ni nombres, ni fechas, ni diagnósticos).
+   * Petición «Prepausa dera IA» de un alumno: evidencias anonimizadas y sin salud (ni nombres, ni fechas, ni diagnósticos).
    * El contexto lleva la lista de áreas con su identificador.
    */
   const peticioIA = (alumnoId: string): { text: string; context: string } | null => {

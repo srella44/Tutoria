@@ -1,4 +1,4 @@
-// Informe de un alumno (decisión 0036): una caja por sección con «Brolhon IA» (ejemplos del estilo del tutor +
+// Informe de un alumno (decisión 0036): una caja por sección con «Brolhon dera IA» (ejemplos del estilo del tutor +
 // evidencias del alumno, sin salud), «Semblant a…», «Copiar» y «Hèt». «Copiar tot» junta las secciones en orden para
 // pegarlas en Canva. Lo que el tutor marca como hecho se aprende como ejemplo de estilo (si no lo ha desactivado).
 import clsx from 'clsx'
