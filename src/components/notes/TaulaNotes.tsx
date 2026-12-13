@@ -1,6 +1,6 @@
 // «Nòtes finaus» del T3 (decisión 0038): tabla alumnado × áreas con las calificaciones de Esfer@ (NA · AS · AN · AE).
 // La propuesta orientativa (local, determinista) se ve tenue en las casillas vacías y nunca se pone sola: un toque la
-// acepta. «Prepausa IA» por alumno (evidencias anonimizadas, sin salud): el motivo solo vive en pantalla.
+// acepta. «Prepausa dera IA» por alumno (evidencias anonimizadas, sin salud): el motivo solo vive en pantalla.
 import clsx from 'clsx'
 import { Check, ClipboardCopy, Download, Plus, Printer, RotateCcw, Settings2, Sparkles, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'

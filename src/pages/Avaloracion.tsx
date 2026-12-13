@@ -1,6 +1,6 @@
 // «Session d'avaloracion» (decisión 0036): el acta del trimestre. Párrafo del grupo (OBSERVACIONS) y una observación por
-// alumno, con «Brolhon IA» (ejemplos de actas del tutor, sin salud) y «Semblant a…» (observaciones de otros años).
-// En el T3, las alertas de las notas finales (decisión 0038). Los acuerdos los escribe el tutor y nunca van a la IA. «Copiar» y «Baishar .docx» (tabla Alumne | Observacion).
+// alumno, con «Brolhon dera IA» (ejemplos de actas del tutor, sin salud) y «Semblant a…» (observaciones de otros años).
+// En el T3, las alertas de las notas finales (decisión 0038). Los acuerdos los escribe el tutor y nunca van a la IA. «Copiar» y «Baishar eth .docx» (tabla Alumne | Observacion).
 import clsx from 'clsx'
 import { ArrowLeft, ClipboardList, Copy, Download, Users } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
