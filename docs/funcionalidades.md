@@ -90,7 +90,7 @@ Para activar la función, habilita Google Calendar API en un proyecto de Google 
 - **Aviso «Installa TUTOR-ia»** (decisión 0031): al abrir en el navegador de un iPhone, iPad (también el que se presenta como Mac táctil) o Android, sin estar instalada, una tarjeta explica cómo añadirla a la pantalla de inicio: en iPhone/iPad, botón Compartir de Safari (dibujado) → «Añadir a pantalla de inicio» → «Añadir»; en Android, botón «Installar» si el navegador lo ofrece y si no, menú ⋮ → «Instalar aplicación». «Ara non» (hasta la próxima apertura) y «Non tornar a mostrar» (recordado en el navegador). Sale también sobre la pantalla del PIN, nunca en el ordenador, dentro de la app instalada, con el Mòde firma ni con la pantalla de actualización.
 
 - Exportación de citas a calendarios compatibles con `.ics` desde las listas o desde una cita. Incluye hora y un título genérico para las amassades del alumnado, sin nombres ni notas.
-- Cambio de idioma aranés ⇄ castellano desde Ajustes. Se recuerda en el navegador.
+- Cambio de idioma aranés ⇄ castellano desde Ajustes. Se recuerda en el navegador. Los textos en aranés de Ahèrs, el modo firma, Scenaris, el informe y las notas finales están revisados (decisión 0047).
 - Vista previa de una sola página: `npm run build:artifact` genera `dist-preview/index.html`.
 - Registros protegidos: el texto se oculta (••••••) a la espera del desbloqueo extra de la Fase 2.
 - PWA instalable con service worker (actualización obligatoria, ver arriba).

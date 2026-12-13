@@ -127,7 +127,7 @@ export function alertes(arees: AreaNota[], files: { alumnoId: string; notes?: No
   return out
 }
 
-/** Lee la respuesta de «Prepausa IA»: una línea por área «id: NOTA — rason». Lo que no se entiende, se ignora. */
+/** Lee la respuesta de «Prepausa dera IA»: una línea por área «id: NOTA — rason». Lo que no se entiende, se ignora. */
 export function llegirPrepausaIA(text: string, arees: AreaNota[]): Record<string, Prepausa> {
   const out: Record<string, Prepausa> = {}
   for (const l of text.split('\n')) {
