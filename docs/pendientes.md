@@ -1,5 +1,12 @@
 # Pendientes
 
+## Ahèrs · Facturación y ventas
+
+- [x] Probar el acceso directo, el editor de factura y la navegación de ambas lenguas entre 320 y 1366 px con datos ficticios. Comprobar borrador, número propuesto, emisor, IVA y emisión.
+- [x] Cubrir meses sin cobros, cambio de año, material sin indicar, pérdidas y separación de saldos pendientes. Conservar el acceso al histórico desde Todo y Pretzhet.
+- [ ] Validar en aranés «Mes actuau», «Ahèrs crubadi sense còst indicat», «Pendent de crubar de toti es mesi», la explicación del beneficio, «Opcions deth document», «Impòsti e totau», «Revisa» y «Prèsta entà eméter».
+- [ ] Revisar el teclado decimal y la posición del total en iPhone y iPad físicos al editar varias líneas.
+
 ## Uso diario de TUTOR-ia (decisión 0053)
 
 - [x] Actualizar Inicio con el horario, las siguientes sesiones y accesos a observaciones y pósits. Mostrar las citas de hoy antes de los recordatorios.

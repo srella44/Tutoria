@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClienteRegistrado, DocumentoVenta, FilaFacturacion, Quehacer } from '../data/types'
-import { comoBorrador, facturaCompleta, calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, firmaDe, firmasDe, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
+import { comoBorrador, facturaCompleta, faltaFactura, calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, firmaDe, firmasDe, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
 
 const doc = (x: Partial<DocumentoVenta>): DocumentoVenta => ({
   id: crypto.randomUUID(), tipo: 'factura', numero: 'F2026-001', fecha: '2026-12-12', cliente: { nombre: 'Cliente' },
@@ -9,6 +9,18 @@ const doc = (x: Partial<DocumentoVenta>): DocumentoVenta => ({
 const linea = (cantidad: number, precio: number) => ({ id: crypto.randomUUID(), concepto: 'Cosa', cantidad, precio })
 
 describe('emisión de facturas', () => {
+  it('el aviso del editor señala la primera línea incompleta y salta las vacías', () => {
+    const vacia = { ...linea(1, 0), concepto: '' }
+    const sinCantidad = linea(0, 5)
+    const sinTexto = { ...linea(1, 8), concepto: ' ' }
+    const incompleta = doc({ lineas: [vacia, sinCantidad, sinTexto] })
+    expect(faltaFactura(incompleta)).toEqual({ campo: 'cantidad', id: sinCantidad.id })
+    expect(faltaFactura(doc({ lineas: [vacia, sinTexto] }))).toEqual({ campo: 'concepto', id: sinTexto.id })
+    expect(faltaFactura(doc({ lineas: [linea(1, 0)] }))?.campo).toBe('total')
+    expect(faltaFactura(doc({ cliente: { nombre: '' } }))?.campo).toBe('cliente')
+    expect(faltaFactura(doc({ lineas: [vacia, linea(1, 5)] }))).toBeNull()
+  })
+
   it('un borrador conserva sus datos sin reservar un número ni cambiar los anteriores', () => {
     const previa = doc({})
     const nueva = facturaDePresupuesto(doc({ tipo: 'presupuesto', lineas: [linea(2, 4)] }), [previa], previa.fecha)
