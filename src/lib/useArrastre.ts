@@ -52,7 +52,10 @@ export function useArrastre(grupo: string, ids: string[], onSoltar: (id: string,
       const e = ref.current
       if (e && scroll.current) {
         const margen = 80
-        const v = e.y < margen ? -(margen - e.y) / 5 : e.y > innerHeight - margen ? (e.y - (innerHeight - margen)) / 5 : 0
+        // El área que se desplaza acaba encima de la barra inferior de la app.
+        const { top, bottom } = scroll.current === document.scrollingElement
+          ? { top: 0, bottom: innerHeight } : scroll.current.getBoundingClientRect()
+        const v = e.y < top + margen ? (e.y - top - margen) / 5 : e.y > bottom - margen ? (e.y - bottom + margen) / 5 : 0
         if (v) { scroll.current.scrollTop += v; actualizar({}) }
       }
       raf = requestAnimationFrame(paso)

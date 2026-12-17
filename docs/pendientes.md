@@ -1,5 +1,11 @@
 # Pendientes
 
+## Navegación de Ahèrs (decisión 0052)
+
+- [x] Acceso a las cuatro áreas, Todo y Facturas en la barra inferior, con recuentos y «Nueva factura» al principio de la pantalla.
+- [x] Comprobar ambos idiomas, el enlace directo, la factura desde un encargo y el alta rápida al cambiar de sección con datos de prueba.
+- [ ] Confirmar en iPhone y iPad físicos el margen del gesto inferior y la vuelta a la lista al cerrar el teclado de la app instalada.
+
 ## Revisión móvil (decisión 0051)
 
 - [x] Separar borradores y facturas emitidas, incluir Cole en el tablero y en el alta rápida, destacar vencidos y hoy y permitir deshacer el último cobro.
@@ -8,6 +14,7 @@
 
 ## Validación del aranés (Sergio)
 
+- [ ] Ahèrs. Revisar los mensajes separados para las dos listas vacías en «Factures» y «Pressupòsti» (`fcSinFacturas` y `fcSinPresupuestos`).
 - [ ] TUTOR-ia. Revisar «Triar alumnes» (Elegir alumnos), «Agèr» (Ayer), «I a un brolhon pendent.» (Hay un borrador pendiente), «Vòs eliminar eth brolhon?» (¿Quieres borrar el borrador?), «Non s’a pogut daurir eth brolhon.» (No se ha podido abrir el borrador) y «Non s’a pogut enregistrar eth brolhon. Còpia eth tèxte abans de barrar.» (No se ha podido guardar el borrador. Copia el texto antes de cerrar).
 - [ ] Ahèrs. Revisar «Aué» (Hoy), «Vençudi» (Vencidos), «Filtres» (Filtros), «Des·hèir» (Deshacer), «Non i a cap de resultat.» (Sin resultados), «Brolhon / Brolhons» (Borrador / Borradores), «Enregistrar brolhon» (Guardar borrador), «Eméter factura» (Emitir factura), «Numèro prepausat» (Número propuesto) y los avisos de numeración y requisitos en `src/lib/i18n.tsx` (`fcAvisoBorrador`, `fcRequisitos`).
 

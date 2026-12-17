@@ -67,7 +67,12 @@ export function Facturas() {
     if (nuevo !== 'presupuesto' && nuevo !== 'factura') return undefined
     return documentoNuevo(nuevo, facturacion, quehaceres.find((q) => q.id === params.get('de')), undefined, lang)
   })
-  const [vista, setVista] = useState<TipoDocumento | 'clientes'>(editando?.tipo ?? 'factura')
+  // El acceso inferior a Facturas vuelve a su lista incluso desde Clientes o Presupuestos.
+  const tipo = params.get('tipo') ?? params.get('nuevo')
+  const vista = tipo === 'presupuesto' || tipo === 'clientes' ? tipo : 'factura'
+  const setVista = (s: TipoDocumento | 'clientes') => {
+    setParams(s === 'factura' ? { ver: 'facturas' } : { ver: 'facturas', tipo: s }, { replace: true })
+  }
   const [editandoEmisor, setEditandoEmisor] = useState(false)
   const [editandoCliente, setEditandoCliente] = useState<ClienteRegistrado>()
   const clientes = clientesRegistrados(facturacion)
@@ -78,6 +83,8 @@ export function Facturas() {
     void import('pdf-lib')
     if (!params.has('nuevo')) return
     const p = new URLSearchParams(params)
+    if (p.get('nuevo') === 'presupuesto') p.set('tipo', 'presupuesto')
+    else p.delete('tipo')
     p.delete('nuevo')
     p.delete('de')
     setParams(p, { replace: true })
@@ -90,8 +97,25 @@ export function Facturas() {
 
   return (
     <>
-      <PageHeader title={t.fcTitulo} />
-      <div className="mis-pendents mx-auto max-w-3xl space-y-4 px-4 py-4">
+      <PageHeader title={<span className="max-[359px]:text-base">{t.fcTitulo}</span>} />
+      <div className="mis-pendents mx-auto max-w-3xl space-y-3 px-4 py-4">
+        <div className="flex flex-col gap-3 sm:flex-row-reverse sm:items-center">
+          <button onClick={() => (vista === 'clientes' ? setEditandoCliente(nuevoCliente()) : setEditando(documentoNuevo(vista, facturacion, undefined, undefined, lang)))}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-(--mp-acento) px-4 font-bold text-white shadow-sm active:scale-[.98]">
+            <Plus size={21} aria-hidden />{vista === 'factura' ? t.fcNuevaFactura : vista === 'presupuesto' ? t.fcNuevoPresupuesto : t.fcNuevoCliente}
+          </button>
+          <div className="grid min-w-0 flex-1 grid-cols-[1fr_1.25fr_1fr] rounded-2xl border border-line bg-surface p-1 sm:grid-cols-3" role="group" aria-label={t.fcTitulo}>
+            {(['factura', 'presupuesto', 'clientes'] as const).map((x) => (
+              <button key={x} aria-pressed={vista === x} onClick={() => setVista(x)}
+                className={clsx('flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-xs font-semibold min-[380px]:text-sm',
+                  vista === x ? 'bg-ink text-white' : 'text-muted')}>
+                {x === 'factura' ? t.fcFacturas : x === 'presupuesto' ? t.fcPresupuestos : t.fcClientes}
+                <span className="text-xs tabular-nums">{x === 'clientes' ? clientes.length : docs.filter((d) => d.tipo === x).length}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <button onClick={() => setEditandoEmisor(true)}
           className={clsx('flex w-full items-center gap-3 rounded-2xl border p-3.5 text-left', emisorCompleto(emisor) ? 'border-line bg-surface' : 'border-(--mp-acento) bg-(--mp-acento)/[0.07]')}>
           <Receipt size={22} className="shrink-0 text-muted" aria-hidden />
@@ -101,22 +125,6 @@ export function Facturas() {
           </span>
           <span className="text-sm font-semibold text-accent">{t.fcEditar}</span>
         </button>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex w-full min-w-0 gap-1 sm:w-auto sm:flex-1 rounded-full bg-ink/[0.05] p-1" role="tablist">
-            {(['factura', 'presupuesto', 'clientes'] as const).map((x) => (
-              <button key={x} role="tab" aria-selected={vista === x} onClick={() => setVista(x)}
-                className={clsx('min-h-11 flex-1 rounded-full px-1 text-xs sm:text-sm font-semibold', vista === x ? 'bg-ink text-white' : 'text-muted')}>
-                {x === 'factura' ? t.fcFacturas : x === 'presupuesto' ? t.fcPresupuestos : t.fcClientes}{' '}
-                <span className="opacity-70">{x === 'clientes' ? clientes.length : docs.filter((d) => d.tipo === x).length}</span>
-              </button>
-            ))}
-          </div>
-          <button onClick={() => (vista === 'clientes' ? setEditandoCliente(nuevoCliente()) : setEditando(documentoNuevo(vista, facturacion, undefined, undefined, lang)))}
-            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-(--mp-acento) px-4 font-semibold text-white sm:flex-none">
-            <Plus size={18} aria-hidden />{vista === 'factura' ? t.fcNuevaFactura : vista === 'presupuesto' ? t.fcNuevoPresupuesto : t.fcNuevoCliente}
-          </button>
-        </div>
 
         {vista === 'clientes' && (clientes.length === 0
           ? <p className="rounded-3xl border border-dashed border-line p-6 text-center text-sm text-muted">{t.fcSinClientes}</p>
@@ -148,7 +156,7 @@ export function Facturas() {
             </ul>
           ))}
 
-        {vista !== 'clientes' && lista.length === 0 && <p className="rounded-3xl border border-dashed border-line p-6 text-center text-sm text-muted">{t.fcVacio}</p>}
+        {vista !== 'clientes' && lista.length === 0 && <p className="rounded-2xl border border-dashed border-line p-5 text-center text-sm text-muted">{vista === 'factura' ? t.fcSinFacturas : t.fcSinPresupuestos}</p>}
         {vista !== 'clientes' && grupos.map((anyo) => (
           <section key={anyo}>
             <h2 className="px-1 pb-1.5 text-sm font-semibold text-muted">{anyo}</h2>
