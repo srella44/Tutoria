@@ -1,7 +1,7 @@
 // Mis pendientes (decisión 0039): encargos de Pretzhet con su proceso y sus ventas, cosas del día a día
 // y lo de la escuela, que son los Ahèrs de la Agenda (lo que se apunta en un sitio aparece en el otro).
 import clsx from 'clsx'
-import { ArrowRight, ArrowUpDown, CalendarClock, CalendarDays, Check, ChevronDown, Columns3, Flame, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, CalendarClock, CalendarDays, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, Columns3, Flame, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Asa } from '../components/Arrastre'
@@ -16,6 +16,7 @@ import { useStore } from '../data/store'
 import { esTarea, etapasDe, leePaso, totalPasos, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
 import { ahoraLocalIso, diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
 import { clientesConocidos } from '../lib/facturacion'
+import { resumenVentas } from '../lib/ventas'
 import { useI18n } from '../lib/i18n'
 import { mover, ordenImportancia, ordenManual } from '../lib/ordenar'
 import { SECCIONES, type AltaRapida, type Seccion } from '../lib/seccionesAhers'
@@ -42,7 +43,6 @@ const ETIQUETA_SECCION: Record<SeccionQuehacer, (t: ReturnType<typeof useI18n>['
 }
 
 const eur = (n: number, lang: string) => n.toLocaleString(lang === 'oc' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' })
-const mismoMes = (iso: string, d: Date) => { const x = new Date(iso); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() }
 
 export function MisPendents({ seccion, pendientes, borrador, setBorrador }: {
   seccion: Seccion
@@ -253,7 +253,7 @@ export function MisPendents({ seccion, pendientes, borrador, setBorrador }: {
         {etapaFiltro !== null && <button className="mt-2 flex min-h-10 items-center gap-2 rounded-full bg-ink px-3 text-sm font-semibold text-white" onClick={() => setEtapaFiltro(null)}>
           {t.mpPretzhet} · {t.mpEtapas[etapaFiltro]} <X size={16} />
         </button>}
-        {conEtapas && <ResumenVentas quehaceres={quehaceres.filter((q) => q.seccion === 'pretzhet')} />}
+        {conEtapas && <ResumenVentas key={seccion} quehaceres={quehaceres} compacto={seccion === 'todo'} />}
 
         {tablero ? (
           <div className="-mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4">
@@ -541,69 +541,83 @@ function EditorCole({ inicial, onClose }: { inicial: Aher; onClose: () => void }
   )
 }
 
-function ResumenVentas({ quehaceres }: { quehaceres: Quehacer[] }) {
+function ResumenVentas({ quehaceres, compacto }: { quehaceres: Quehacer[]; compacto: boolean }) {
   const { t, lang } = useI18n()
-  const hoy = new Date()
-  const conPrecio = quehaceres.filter((q) => (q.precio ?? 0) > 0)
-  const datos = (() => {
-    const delMes = (d: Date) => conPrecio.filter((q) => q.cobrado && mismoMes(q.cobrado, d))
-    const suma = (xs: Quehacer[], f: (q: Quehacer) => number) => xs.reduce((s, q) => s + f(q), 0)
-    const meses = Array.from({ length: 6 }, (_, i) => new Date(hoy.getFullYear(), hoy.getMonth() - 5 + i, 1)).map((d) => {
-      const xs = delMes(d)
-      return { d, cobrado: suma(xs, (q) => q.precio ?? 0), beneficio: suma(xs, (q) => (q.precio ?? 0) - (q.coste ?? 0)) }
-    })
-    const anyo = conPrecio.filter((q) => q.cobrado && new Date(q.cobrado).getFullYear() === hoy.getFullYear())
-    const pendientes = conPrecio.filter((q) => !q.cobrado)
-    return {
-      meses,
-      actual: meses[5],
-      anyo: { cobrado: suma(anyo, (q) => q.precio ?? 0), beneficio: suma(anyo, (q) => (q.precio ?? 0) - (q.coste ?? 0)) },
-      porCobrar: suma(pendientes, (q) => q.precio ?? 0),
-      nPorCobrar: pendientes.length,
-      sinCobrar: pendientes.filter((q) => q.etapa === ULTIMA_ETAPA).length,
-    }
-  })()
-  if (!conPrecio.length) return null
-  const max = Math.max(1, ...datos.meses.map((m) => m.cobrado))
-  const mes = mesYAnyo(hoy, lang).split(' ')[0]
-  return (
-    <details className="group/ventas mt-2 rounded-2xl border border-line bg-surface px-3 open:pb-3">
-      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-1 text-sm font-semibold">
-        <span className="flex items-center gap-1"><ChevronDown className="group-open/ventas:rotate-180" size={16} aria-hidden />{t.mpVentasDe} {mes}</span>
-        <span className="text-muted">{eur(datos.porCobrar, lang)} · {t.mpPorCobrar}</span>
-      </summary>
-      <div className="mt-2 grid grid-cols-3 gap-3">
-        <Dato valor={eur(datos.actual.cobrado, lang)} nombre={t.mpCobrado} className="text-(--mp-verde)" />
-        <Dato valor={eur(datos.actual.beneficio, lang)} nombre={t.mpBeneficio} />
-        <Dato valor={eur(datos.porCobrar, lang)} nombre={`${t.mpPorCobrar}${datos.nPorCobrar ? ` (${datos.nPorCobrar})` : ''}`}
-          extra={datos.sinCobrar > 0 && <span className="mt-1 inline-block rounded-lg bg-(--mp-acento)/12 px-2 text-xs font-semibold text-(--mp-acento)">{t.mpSinCobrar}: {datos.sinCobrar}</span>} />
-      </div>
-      <details className="group mt-3 border-t border-dashed border-line pt-2">
-        <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-(--mp-verde)">
-          {t.mpVerAnyo} <ChevronDown size={15} className="transition group-open:rotate-180" aria-hidden />
-        </summary>
-        <div className="mt-2 flex h-28 items-end gap-2">
-          {datos.meses.map((m) => (
-            <div key={m.d.getMonth()} className="flex flex-1 flex-col items-center gap-1">
-              <span className="text-[11px] text-muted tabular-nums">{m.cobrado ? Math.round(m.cobrado) : ''}</span>
-              <div className="w-full max-w-10 rounded-t-lg bg-(--mp-verde)/80" style={{ height: `${Math.max(3, (m.cobrado / max) * 72)}px` }} />
-              <span className="text-[11px] text-muted">{mesYAnyo(m.d, lang).slice(0, 3)}</span>
-            </div>
-          ))}
+  const [abierto, setAbierto] = useState(false)
+  const [offset, setOffset] = useState(0)
+  const datos = resumenVentas(quehaceres, new Date(), offset)
+  if (!datos.hayVentas) return compacto ? null : <p className="mt-2 px-1 text-sm text-muted">{t.mpVentasVacio}</p>
+  const { actual, meses, anual } = datos
+  const max = Math.max(0.01, ...meses.flatMap((m) => [m.cobrado, m.coste]))
+  const titulo = `${t.mpVentasDe} ${mesYAnyo(actual.fecha, lang)}`
+  const importes = (x: typeof anual, grafico = false) => (
+    <div className="grid grid-cols-3 gap-1 py-2.5 tabular-nums">
+      {([[t.mpCobrado, x.cobrado, 'text-(--mp-verde)'], [t.mpGastos, x.coste, 'text-(--mp-acento)'], [t.mpBeneficio, x.beneficio, x.beneficio < 0 ? 'text-danger' : 'text-ink']] as const).map(([nombre, valor, color]) => (
+        <div key={nombre} className="min-w-0">
+          <span className="flex items-center gap-1 text-xs font-medium text-muted">
+            {grafico && nombre !== t.mpBeneficio && <span className={clsx('size-2 shrink-0 rounded-sm bg-current', color)} aria-hidden />}
+            {nombre}
+          </span>
+          <b className={clsx('block text-[15px] tracking-tight wrap-anywhere min-[380px]:text-lg sm:text-xl', color)}>{eur(valor, lang)}</b>
         </div>
-        <p className="mt-3 text-sm"><b>{t.mpAnyo} {hoy.getFullYear()}:</b> {t.mpCobrado.toLowerCase()} {eur(datos.anyo.cobrado, lang)} · {t.mpBeneficio.toLowerCase()} {eur(datos.anyo.beneficio, lang)}</p>
-      </details>
-    </details>
-  )
-}
-
-function Dato({ valor, nombre, className, extra }: { valor: string; nombre: string; className?: string; extra?: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <b className={clsx('block truncate text-xl tracking-tight sm:text-2xl', className)}>{valor}</b>
-      <span className="block text-xs font-medium text-muted">{nombre}</span>
-      {extra}
+      ))}
+      {x.sinCoste > 0 && <p className="col-span-full text-xs font-medium text-(--mp-acento)">{t.mpFaltaCoste} · {x.sinCoste}</p>}
     </div>
+  )
+  return (
+    <section className="mt-2 rounded-2xl border border-line bg-surface px-3">
+      <button type="button" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}
+        className="flex min-h-12 w-full flex-wrap items-center gap-x-1.5 py-1 text-left text-sm font-semibold">
+        <ChartNoAxesColumn size={18} className="text-(--mp-verde)" aria-hidden />
+        <span className="flex-1">{abierto ? t.mpVerAnyo : titulo}</span>
+        {!abierto && <span className="max-w-[47%] text-right text-xs text-muted wrap-anywhere">{t.mpPorCobrar} · {eur(datos.porCobrar, lang)}</span>}
+        <ChevronDown size={16} className={clsx('shrink-0', abierto && 'rotate-180')} aria-hidden />
+      </button>
+      {abierto && (
+        <div className="flex items-center justify-between gap-1 border-t border-line pt-2">
+          <button type="button" aria-label={t.mesAnterior} onClick={() => setOffset(offset + 1)} className="grid size-11 shrink-0 place-items-center rounded-xl bg-bg"><ChevronLeft size={18} aria-hidden /></button>
+          <h3 aria-live="polite" className="text-center text-base font-bold">{titulo}</h3>
+          <button type="button" aria-label={t.mesSiguiente} disabled={!offset} onClick={() => setOffset(offset - 1)} className="grid size-11 shrink-0 place-items-center rounded-xl bg-bg disabled:opacity-40"><ChevronRight size={18} aria-hidden /></button>
+        </div>
+      )}
+      {(abierto || !compacto) && importes(actual, abierto)}
+      {abierto && (
+        <div className="pb-3">
+          <div className="-mx-1 grid grid-cols-6">
+            {meses.map((m) => {
+              const nombre = mesYAnyo(m.fecha, lang)
+              const activo = m.offset === offset
+              return (
+                <button key={m.offset} type="button" aria-pressed={activo} onClick={() => setOffset(m.offset)}
+                  aria-label={`${nombre} · ${t.mpCobrado} ${eur(m.cobrado, lang)} · ${t.mpGastos} ${eur(m.coste, lang)} · ${t.mpBeneficio} ${eur(m.beneficio, lang)}`}
+                  className={clsx('flex min-w-0 flex-col items-center rounded-xl py-1.5 text-xs font-semibold', activo ? 'bg-bg text-ink ring-1 ring-inset ring-accent' : 'text-muted hover:bg-bg')}>
+                  <span className="flex h-20 w-full items-end justify-center gap-0.5 border-b border-line" aria-hidden>
+                    {[m.cobrado, m.coste].map((v, i) => <span key={i} className={clsx('w-1/4 max-w-5 rounded-t', i ? 'bg-(--mp-acento)' : 'bg-(--mp-verde)')}
+                      style={{ height: v ? `max(2px, ${100 * v / max}%)` : 0 }} />)}
+                  </span>
+                  <span className="pt-1">{nombre.slice(0, 3)}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="mt-3 rounded-xl bg-bg px-2.5 pt-2">
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-bold">{t.mpAnyo} {actual.fecha.getFullYear()}</h4>
+              {offset > 0 && <button type="button" className="-my-2 min-h-11 text-sm font-semibold text-accent underline" onClick={() => setOffset(0)}>{t.mpMesActual}</button>}
+            </div>
+            {importes(anual)}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t.mpVentasAyuda}</p>
+          <div className="mt-3 border-t border-line pt-2">
+            <p className="flex flex-wrap items-center justify-between gap-1 text-sm font-semibold">
+              <span>{t.mpPendientesTodos} ({datos.nPorCobrar})</span>
+              <b className="text-base tabular-nums wrap-anywhere">{eur(datos.porCobrar, lang)}</b>
+            </p>
+            {datos.sinCobrar > 0 && <span className="text-xs font-semibold text-(--mp-acento)">{t.mpSinCobrar} · {datos.sinCobrar}</span>}
+          </div>
+        </div>
+      )}
+    </section>
   )
 }
 
