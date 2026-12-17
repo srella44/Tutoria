@@ -1,20 +1,21 @@
 // Listado y alta de amassades del alumnado o sesiones internas del centro.
 import clsx from 'clsx'
-import { Building2, CalendarPlus, Handshake, ChevronDown, ChevronRight, Folder, Plus, Trash2, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { Building2, CalendarPlus, Handshake, ChevronDown, ChevronRight, Folder, NotebookPen, Plus, Trash2, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { DocumentosClaustre } from '../components/DocumentosClaustre'
 import { EstadoCita } from '../components/EstadoCita'
 import { Card, Empty, PageHeader, SectionTitle } from '../components/ui'
 import { useStore } from '../data/store'
-import { citaRealizada, esClaustre, tiposAmassada, tiposClaustre, type Registro, type TipoRegistro } from '../data/types'
+import { anotarDesdeLista, citaProtegida, citaRealizada, esClaustre, tiposAmassada, tiposClaustre, type Registro, type TipoRegistro } from '../data/types'
 import { descargarCalendario } from '../lib/calendario'
-import { diaLocal, fechaCorta, hora } from '../lib/fechas'
+import { diaLocal, diasDesdeHoy, fechaCorta, fechaHora, hora } from '../lib/fechas'
 import { useI18n } from '../lib/i18n'
+import { useAhora } from '../lib/useAhora'
 
 export function Reuniones({ claustre = false }: { claustre?: boolean }) {
   const { t, lang, tipo } = useI18n()
-  const { registros, alumnos } = useStore()
+  const { registros, alumnos, borrarRegistro } = useStore()
   const [nueva, setNueva] = useState(false)
   const nombre = (id: string) => alumnos.find((a) => a.id === id)?.nombre ?? '?'
 
@@ -23,32 +24,56 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
   const tiposReunion: readonly TipoRegistro[] = claustre ? tiposClaustre
     : tiposAmassada.filter((tp) => (vista === 'teEscoti') === (tp === 'teEscoti'))
   const tituloNueva = claustre ? t.nuevaSesion : t.nuevaReunion
-  const [ahora] = useState(Date.now)
+  const ahora = useAhora().getTime()
   const todas = registros.filter((r) => tiposReunion.includes(r.tipo))
   const pendientes = todas.filter((r) => !citaRealizada(r))
   const proximas = pendientes.filter((r) => Date.parse(r.fecha) >= ahora).sort((a, b) => a.fecha.localeCompare(b.fecha))
   const atrasadas = pendientes.filter((r) => Date.parse(r.fecha) < ahora).sort((a, b) => b.fecha.localeCompare(a.fecha))
   const realizadas = todas.filter(citaRealizada).sort((a, b) => b.fecha.localeCompare(a.fecha))
 
-  const fila = (r: Registro) => (
-    <li key={r.id} className="cita-fila flex flex-wrap items-center justify-end gap-x-2 border-b border-line p-2 last:border-0 sm:flex-nowrap">
-      <Link to={`/reunion/${r.id}`} state={{ desdeTutoria: true }} className="flex min-w-0 flex-[1_1_14rem] items-center gap-3 rounded-xl p-2 hover:bg-bg">
-        <div className="cita-fecha w-20 shrink-0 rounded-xl p-2 text-center" data-color={claustre ? 'azul' : 'lila'}>
-          <div className="text-xs font-bold capitalize">{fechaCorta(r.fecha, lang)}</div>
-          <div className="text-xs">{hora(r.fecha)}</div>
+  const fila = (r: Registro) => {
+    const protegida = citaProtegida(r)
+    const titulo = protegida ? tipo[r.tipo] : r.titulo || tipo[r.tipo]
+    const personas = claustre ? '' : r.alumnoIds.map(nombre).join(', ')
+    const detalle = [!protegida && r.titulo && tipo[r.tipo], personas].filter(Boolean).join(' · ')
+    const fecha = fechaCorta(r.fecha, lang)
+    const [diaSemana, fechaBreve] = fecha.split(' ')
+    const hoy = diasDesdeHoy(r.fecha) === 0
+    return (
+      <li key={r.id} className="border-b border-line p-2.5 last:border-0 sm:flex sm:items-center sm:gap-3">
+        <Link to={`/reunion/${r.id}`} state={{ desdeTutoria: true }}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:bg-bg">
+          <span data-color={hoy ? 'coral' : claustre ? 'azul' : 'lila'}
+            className="cita-fecha flex min-h-14 w-[4.25rem] shrink-0 flex-col items-center justify-center rounded-xl">
+            <span className="text-xs font-semibold">{hoy ? t.hoy : fechaBreve}</span>
+            <span className="text-base font-bold tabular-nums">{hora(r.fecha)}</span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-medium text-muted capitalize">{hoy ? fecha : diaSemana}</span>
+            <span className="block font-bold wrap-anywhere">{titulo}</span>
+            {detalle && <span className="block truncate text-sm text-muted">{detalle}</span>}
+            {r.estado === 'sinFirmar' && <span className="block text-xs text-warn">{t.actasSinFirmar}</span>}
+          </span>
+          <ChevronRight size={17} className="shrink-0 text-muted" aria-hidden />
+        </Link>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 sm:mt-0">
+          <EstadoCita cita={r} />
+          {anotarDesdeLista(r) && <Link to={`/reunion/${r.id}`} state={{ desdeTutoria: true, anotar: true }}
+            aria-label={`${t.anotar} · ${titulo} · ${fechaHora(r.fecha, lang)}`}
+            className="flex min-h-11 items-center gap-1.5 rounded-xl bg-accent-soft px-3 text-sm font-semibold text-accent hover:ring-1 hover:ring-accent">
+            <NotebookPen size={17} aria-hidden />{t.anotar}
+          </Link>}
+          <button type="button" aria-label={`${t.borrar} · ${titulo} · ${fechaHora(r.fecha, lang)}`} title={t.borrar}
+            onClick={() => {
+              if (window.confirm(`${titulo} · ${fechaHora(r.fecha, lang)}\n\n${t.confirmarBorrarCita}`)) borrarRegistro(r.id)
+            }}
+            className="ml-auto grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-danger-soft hover:text-danger">
+            <Trash2 size={17} aria-hidden />
+          </button>
         </div>
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold wrap-anywhere">{r.titulo || tipo[r.tipo]}</div>
-          {r.titulo && <div className="truncate text-xs text-muted">{tipo[r.tipo]}</div>}
-          {!claustre && r.alumnoIds.length > 0 && <div className="truncate text-sm text-muted">{r.alumnoIds.map(nombre).join(', ')}</div>}
-          {r.estado === 'sinFirmar' && <span className="block text-xs text-warn">{t.actasSinFirmar}</span>}
-        </div>
-        <ChevronRight size={17} className="hidden shrink-0 text-muted sm:block" aria-hidden />
-      </Link>
-      <EstadoCita cita={r} />
-      <BorrarCita id={r.id} />
-    </li>
-  )
+      </li>
+    )
+  }
 
   return (
     <>
@@ -63,15 +88,18 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
               title={t.exportarCalendar}
               aria-label={t.exportarCalendar}
               onClick={() => descargarCalendario(todas, (r) => esClaustre(r.tipo) ? tipo[r.tipo] : t.eventoPrivado)}
-              className="grid size-11 place-items-center rounded-lg text-muted hover:bg-surface disabled:opacity-50"
+              className="grid size-11 place-items-center rounded-lg text-muted hover:bg-bg disabled:opacity-50"
             >
               <CalendarPlus size={20} />
             </button>
             <button
               onClick={() => setNueva(true)}
-              className="flex items-center gap-1 min-h-11 rounded-xl accion-coral px-3 text-sm font-semibold"
+              aria-label={tituloNueva}
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl accion-coral px-3 text-sm font-semibold"
             >
-              <Plus size={16} /> {tituloNueva}
+              <Plus size={17} aria-hidden />
+              <span className="hidden min-[440px]:inline">{tituloNueva}</span>
+              <span className="hidden min-[345px]:inline min-[440px]:hidden">{t.citaNuevaCorta}</span>
             </button>
           </>
         }
@@ -124,31 +152,7 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
   )
 }
 
-// Borrado en dos toques: el primero arma el botón y el segundo borra la cita con su borrador y sus actas firmadas.
-function BorrarCita({ id }: { id: string }) {
-  const { t } = useI18n()
-  const { borrarRegistro } = useStore()
-  const [armado, setArmado] = useState(false)
-  useEffect(() => {
-    if (!armado) return
-    const espera = setTimeout(() => setArmado(false), 4000)
-    return () => clearTimeout(espera)
-  }, [armado])
-  return (
-    <button
-      type="button"
-      onClick={() => (armado ? borrarRegistro(id) : setArmado(true))}
-      onBlur={() => setArmado(false)}
-      aria-label={armado ? t.tocaConfirmar : t.borrar}
-      title={armado ? t.tocaConfirmar : t.borrar}
-      className={clsx('flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-xl text-sm',
-        armado ? 'bg-danger-soft px-3 font-semibold text-danger' : 'w-11 text-muted hover:bg-bg hover:text-danger')}
-    >
-      <Trash2 size={18} aria-hidden />
-      {armado && t.borrar}
-    </button>
-  )
-}
+// Alta de reuniones desde la sección y desde la captura rápida.
 
 export function NuevaReunion({ claustre, tiposReunion, tituloNueva, onClose, tipoInicial, diaInicial }: {
   claustre: boolean

@@ -8,6 +8,7 @@ import { guardarCaptura, leerCaptura } from '../data/db'
 import { useStore } from '../data/store'
 import { COLORES_POSTIT, tiposAmassada, tiposClaustre, type ColorPostit, type TipoRegistro } from '../data/types'
 import { NuevaReunion } from '../pages/Reuniones'
+import { buscarAlumno } from '../lib/busquedaAlumnado'
 import { diaLocal, fechaCorta } from '../lib/fechas'
 import { useRetencion } from '../lib/actualizadorApp'
 import { useI18n } from '../lib/i18n'
@@ -137,9 +138,8 @@ export function QuickCapture({ onClose, preset, alumnoFicha, dia: diaTriat, tipo
     if (k === 'postit') { if (!dia) setData(''); setSel((xs) => xs.slice(0, 1)) } else if (!data && k !== 'aher') setData(dia ?? moment.dia)
   }
 
-  const consulta = busqueda.trim().toLocaleLowerCase()
   const ordenats = [...alumnos].sort((a, b) => (a.numeroLista ?? 999) - (b.numeroLista ?? 999) || a.nombre.localeCompare(b.nombre))
-  const visibles = ordenats.filter((a) => !consulta || `${a.nombre} ${a.apellidos}`.toLocaleLowerCase().includes(consulta) || String(a.numeroLista ?? '') === consulta)
+  const visibles = ordenats.filter(buscarAlumno(busqueda))
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : esPostit ? [id] : [...s, id]))
   const mostrarLista = elegir || (esAlumnat && !sel.length)
   const seleccionar = (id: string) => {
@@ -268,7 +268,8 @@ export function QuickCapture({ onClose, preset, alumnoFicha, dia: diaTriat, tipo
                     <Search size={17} className="text-muted" aria-hidden />
                     <input type="search" aria-label={t.buscarAlumnos} placeholder={t.cercarNomONumero} value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent outline-none" />
                   </div>
-                  <ul className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-line">
+                  {visibles.length === 0 && <p role="status" className="pt-2 text-sm text-muted">{t.mpSinResultados}</p>}
+                  <ul className="mt-2 max-h-64 overflow-y-auto rounded-xl border border-line empty:hidden">
                     {visibles.map((a) => {
                       const on = sel.includes(a.id)
                       return (

@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { Building2, CalendarClock, CalendarDays, ClipboardList, Handshake, Plus, Settings, Users } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet, useMatch } from 'react-router-dom'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation, useMatch } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
@@ -12,6 +12,11 @@ export function Layout() {
   const { t } = useI18n()
   const { curso, modo } = useStore()
   const ficha = useMatch('/alumnado/:id')
+  const contenido = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    if (contenido.current) contenido.current.scrollTop = 0
+  }, [pathname])
   // Registre nau: desde la Agenda llega el día que se está mirando.
   const [captura, setCaptura] = useState<{ dia?: string; tipo?: TipusCaptura } | null>(null)
   // Día que se mira en la Agenda: el «+» lo usa como fecha.
@@ -26,7 +31,7 @@ export function Layout() {
   const barra = [items[0], items[1], { to: '/claustre', label: t.claustre, icon: Building2 }, items[2]]
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full flex-col md:flex-row">
       {/* iPad y ordenador: barra lateral */}
       <aside className="lateral-app hidden w-56 shrink-0 flex-col border-r border-line bg-surface p-4 md:flex lg:w-64">
         <NavLink to="/" end aria-label={t.inicio} className="mb-7 flex items-center gap-3 rounded-xl px-2 pt-4">
@@ -74,16 +79,15 @@ export function Layout() {
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <main ref={contenido} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
         <div className="flex-1 pb-8">
           <Outlet context={{ abrirCaptura: (o?: { dia?: string; tipo?: TipusCaptura }) => setCaptura(o ?? {}), fixarDiaAgenda }} />
         </div>
-        {/* Pie a todo el ancho en todas las páginas; deja sitio a la barra inferior del móvil. */}
-        <Creditos className="pb-20 md:pb-0" />
+        <Creditos className="pb-3 md:pb-0" />
       </main>
 
       {/* iPhone: barra inferior permanente con el + central */}
-      <nav className="barra-app pb-safe fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur md:hidden">
+      <nav className="barra-app pb-safe relative z-20 shrink-0 border-t border-line bg-surface md:hidden">
         <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center">
           <TabItem {...barra[0]} />
           <TabItem {...barra[1]} />

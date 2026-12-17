@@ -1,5 +1,12 @@
 # Pendientes
 
+## Uso diario de TUTOR-ia (decisión 0053)
+
+- [x] Actualizar Inicio con el horario, las siguientes sesiones y accesos a observaciones y pósits. Mostrar las citas de hoy antes de los recordatorios.
+- [x] Anotar desde el listado de alumnos y desde citas pendientes. Comprobar el destinatario de borradores recuperados y proteger las reuniones privadas.
+- [x] Probar en los dos idiomas los cambios de vista, la búsqueda y el menú de Alumnado en móvil y tableta con datos ficticios.
+- [ ] Verificar el teclado, el bloqueo y el cierre de la hoja «Mès» en un iPhone y un iPad físicos.
+
 ## Navegación de Ahèrs (decisión 0052)
 
 - [x] Acceso a las cuatro áreas, Todo y Facturas en la barra inferior, con recuentos y «Nueva factura» al principio de la pantalla.
@@ -14,6 +21,7 @@
 
 ## Validación del aranés (Sergio)
 
+- [ ] TUTOR-ia. Validar «Fiches», «Escafar era cèrca», «Naua», el final de las clases, la agenda vacía y la advertencia de borrado de reuniones (`vistaFichas`, `limpiarBusqueda`, `citaNuevaCorta`, `finClasesHoy`, `sinEventosHoy`, `confirmarBorrarCita`).
 - [ ] Ahèrs. Revisar los mensajes separados para las dos listas vacías en «Factures» y «Pressupòsti» (`fcSinFacturas` y `fcSinPresupuestos`).
 - [ ] TUTOR-ia. Revisar «Triar alumnes» (Elegir alumnos), «Agèr» (Ayer), «I a un brolhon pendent.» (Hay un borrador pendiente), «Vòs eliminar eth brolhon?» (¿Quieres borrar el borrador?), «Non s’a pogut daurir eth brolhon.» (No se ha podido abrir el borrador) y «Non s’a pogut enregistrar eth brolhon. Còpia eth tèxte abans de barrar.» (No se ha podido guardar el borrador. Copia el texto antes de cerrar).
 - [ ] Ahèrs. Revisar «Aué» (Hoy), «Vençudi» (Vencidos), «Filtres» (Filtros), «Des·hèir» (Deshacer), «Non i a cap de resultat.» (Sin resultados), «Brolhon / Brolhons» (Borrador / Borradores), «Enregistrar brolhon» (Guardar borrador), «Eméter factura» (Emitir factura), «Numèro prepausat» (Número propuesto) y los avisos de numeración y requisitos en `src/lib/i18n.tsx` (`fcAvisoBorrador`, `fcRequisitos`).
