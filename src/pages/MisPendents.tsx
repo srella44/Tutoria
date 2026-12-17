@@ -3,7 +3,7 @@
 import clsx from 'clsx'
 import { ArrowRight, ArrowUpDown, CalendarClock, CalendarDays, Check, ChevronDown, Columns3, Flame, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Asa } from '../components/Arrastre'
 import { useArrastre } from '../lib/useArrastre'
 import { CaraEtapa, COLOR_ETAPA } from '../components/CaraEtapa'
@@ -18,8 +18,8 @@ import { ahoraLocalIso, diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../
 import { clientesConocidos } from '../lib/facturacion'
 import { useI18n } from '../lib/i18n'
 import { mover, ordenImportancia, ordenManual } from '../lib/ordenar'
+import { SECCIONES, type AltaRapida, type Seccion } from '../lib/seccionesAhers'
 
-type Seccion = 'todo' | SeccionQuehacer | 'cole'
 /** Cómo se ordena la lista (decisión 0048): a mano arrastrando, por importancia o por fecha de entrega. */
 type ModoOrden = 'mio' | 'importancia' | 'entrega'
 const CLAVE_ORDEN = 'ahers.orden'
@@ -35,9 +35,6 @@ const baseQuehacer = (a: Quehacer, b: Quehacer) => (a.aviso ?? '9').localeCompar
 const baseCole = (a: Aher, b: Aher) => (a.fecha ?? '9').localeCompare(b.fecha ?? '9')
 const completadosAlFinal = (xs: Aher[]) => [...xs].sort((a, b) => Number(a.completado) - Number(b.completado))
 const IMPORTANCIAS = [3, 2, 1, undefined] as const
-const SECCIONES: { id: Seccion; emoji: string }[] = [
-  { id: 'todo', emoji: '🗂️' }, { id: 'pretzhet', emoji: '🧩' }, { id: 'cole', emoji: '🎒' }, { id: 'dia', emoji: '🌷' }, { id: 'emma', emoji: '💜' },
-]
 const EMOJIS = ['🧩', '🔑', '🪵', '📦', '🎁', '✂️', '🖼️', '🧸', '🏷️', '💡', '🦷', '🛒', '📞', '🧾', '🌷', '⭐']
 const ETAPAS_LISTA = ETAPAS.map((_, i) => i as Etapa)
 const ETIQUETA_SECCION: Record<SeccionQuehacer, (t: ReturnType<typeof useI18n>['t']) => string> = {
@@ -47,20 +44,18 @@ const ETIQUETA_SECCION: Record<SeccionQuehacer, (t: ReturnType<typeof useI18n>['
 const eur = (n: number, lang: string) => n.toLocaleString(lang === 'oc' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' })
 const mismoMes = (iso: string, d: Date) => { const x = new Date(iso); return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() }
 
-function useNombreSeccion() {
-  const { t } = useI18n()
-  return (s: Seccion) => ({ todo: t.mpTodo, pretzhet: t.mpPretzhet, cole: t.mpCole, dia: t.mpDia, emma: t.mpEmma })[s]
-}
-
-export function MisPendents() {
+export function MisPendents({ seccion, pendientes, borrador, setBorrador }: {
+  seccion: Seccion
+  pendientes: number
+  borrador: AltaRapida
+  setBorrador: (b: AltaRapida) => void
+}) {
   const { t } = useI18n()
   const { quehaceres, ahers, ordenarQuehaceres, ordenarAhers, guardarQuehacer, guardarAher } = useStore()
-  const nombreSeccion = useNombreSeccion()
+  const nombreSeccion = (s: Seccion) => t[SECCIONES.find(({ id }) => id === s)!.nombre]
   const nombreImportancia = useNombreImportancia()
   const [modo, setModoEstado] = useState<ModoOrden>(() => leerModo([...quehaceres, ...ahers].some((x) => x.orden !== undefined)))
   const setModo = (m: ModoOrden) => { setModoEstado(m); try { localStorage.setItem(CLAVE_ORDEN, m) } catch { /* sin almacenamiento */ } }
-  const [params, setParams] = useSearchParams()
-  const seccion = (SECCIONES.some((s) => s.id === params.get('s')) ? params.get('s') : 'todo') as Seccion
   const [vista, setVista] = useState<'lista' | 'tablero'>('lista')
   const [verTerminados, setVerTerminados] = useState(false)
   const [busca, setBusca] = useState('')
@@ -75,8 +70,7 @@ export function MisPendents() {
     const timer = window.setTimeout(() => setCreada(undefined), 5000)
     return () => window.clearTimeout(timer)
   }, [creada])
-  const [titulo, setTitulo] = useState('')
-  const [area, setArea] = useState<Exclude<Seccion, 'todo'>>('pretzhet')
+  const { titulo, area } = borrador
   const [cobro, setCobro] = useState<{ id: string; antes?: string; despues?: string }>()
   const cambiarCobro = (q: Quehacer) => {
     const despues = q.cobrado ? undefined : new Date().toISOString()
@@ -89,8 +83,12 @@ export function MisPendents() {
     return () => window.clearTimeout(timer)
   }, [cobro])
   const cambiado = cobro && quehaceres.find((q) => q.id === cobro.id && q.cobrado === cobro.despues)
-  const cambiarSeccion = (s: Seccion) => {
-    setParams(s === 'todo' ? {} : { s }, { replace: true })
+  // También al volver con Atrás, una búsqueda o una etapa de Pretzhet no debe ocultar otras tareas.
+  const [anterior, setAnterior] = useState(seccion)
+  if (anterior !== seccion) {
+    setAnterior(seccion)
+    setBusca('')
+    setFiltros(false)
     setEtapaFiltro(null)
     setAlta(false)
   }
@@ -98,8 +96,6 @@ export function MisPendents() {
   const coincide = (...textos: (string | undefined)[]) => !busca.trim() || textos.some((x) => x?.toLowerCase().includes(busca.trim().toLowerCase()))
   const tareasCole = ahers.filter((a) => esTarea(a) && !a.responsable)
   const enSeccion = (s: Seccion) => quehaceres.filter((q) => s === 'todo' || q.seccion === s)
-  const cuenta = (s: Seccion) => (s === 'cole' ? 0 : enSeccion(s).filter(quehacerAbierto).length)
-    + (s === 'cole' || s === 'todo' ? tareasCole.filter((a) => !a.completado).length : 0)
 
   const filtrados = enSeccion(seccion)
     .filter((q) => verTerminados || quehacerAbierto(q))
@@ -123,7 +119,7 @@ export function MisPendents() {
       else { guardarQuehacer(q); setCreada(q) }
     }
     setAlta(false)
-    setTitulo('')
+    if (seccion === 'todo') setBorrador({ titulo: '', area })
     setBusca('')
     setEtapaFiltro(null)
   }
@@ -159,7 +155,7 @@ export function MisPendents() {
   const sinOrdenarAun = !quehaceres.some((q) => q.orden !== undefined) && !tareasCole.some((a) => a.orden !== undefined)
 
   return (
-    <div className="mis-pendents min-h-full">
+    <div className="mis-pendents min-h-full pb-3">
       <PageHeader title={t.mpTitulo} icon={ListTodo} color="coral" amplio
         right={<button onClick={nuevo} aria-label={t.mpNuevo} aria-expanded={seccion === 'todo' ? alta : undefined} className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full bg-(--mp-acento) px-2 text-sm font-semibold text-white shadow-sm active:scale-95 min-[355px]:px-3">{alta ? <X size={18} /> : <Plus size={18} />}<span className="hidden min-[355px]:inline">{t.mpNuevo}</span></button>} />
       <div className="mx-auto max-w-6xl px-4 pt-3">
@@ -168,9 +164,9 @@ export function MisPendents() {
             e.preventDefault()
             if (titulo.trim()) crear(area, titulo.trim(), false)
           }}>
-            <input autoFocus aria-label={t.mpQueHacer} placeholder={t.mpQueHacer} value={titulo} onChange={(e) => setTitulo(e.target.value)} className={claseInput} />
+            <input autoFocus aria-label={t.mpQueHacer} placeholder={t.mpQueHacer} value={titulo} onChange={(e) => setBorrador({ area, titulo: e.target.value })} className={claseInput} />
             <div className="flex flex-wrap items-center gap-2">
-              <select aria-label={t.mpSeccion} value={area} onChange={(e) => setArea(e.target.value as typeof area)} className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-2">
+              <select aria-label={t.mpSeccion} value={area} onChange={(e) => setBorrador({ titulo, area: e.target.value as typeof area })} className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-2">
                 {SECCIONES.filter(({ id }) => id !== 'todo').map(({ id }) => <option key={id} value={id}>{nombreSeccion(id)}</option>)}
               </select>
               <button type="button" onClick={() => crear(area, titulo.trim(), true)} className="min-h-11 px-1 text-sm font-semibold text-accent">{t.mpEditar}</button>
@@ -181,30 +177,22 @@ export function MisPendents() {
         {creada && <p role="status" className="mb-2 flex items-center gap-2 rounded-xl bg-(--mp-verde)/10 px-3 py-2 text-sm font-semibold text-(--mp-verde)">
           <Check size={18} className="shrink-0" aria-hidden /><span className="truncate">{'etapa' in creada ? nombreSeccion(creada.seccion) + ' · ' + creada.titulo : t.mpCole + ' · ' + creada.texto}</span>
         </p>}
-        <nav className="flex flex-wrap items-center gap-2" aria-label={t.mpSeccion}>
-          <select value={seccion} aria-label={t.mpSeccion} onChange={(e) => cambiarSeccion(e.target.value as Seccion)}
-            className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-3 font-semibold sm:hidden">
-            {SECCIONES.map(({ id }) => <option key={id} value={id}>{nombreSeccion(id)} · {cuenta(id)}</option>)}
-          </select>
-          {SECCIONES.map(({ id }) => (
-            <button key={id} onClick={() => cambiarSeccion(id)} aria-pressed={seccion === id}
-              className={clsx('hidden min-h-11 items-center gap-1.5 rounded-full border px-3 font-semibold sm:flex',
-                seccion === id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink')}>
-              {nombreSeccion(id)}
-              <span className={clsx('text-xs', seccion === id ? 'text-white/70' : 'text-muted')}>{cuenta(id)}</span>
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="flex items-center gap-2 pl-1 text-xl font-bold tracking-tight">
+            {nombreSeccion(seccion)}
+            <span className="rounded-full bg-surface px-2.5 py-1 text-sm font-semibold text-muted tabular-nums">{pendientes}</span>
+          </h2>
           {conEtapas && (
             <div className="ml-auto flex rounded-full border border-line bg-surface p-1">
               {([['lista', List, t.mpLista], ['tablero', Columns3, t.mpTablero]] as const).map(([v, Icono, nombre]) => (
                 <button key={v} onClick={() => setVista(v)} aria-pressed={vista === v} aria-label={nombre}
-                  className={clsx('flex h-9 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold', vista === v ? 'bg-ink text-white' : 'text-muted')}>
-                  <Icono size={16} aria-hidden /><span className="hidden lg:inline">{nombre}</span>
+                  className={clsx('flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold', vista === v ? 'bg-ink text-white' : 'text-muted')}>
+                  <Icono size={17} aria-hidden /><span className="hidden min-[380px]:inline">{nombre}</span>
                 </button>
               ))}
             </div>
           )}
-        </nav>
+        </div>
 
         <AvisoAvisos hayAvisos={quehaceres.some((q) => q.aviso && quehacerAbierto(q)) || tareasCole.some((a) => !a.completado && a.hora)} />
 
@@ -338,7 +326,7 @@ export function MisPendents() {
         )}
       </div>
       {cobro && cambiado && (
-        <div className="fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl bg-ink px-4 py-2 text-sm text-white shadow-lg" role="status">
+        <div className="sticky bottom-3 z-30 mx-auto mt-3 flex w-[calc(100%-1.5rem)] max-w-md items-center justify-between gap-2 rounded-2xl bg-ink px-4 py-2 text-sm text-white shadow-lg" role="status">
           <span className="min-w-0 truncate">{cambiado.cobrado ? t.mpCobrado : t.mpPorCobrar} · {cambiado.titulo}</span>
           <button className="min-h-11 shrink-0 px-1 font-bold underline" onClick={() => {
             guardarQuehacer({ ...cambiado, cobrado: cobro.antes })

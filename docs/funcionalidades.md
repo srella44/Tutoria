@@ -201,12 +201,13 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
   Mismo PIN que TUTOR-ia («Ya uso TUTOR-ia en otro dispositivo»), pero solo comparte con ella lo del cole:
   las tareas del cole van y vienen entre las dos; Pretzhet y Día a día solo están en Ahèrs; Ahèrs no descarga el resto de
   datos de TUTOR-ia. TUTOR-ia no tiene pantalla de Ahèrs: lo del cole se ve en su Agenda.
-- Secciones Tot · Pretzhet · Escòla · Dia a dia · Emma. En móvil se eligen con un desplegable con recuentos. «+» en Todo permite escribir un título, elegir cualquiera de las cuatro áreas y guardar o abrir el editor.
+- **Barra inferior de Ahèrs** (decisión 0052). Tot · Pretzhet · Escòla · Dia a dia · Emma · Factures. Las cuatro áreas indican sus pendientes y el título de la lista muestra el total de la sección. La barra se mantiene en Configuración y Facturas. Los editores ocupan la pantalla completa.
+- «+» en Todo permite escribir un título, elegir cualquiera de las cuatro áreas y guardar o abrir el editor. Al cambiar de sección y volver a abrir «+» se recuperan el título y el área mientras sigue abierta la sesión.
 - «Entrega» pone primero las vencidas y después las de hoy, incluidas las tareas escolares. Se respeta el orden ya elegido y el arrastre manual. «Filtros» reúne las etapas de Pretzhet, el orden y las tareas terminadas.
 - Tablero de Todo con columnas de Cole, Día a día y Emma cuando tienen resultados y las cinco etapas de Pretzhet con sus caritas. La búsqueda también filtra el tablero y se muestran todos los encargos entregados que cumplen los filtros.
 - Ventas del mes plegadas con el importe por cobrar a la vista. Al marcar o quitar un cobro desde una tarjeta hay diez segundos para deshacerlo, aunque se oculte el encargo entregado.
 - **Facturas** (decisión 0051). «Guardar borrador» conserva una factura en curso sin numerarla ni compartirla ni sumarla a lo facturado. «Emitir factura» exige emisor, cliente, fecha, número sin repetir, conceptos y total positivo. Los documentos anteriores mantienen sus números.
-- **Presupuestos y facturas** (Pretzhet, decisión 0043). En la sección Pretzhet, «Presupuestos y facturas», y en cada
+- **Presupuestos y facturas** (decisiones 0043 y 0052). En la barra inferior, «Facturas» → «Nueva factura». Junto a la lista se elige «Presupuestos» o «Clientes» y el botón superior cambia según la selección. «Facturas» en la barra inferior vuelve siempre a la lista de facturas. También se puede entrar desde Pretzhet → «Presupuestos y facturas» y, en cada
   encargo, «Hacer un presupuesto» y «Hacer la factura», que lo rellenan con el cliente y sus cosas con precio (o el título y el
   precio). Numeración por tipo y año (P2026-001, F2026-001) que no deja repetir; cliente con NIF, dirección y correo (se
   recuerdan por nombre); conceptos con cantidad y precio; IVA 21/10/4/0, retención de IRPF y «Los precios ya llevan el IVA»;
