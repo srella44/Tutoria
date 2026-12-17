@@ -3,7 +3,7 @@
 // lo que hace la clase cuando está con otro maestro.
 import clsx from 'clsx'
 import { CalendarClock, Plus, Upload, Users } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Campo, claseInput, Hoja } from '../components/Hoja'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
@@ -12,6 +12,7 @@ import { semanaAbreviada } from '../lib/fechas'
 import { colorMateria, diaHorario, minutos } from '../lib/horario'
 import { useI18n } from '../lib/i18n'
 import { leerHorario, type LecturaHorario } from '../lib/importarHorario'
+import { useAhora } from '../lib/useAhora'
 
 const DIAS = [1, 2, 3, 4, 5]
 
@@ -172,15 +173,6 @@ function ImportarHorario({ onClose }: { onClose: () => void }) {
       )}
     </Hoja>
   )
-}
-
-function useAhora() {
-  const [ahora, setAhora] = useState(() => new Date())
-  useEffect(() => {
-    const id = window.setInterval(() => setAhora(new Date()), 60_000)
-    return () => window.clearInterval(id)
-  }, [])
-  return ahora
 }
 
 interface Franja { inicio: string; fin: string }

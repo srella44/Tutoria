@@ -27,7 +27,7 @@ export function NotasInternas({ cita }: { cita: Registro }) {
           )}
         </details>
       ))}
-      <details className="panel-app rounded-2xl border border-line bg-surface">
+      <details open={!cita.puntos?.length} className="panel-app rounded-2xl border border-line bg-surface">
         <summary className="cursor-pointer px-4 py-3 font-semibold">{t.notasGenerales}</summary>
         <div className="px-4 pb-4">
           <textarea aria-label={t.notasGenerales} value={cita.texto} onChange={(e) => setTextoRegistro(cita.id, e.target.value)}

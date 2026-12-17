@@ -1,7 +1,7 @@
 // Pòst-its de Inici: recordatorios muy visuales (decisión 0030). Son Ahèrs con clase «postit»:
 // se cifran y sincronizan como el resto. Se crean con el «+» y se quitan con la marca de hecho.
 import clsx from 'clsx'
-import { Check, Pin, Plus } from 'lucide-react'
+import { Check, Pin } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../data/store'
 import { COLORES_POSTIT, esPostit, type Aher, type ColorPostit } from '../data/types'
@@ -13,7 +13,7 @@ const MAXIMO = 6
 // Un giro pequeño y estable por posición: parecen pegados a mano, sin bailar al redibujar.
 const GIROS = [-1.2, 0.9, -0.6, 1.3, -1, 0.7]
 
-export function Postits({ onNuevo }: { onNuevo: () => void }) {
+export function Postits() {
   const { t, lang } = useI18n()
   const { ahers, alumnos, guardarAher } = useStore()
   const [todos, setTodos] = useState(false)
@@ -24,6 +24,8 @@ export function Postits({ onNuevo }: { onNuevo: () => void }) {
   const lista = ahers
     .filter((a) => esPostit(a) && !a.completado)
     .sort((a, b) => (a.fecha && b.fecha ? a.fecha.localeCompare(b.fecha) : a.fecha ? -1 : b.fecha ? 1 : 0))
+  // El acceso directo de Inici aparece siempre, incluso si todavía no hay pòst-its.
+  if (!lista.length) return null
   const visibles = todos ? lista : lista.slice(0, MAXIMO)
   // Solo iniciales: Inici puede verse con niños delante o proyectada.
   const iniciales = (id?: string) => {
@@ -34,57 +36,48 @@ export function Postits({ onNuevo }: { onNuevo: () => void }) {
   return (
     <section className="mt-5">
       <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-muted">
-          <Pin size={15} aria-hidden /> {t.postits}
+        <h2 className="flex items-center gap-2 text-base font-bold">
+          <Pin size={18} className="text-accent" aria-hidden /> {t.postits}
         </h2>
         {lista.length > MAXIMO && (
-          <button onClick={() => setTodos((x) => !x)} className="min-h-9 px-1 text-sm font-semibold text-accent">
+          <button onClick={() => setTodos((x) => !x)} className="min-h-11 px-1 text-sm font-semibold text-accent">
             {todos ? t.veirMens : `${t.veirToti} (${lista.length})`}
           </button>
         )}
       </div>
 
-      {lista.length === 0 ? (
-        <button
-          onClick={onNuevo}
-          className="flex min-h-20 w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line px-4 text-sm text-muted hover:border-accent"
-        >
-          <Plus size={18} aria-hidden /> {t.postitVueit}
-        </button>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {visibles.map((p, i) => {
-            const vencido = p.fecha && p.fecha < hoy
-            return (
-              <li
-                key={p.id}
-                data-color={p.color ?? 'miel'}
-                className="relative flex min-h-28 flex-col rounded-2xl shadow-sm"
-                style={{ background: 'var(--seccion-fondo)', color: 'var(--seccion-tinta)', transform: `rotate(${GIROS[i % GIROS.length]}deg)` }}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {visibles.map((p, i) => {
+          const vencido = p.fecha && p.fecha < hoy
+          return (
+            <li
+              key={p.id}
+              data-color={p.color ?? 'miel'}
+              className="relative flex min-h-28 flex-col rounded-2xl shadow-sm"
+              style={{ background: 'var(--seccion-fondo)', color: 'var(--seccion-tinta)', transform: `rotate(${GIROS[i % GIROS.length]}deg)` }}
+            >
+              <button type="button" onClick={() => setEditando(p)} className="flex flex-1 flex-col p-3 pr-11 text-left">
+                <span className="line-clamp-5 text-[15px] leading-snug font-semibold whitespace-pre-wrap wrap-anywhere">{p.texto}</span>
+                {(p.alumnoId || p.fecha) && (
+                  <span className="mt-auto flex justify-between gap-2 pt-2 text-xs opacity-85">
+                    <span>{iniciales(p.alumnoId)}</span>
+                    {p.fecha && <span className={clsx(vencido && 'font-bold text-danger')}>{p.fecha === hoy ? t.hoy : fechaCorta(p.fecha, lang)}</span>}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => guardarAher({ ...p, completado: true })}
+                aria-label={t.hecho}
+                title={t.hecho}
+                className="absolute top-0 right-0 grid size-11 place-items-center rounded-2xl opacity-70 hover:opacity-100"
               >
-                <button type="button" onClick={() => setEditando(p)} className="flex flex-1 flex-col p-3 pr-11 text-left">
-                  <span className="line-clamp-5 whitespace-pre-wrap text-[15px] leading-snug font-semibold">{p.texto}</span>
-                  {(p.alumnoId || p.fecha) && (
-                    <span className="mt-auto flex justify-between gap-2 pt-2 text-xs opacity-85">
-                      <span>{iniciales(p.alumnoId)}</span>
-                      {p.fecha && <span className={clsx(vencido && 'font-bold text-danger')}>{p.fecha === hoy ? t.hoy : fechaCorta(p.fecha, lang)}</span>}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => guardarAher({ ...p, completado: true })}
-                  aria-label={t.hecho}
-                  title={t.hecho}
-                  className="absolute top-0 right-0 grid size-11 place-items-center rounded-2xl opacity-70 hover:opacity-100"
-                >
-                  <span className="grid size-6 place-items-center rounded-full border-2 border-current"><Check size={14} aria-hidden /></span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                <span className="grid size-6 place-items-center rounded-full border-2 border-current"><Check size={14} aria-hidden /></span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
       {editando && <FormPostit postit={editando} onClose={() => setEditando(undefined)} />}
     </section>
   )

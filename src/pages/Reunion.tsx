@@ -12,7 +12,7 @@ import { PuntosCita } from '../components/PuntosCita'
 import { RegistroItem } from '../components/RegistroItem'
 import { Card, Empty } from '../components/ui'
 import { useStore } from '../data/store'
-import { citaRealizada, esClaustre } from '../data/types'
+import { anotarDesdeLista, citaProtegida, citaRealizada, esClaustre } from '../data/types'
 import { descargarCalendario } from '../lib/calendario'
 import { diaLocal, fechaHora, hora } from '../lib/fechas'
 import { useRetencion } from '../lib/actualizadorApp'
@@ -24,10 +24,11 @@ export function Reunion() {
   const location = useLocation()
   const { t, lang, tipo } = useI18n()
   const { registros, borradoresListos, acuerdos, alumnos, contactos, profesionales, curso, guardarRegistro } = useStore()
-  const [paso, setPaso] = useState(0)
+  const r = registros.find((x) => x.id === id)
+  // El título abre Preparar. Solo las citas ordinarias pendientes ofrecen el acceso directo a Anotar.
+  const [paso, setPaso] = useState(() => location.state?.anotar === true && r && anotarDesdeLista(r) ? 1 : 0)
   // En plena amassada no se recarga para actualizar: se espera a salir (decisión 0031).
   useRetencion('amassada')
-  const r = registros.find((x) => x.id === id)
   if (!r) return <Empty>{borradoresListos ? '404' : t.pdfCargando}</Empty>
 
   const interna = esClaustre(r.tipo)
@@ -35,7 +36,7 @@ export function Reunion() {
   // Sin hoja oficial (Claustre y amassades con profesionales u otras): acta propia «popurrí», sin firmas.
   const actaPropia = !modelo
   const pasos = actaPropia ? [t.preparar, t.anotar, t.acta, t.pdf] : [t.preparar, t.anotar, t.acta, t.firmas, t.pdf]
-  const protegido = r.visibilidad === 'protegido'
+  const protegido = citaProtegida(r)
   const cerrar = () => location.state?.desdeTutoria ? nav(-1) : nav(interna ? '/claustre' : '/reuniones', { replace: true })
   const nombres = [
     ...r.alumnoIds.map((a) => alumnos.find((x) => x.id === a)?.nombre),

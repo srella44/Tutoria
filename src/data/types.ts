@@ -202,6 +202,15 @@ export function citaRealizada(cita: Registro) {
   return cita.realizada ?? !cita.programada
 }
 
+export function citaProtegida(cita: Registro) {
+  return cita.visibilidad === 'protegido' || cita.tipo === 'teEscoti'
+}
+
+/** El atajo de la lista y la apertura del asistente aplican los mismos límites. */
+export function anotarDesdeLista(cita: Registro) {
+  return !citaProtegida(cita) && !citaRealizada(cita) && cita.estado !== 'firmado'
+}
+
 export type EstadoAutorizacion = 'si' | 'aviatges' | 'no'
 
 /** Autorización que se controla para todo el alumnado (la lista la decide el tutor). */
