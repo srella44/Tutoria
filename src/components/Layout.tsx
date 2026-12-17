@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { Building2, CalendarClock, CalendarDays, ClipboardList, Handshake, Plus, Settings, Users } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useMatch } from 'react-router-dom'
 import { useStore } from '../data/store'
 import { useI18n } from '../lib/i18n'
 import { MarcaTutoria } from './MarcaTutoria'
@@ -11,6 +11,7 @@ import { Creditos } from './Creditos'
 export function Layout() {
   const { t } = useI18n()
   const { curso, modo } = useStore()
+  const ficha = useMatch('/alumnado/:id')
   // Registre nau: desde la Agenda llega el día que se está mirando.
   const [captura, setCaptura] = useState<{ dia?: string; tipo?: TipusCaptura } | null>(null)
   // Día que se mira en la Agenda: el «+» lo usa como fecha.
@@ -100,7 +101,7 @@ export function Layout() {
         </div>
       </nav>
 
-      {captura && <QuickCapture dia={captura.dia} tipoInicial={captura.tipo} onClose={() => setCaptura(null)} />}
+      {captura && <QuickCapture alumnoFicha={ficha?.params.id} dia={captura.dia} tipoInicial={captura.tipo} onClose={() => setCaptura(null)} />}
     </div>
   )
 }

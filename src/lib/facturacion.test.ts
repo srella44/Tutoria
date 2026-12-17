@@ -1,12 +1,36 @@
 import { describe, expect, it } from 'vitest'
 import type { ClienteRegistrado, DocumentoVenta, FilaFacturacion, Quehacer } from '../data/types'
-import { calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, firmaDe, firmasDe, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
+import { comoBorrador, facturaCompleta, calcularTotales, clientesConocidos, documentoNuevo, documentosDe, documentosDeCliente, registrarCliente, facturaDePresupuesto, firmaDe, firmasDe, imagenesDe, marcaDe, numeroRepetido, siguienteNumero } from './facturacion'
 
 const doc = (x: Partial<DocumentoVenta>): DocumentoVenta => ({
   id: crypto.randomUUID(), tipo: 'factura', numero: 'F2026-001', fecha: '2026-12-12', cliente: { nombre: 'Cliente' },
   lineas: [], iva: 21, preciosConIva: false, creado: '2026-12-12T10:00:00Z', ...x,
 })
 const linea = (cantidad: number, precio: number) => ({ id: crypto.randomUUID(), concepto: 'Cosa', cantidad, precio })
+
+describe('emisión de facturas', () => {
+  it('un borrador conserva sus datos sin reservar un número ni cambiar los anteriores', () => {
+    const previa = doc({})
+    const nueva = facturaDePresupuesto(doc({ tipo: 'presupuesto', lineas: [linea(2, 4)] }), [previa], previa.fecha)
+    const b = comoBorrador(nueva)
+    expect(b.numero).toBe('')
+    expect(b.borrador).toBe(true)
+    expect(b.presupuestoId).toBe(nueva.presupuestoId)
+    expect(b.lineas).toEqual(nueva.lineas)
+    expect(siguienteNumero([previa, b], 'factura', previa.fecha)).toBe('F2026-002')
+    expect(numeroRepetido([previa, b], nueva)).toBe(false)
+    expect(numeroRepetido([previa, b], { ...nueva, numero: previa.numero })).toBe(true)
+  })
+
+  it('requiere cliente, líneas con concepto y cantidad válida y un total positivo', () => {
+    expect(facturaCompleta(doc({}))).toBe(false)
+    expect(facturaCompleta(doc({ cliente: { nombre: ' ' }, lineas: [linea(1, 100)] }))).toBe(false)
+    for (const l of [linea(1, 0), linea(0, 4), linea(-1, -3), linea(1, NaN), { ...linea(1, 45), concepto: ' ' }]) {
+      expect(facturaCompleta(doc({ lineas: [l] }))).toBe(false)
+    }
+    expect(facturaCompleta(doc({ lineas: [linea(1, 4), { ...linea(1, 0), concepto: '' }] }))).toBe(true)
+  })
+})
 
 describe('calcularTotales', () => {
   it('sin IVA incluido: suma el IVA a la base', () => {

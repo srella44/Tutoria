@@ -432,6 +432,8 @@ export interface DocumentoVenta {
   tipo: TipoDocumento
   /** «P2026-001», «F2026-001»: correlativo por tipo y año. */
   numero: string
+  /** Solo las facturas sin emitir. Los documentos anteriores siguen siendo definitivos. */
+  borrador?: true
   /** Fecha de emisión, «AAAA-MM-DD». */
   fecha: string
   cliente: ClienteDocumento

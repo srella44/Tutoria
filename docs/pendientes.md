@@ -1,6 +1,15 @@
 # Pendientes
 
+## Revisión móvil (decisión 0051)
+
+- [x] Separar borradores y facturas emitidas, incluir Cole en el tablero y en el alta rápida, destacar vencidos y hoy y permitir deshacer el último cobro.
+- [x] Simplificar la captura, recuperar el texto cifrado, abrir las notas de reunión sin plantilla y ajustar cabeceras y pie en móvil.
+- [ ] Contrastar en un iPhone físico el teclado de la captura y los selectores de fecha de las dos apps.
+
 ## Validación del aranés (Sergio)
+
+- [ ] TUTOR-ia. Revisar «Triar alumnes» (Elegir alumnos), «Agèr» (Ayer), «I a un brolhon pendent.» (Hay un borrador pendiente), «Vòs eliminar eth brolhon?» (¿Quieres borrar el borrador?), «Non s’a pogut daurir eth brolhon.» (No se ha podido abrir el borrador) y «Non s’a pogut enregistrar eth brolhon. Còpia eth tèxte abans de barrar.» (No se ha podido guardar el borrador. Copia el texto antes de cerrar).
+- [ ] Ahèrs. Revisar «Aué» (Hoy), «Vençudi» (Vencidos), «Filtres» (Filtros), «Des·hèir» (Deshacer), «Non i a cap de resultat.» (Sin resultados), «Brolhon / Brolhons» (Borrador / Borradores), «Enregistrar brolhon» (Guardar borrador), «Eméter factura» (Emitir factura), «Numèro prepausat» (Número propuesto) y los avisos de numeración y requisitos en `src/lib/i18n.tsx` (`fcAvisoBorrador`, `fcRequisitos`).
 
 - [x] 2026-11-27: validados y aplicados firmas y actas, PIN y cerradura, sincronización y copias, autorizaciones, horario, ajustes y Aué. Vocabulario unificado en toda la interfaz: carrèu, chifrar, emprenta, papèr, aparelh, emplegar, aplicacion, escafar, enregistrar.
 - [x] 2026-11-27 (2.ª tanda): hoja oficial, borrador, citas, puntos, actas, Ahèrs, historial, Google Calendar, banco privado. Criterios: firma/firmes/firmar/firmat (no «signatura»), mercar, enregistrar (datos), triar, descargar, classa, d’auti; «guarda-la» solo para conservar algo físicamente.
@@ -212,4 +221,3 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Antes de que entre en vigor VERI*FACTU para autónomos (prevista para julio de 2027; confirmar la fecha): decidir si
       las facturas se hacen con la aplicación gratuita de la AEAT o con un programa adaptado, o adaptar Ahèrs (registro
       encadenado con huella, QR y envío a la AEAT). Los presupuestos no están afectados.
-

@@ -2,7 +2,7 @@
 // y lo de la escuela, que son los Ahèrs de la Agenda (lo que se apunta en un sitio aparece en el otro).
 import clsx from 'clsx'
 import { ArrowRight, ArrowUpDown, CalendarClock, CalendarDays, Check, ChevronDown, Columns3, Flame, List, ListTodo, Pin, Plus, Search, Trash2, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Asa } from '../components/Arrastre'
 import { useArrastre } from '../lib/useArrastre'
@@ -14,7 +14,7 @@ import { useNombreImportancia } from '../lib/importancia'
 import { PageHeader } from '../components/ui'
 import { useStore } from '../data/store'
 import { esTarea, etapasDe, leePaso, totalPasos, quehacerAbierto, ETAPAS, ULTIMA_ETAPA, type Aher, type EstadoSimple, type Etapa, type Paso, type Quehacer, type SeccionQuehacer } from '../data/types'
-import { diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
+import { ahoraLocalIso, diaLocal, diasDesdeHoy, fechaCorta, mesYAnyo } from '../lib/fechas'
 import { clientesConocidos } from '../lib/facturacion'
 import { useI18n } from '../lib/i18n'
 import { mover, ordenImportancia, ordenManual } from '../lib/ordenar'
@@ -23,7 +23,13 @@ type Seccion = 'todo' | SeccionQuehacer | 'cole'
 /** Cómo se ordena la lista (decisión 0048): a mano arrastrando, por importancia o por fecha de entrega. */
 type ModoOrden = 'mio' | 'importancia' | 'entrega'
 const CLAVE_ORDEN = 'ahers.orden'
-const leerModo = (): ModoOrden => { try { const v = localStorage.getItem(CLAVE_ORDEN); return v === 'importancia' || v === 'entrega' ? v : 'mio' } catch { return 'mio' } }
+const leerModo = (manual: boolean): ModoOrden => {
+  try {
+    const v = localStorage.getItem(CLAVE_ORDEN)
+    if (v === 'importancia' || v === 'entrega' || v === 'mio') return v
+  } catch { /* sin almacenamiento */ }
+  return manual ? 'mio' : 'entrega'
+}
 // Orden de antes (y desempate): por fecha de entrega y, sin ella, lo más nuevo primero.
 const baseQuehacer = (a: Quehacer, b: Quehacer) => (a.aviso ?? '9').localeCompare(b.aviso ?? '9') || b.creado.localeCompare(a.creado)
 const baseCole = (a: Aher, b: Aher) => (a.fecha ?? '9').localeCompare(b.fecha ?? '9')
@@ -48,19 +54,46 @@ function useNombreSeccion() {
 
 export function MisPendents() {
   const { t } = useI18n()
-  const { quehaceres, ahers, ordenarQuehaceres, ordenarAhers } = useStore()
+  const { quehaceres, ahers, ordenarQuehaceres, ordenarAhers, guardarQuehacer, guardarAher } = useStore()
   const nombreSeccion = useNombreSeccion()
   const nombreImportancia = useNombreImportancia()
-  const [modo, setModoEstado] = useState<ModoOrden>(leerModo)
+  const [modo, setModoEstado] = useState<ModoOrden>(() => leerModo([...quehaceres, ...ahers].some((x) => x.orden !== undefined)))
   const setModo = (m: ModoOrden) => { setModoEstado(m); try { localStorage.setItem(CLAVE_ORDEN, m) } catch { /* sin almacenamiento */ } }
   const [params, setParams] = useSearchParams()
   const seccion = (SECCIONES.some((s) => s.id === params.get('s')) ? params.get('s') : 'todo') as Seccion
   const [vista, setVista] = useState<'lista' | 'tablero'>('lista')
   const [verTerminados, setVerTerminados] = useState(false)
   const [busca, setBusca] = useState('')
+  const [filtros, setFiltros] = useState(false)
   const [etapaFiltro, setEtapaFiltro] = useState<Etapa | null>(null)
   const [editando, setEditando] = useState<Quehacer>()
   const [editandoCole, setEditandoCole] = useState<Aher>()
+  const [alta, setAlta] = useState(false)
+  const [creada, setCreada] = useState<Quehacer | Aher>()
+  useEffect(() => {
+    if (!creada) return
+    const timer = window.setTimeout(() => setCreada(undefined), 5000)
+    return () => window.clearTimeout(timer)
+  }, [creada])
+  const [titulo, setTitulo] = useState('')
+  const [area, setArea] = useState<Exclude<Seccion, 'todo'>>('pretzhet')
+  const [cobro, setCobro] = useState<{ id: string; antes?: string; despues?: string }>()
+  const cambiarCobro = (q: Quehacer) => {
+    const despues = q.cobrado ? undefined : new Date().toISOString()
+    guardarQuehacer({ ...q, cobrado: despues })
+    setCobro({ id: q.id, antes: q.cobrado, despues })
+  }
+  useEffect(() => {
+    if (!cobro) return
+    const timer = window.setTimeout(() => setCobro(undefined), 10000)
+    return () => window.clearTimeout(timer)
+  }, [cobro])
+  const cambiado = cobro && quehaceres.find((q) => q.id === cobro.id && q.cobrado === cobro.despues)
+  const cambiarSeccion = (s: Seccion) => {
+    setParams(s === 'todo' ? {} : { s }, { replace: true })
+    setEtapaFiltro(null)
+    setAlta(false)
+  }
 
   const coincide = (...textos: (string | undefined)[]) => !busca.trim() || textos.some((x) => x?.toLowerCase().includes(busca.trim().toLowerCase()))
   const tareasCole = ahers.filter((a) => esTarea(a) && !a.responsable)
@@ -70,21 +103,47 @@ export function MisPendents() {
 
   const filtrados = enSeccion(seccion)
     .filter((q) => verTerminados || quehacerAbierto(q))
-    .filter((q) => etapaFiltro === null || q.etapa === etapaFiltro)
+    .filter((q) => etapaFiltro === null || (q.seccion === 'pretzhet' && q.etapa === etapaFiltro))
     .filter((q) => coincide(q.titulo, q.cliente, q.notas))
   const lista = modo === 'entrega' ? [...filtrados].sort(baseQuehacer) : modo === 'importancia' ? ordenImportancia(filtrados, baseQuehacer) : ordenManual(filtrados, baseQuehacer)
-  const coleFiltrado = seccion === 'cole' || seccion === 'todo' ? tareasCole.filter((a) => (verTerminados || !a.completado) && coincide(a.texto)) : []
+  const coleFiltrado = seccion === 'cole' || (seccion === 'todo' && etapaFiltro === null) ? tareasCole.filter((a) => (verTerminados || !a.completado) && coincide(a.texto)) : []
   const cole = completadosAlFinal(modo === 'entrega' ? [...coleFiltrado].sort(baseCole) : modo === 'importancia' ? ordenImportancia(coleFiltrado, baseCole) : ordenManual(coleFiltrado, baseCole))
   // Cole y Día a día son listas sencillas (pendiente o hecho), sin etapas.
   const conEtapas = seccion === 'pretzhet' || seccion === 'todo'
 
-  const nuevo = () => {
-    if (seccion === 'cole') { setEditandoCole({ id: crypto.randomUUID(), texto: '', completado: false }); return }
-    setEditando({ id: crypto.randomUUID(), seccion: seccion === 'todo' ? 'pretzhet' : seccion, titulo: '', etapa: 0, creado: new Date().toISOString(), historial: { 0: new Date().toISOString() } })
+  const crear = (destino: Exclude<Seccion, 'todo'>, texto: string, editar: boolean) => {
+    if (destino === 'cole') {
+      const a = { id: crypto.randomUUID(), texto, completado: false }
+      if (editar) setEditandoCole(a)
+      else { guardarAher(a); setCreada(a) }
+    } else {
+      const creado = new Date().toISOString()
+      const q: Quehacer = { id: crypto.randomUUID(), seccion: destino, titulo: texto, etapa: 0, creado, historial: { 0: creado } }
+      if (editar) setEditando(q)
+      else { guardarQuehacer(q); setCreada(q) }
+    }
+    setAlta(false)
+    setTitulo('')
+    setBusca('')
+    setEtapaFiltro(null)
   }
+  const nuevo = () => {
+    if (seccion === 'todo') setAlta(!alta)
+    else crear(seccion, '', true)
+  }
+  const tablero = conEtapas && vista === 'tablero'
+  // Entregas y tareas escolares comparten el primer bloque sin duplicarse ni alterar los órdenes manuales.
+  const hoy = diaLocal(ahoraLocalIso())
+  const prioritarias = modo === 'entrega' && !tablero ? [
+    ...lista.filter((q) => q.aviso && q.aviso.slice(0, 10) <= hoy && quehacerAbierto(q)).map((q) => ({ fecha: q.aviso!, item: q })),
+    ...cole.filter((a) => a.fecha && a.fecha <= hoy && !a.completado).map((a) => ({ fecha: a.fecha + (a.hora ? 'T' + a.hora : ''), item: a })),
+  ].sort((a, b) => a.fecha.localeCompare(b.fecha)) : []
+  const destacadas = new Set(prioritarias.map((p) => p.item))
+  const resto = lista.filter((q) => !destacadas.has(q))
+  const restoCole = cole.filter((a) => !destacadas.has(a))
   // Por importancia se agrupa por importancia; si no, los fijados van arriba.
-  const fijados = modo === 'importancia' ? [] : lista.filter((q) => q.fijado)
-  const otros = modo === 'importancia' ? lista : lista.filter((q) => !q.fijado)
+  const fijados = modo === 'importancia' ? [] : resto.filter((q) => q.fijado)
+  const otros = modo === 'importancia' ? lista : resto.filter((q) => !q.fijado)
 
   // Arrastrar (decisión 0048): se mueve en el orden de todas las tareas de la colección, así que el orden se
   // conserva al cambiar de sección o de filtro. Por importancia, la tarea toma la importancia de donde se suelta.
@@ -95,97 +154,141 @@ export function MisPendents() {
   const arrastreC = useArrastre('cole', cole.map((a) => a.id), (id, destino, despues) =>
     ordenarAhers(mover(ordenManual(tareasCole, baseCole), id, destino, despues,
       modo === 'importancia' ? { valor: tareasCole.find((a) => a.id === destino)?.importancia } : undefined)))
-  const tarjeta = (q: Quehacer) => <TarjetaQuehacer key={q.id} q={q} onEditar={setEditando} verSeccion={seccion === 'todo'} arrastre={puedeArrastrar ? arrastreQ : undefined} />
+  const tarjetaCole = (a: Aher) => <TarjetaCole key={a.id} a={a} onEditar={setEditandoCole} arrastre={puedeArrastrar ? arrastreC : undefined} />
+  const tarjeta = (q: Quehacer) => <TarjetaQuehacer key={q.id} q={q} onCobro={cambiarCobro} onEditar={setEditando} verSeccion={seccion === 'todo'} arrastre={puedeArrastrar ? arrastreQ : undefined} />
   const sinOrdenarAun = !quehaceres.some((q) => q.orden !== undefined) && !tareasCole.some((a) => a.orden !== undefined)
 
   return (
     <div className="mis-pendents min-h-full">
       <PageHeader title={t.mpTitulo} icon={ListTodo} color="coral" amplio
-        right={<button onClick={nuevo} aria-label={t.mpNuevo} className="grid size-10 place-items-center rounded-full bg-(--mp-acento) text-white shadow-sm active:scale-95"><Plus size={22} /></button>} />
+        right={<button onClick={nuevo} aria-label={t.mpNuevo} aria-expanded={seccion === 'todo' ? alta : undefined} className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full bg-(--mp-acento) px-2 text-sm font-semibold text-white shadow-sm active:scale-95 min-[355px]:px-3">{alta ? <X size={18} /> : <Plus size={18} />}<span className="hidden min-[355px]:inline">{t.mpNuevo}</span></button>} />
       <div className="mx-auto max-w-6xl px-4 pt-3">
-        {/* Secciones */}
-        <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" aria-label={t.mpSeccion}>
-          {SECCIONES.map(({ id, emoji }) => (
-            <button key={id} onClick={() => { setParams(id === 'todo' ? {} : { s: id }, { replace: true }); setEtapaFiltro(null) }}
-              aria-pressed={seccion === id}
-              className={clsx('flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 font-semibold',
+        {alta && (
+          <form className="mb-3 space-y-2 rounded-2xl border border-line bg-surface p-3" onSubmit={(e) => {
+            e.preventDefault()
+            if (titulo.trim()) crear(area, titulo.trim(), false)
+          }}>
+            <input autoFocus aria-label={t.mpQueHacer} placeholder={t.mpQueHacer} value={titulo} onChange={(e) => setTitulo(e.target.value)} className={claseInput} />
+            <div className="flex flex-wrap items-center gap-2">
+              <select aria-label={t.mpSeccion} value={area} onChange={(e) => setArea(e.target.value as typeof area)} className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-2">
+                {SECCIONES.filter(({ id }) => id !== 'todo').map(({ id }) => <option key={id} value={id}>{nombreSeccion(id)}</option>)}
+              </select>
+              <button type="button" onClick={() => crear(area, titulo.trim(), true)} className="min-h-11 px-1 text-sm font-semibold text-accent">{t.mpEditar}</button>
+              <button disabled={!titulo.trim()} className="min-h-11 rounded-xl bg-accent px-3 font-semibold text-white disabled:opacity-40">{t.guardar}</button>
+            </div>
+          </form>
+        )}
+        {creada && <p role="status" className="mb-2 flex items-center gap-2 rounded-xl bg-(--mp-verde)/10 px-3 py-2 text-sm font-semibold text-(--mp-verde)">
+          <Check size={18} className="shrink-0" aria-hidden /><span className="truncate">{'etapa' in creada ? nombreSeccion(creada.seccion) + ' · ' + creada.titulo : t.mpCole + ' · ' + creada.texto}</span>
+        </p>}
+        <nav className="flex flex-wrap items-center gap-2" aria-label={t.mpSeccion}>
+          <select value={seccion} aria-label={t.mpSeccion} onChange={(e) => cambiarSeccion(e.target.value as Seccion)}
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-line bg-surface px-3 font-semibold sm:hidden">
+            {SECCIONES.map(({ id }) => <option key={id} value={id}>{nombreSeccion(id)} · {cuenta(id)}</option>)}
+          </select>
+          {SECCIONES.map(({ id }) => (
+            <button key={id} onClick={() => cambiarSeccion(id)} aria-pressed={seccion === id}
+              className={clsx('hidden min-h-11 items-center gap-1.5 rounded-full border px-3 font-semibold sm:flex',
                 seccion === id ? 'border-ink bg-ink text-white' : 'border-line bg-surface text-ink')}>
-              <span aria-hidden>{emoji}</span>{nombreSeccion(id)}
+              {nombreSeccion(id)}
               <span className={clsx('text-xs', seccion === id ? 'text-white/70' : 'text-muted')}>{cuenta(id)}</span>
             </button>
           ))}
+          {conEtapas && (
+            <div className="ml-auto flex rounded-full border border-line bg-surface p-1">
+              {([['lista', List, t.mpLista], ['tablero', Columns3, t.mpTablero]] as const).map(([v, Icono, nombre]) => (
+                <button key={v} onClick={() => setVista(v)} aria-pressed={vista === v} aria-label={nombre}
+                  className={clsx('flex h-9 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold', vista === v ? 'bg-ink text-white' : 'text-muted')}>
+                  <Icono size={16} aria-hidden /><span className="hidden lg:inline">{nombre}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </nav>
 
         <AvisoAvisos hayAvisos={quehaceres.some((q) => q.aviso && quehacerAbierto(q)) || tareasCole.some((a) => !a.completado && a.hora)} />
 
-        {conEtapas && (
-          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {ETAPAS_LISTA.map((e) => {
-              const n = enSeccion(seccion).filter((q) => q.etapa === e && (e < ULTIMA_ETAPA || quehacerAbierto(q) || verTerminados)).length
-              return (
-                <button key={e} onClick={() => setEtapaFiltro(etapaFiltro === e ? null : e)} aria-pressed={etapaFiltro === e}
-                  className={clsx('flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border bg-surface py-1 pr-3.5 pl-1.5',
-                    etapaFiltro === e ? 'border-ink ring-2 ring-ink/10' : 'border-line')}>
-                  <CaraEtapa etapa={e} size={30} />
-                  <span className="text-lg font-bold tabular-nums">{n}</span>
-                  <span className="text-sm text-muted">{t.mpEtapas[e]}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {(seccion === 'pretzhet' || seccion === 'todo') && <ResumenVentas quehaceres={quehaceres.filter((q) => q.seccion === 'pretzhet')} />}
         {seccion === 'pretzhet' && (
-          <Link to={{ search: '?ver=facturas' }} className="flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 font-semibold">
-            <span aria-hidden className="text-xl">🧾</span><span className="flex-1">{t.fcTitulo}</span><ArrowRight size={17} className="text-muted" aria-hidden />
+          <Link to={{ search: '?ver=facturas' }} className="mt-2 flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 font-semibold">
+            <span className="flex-1">{t.fcTitulo}</span><ArrowRight size={17} className="text-muted" aria-hidden />
           </Link>
         )}
 
         {/* Herramientas */}
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <label className="flex h-11 min-w-0 flex-1 basis-48 items-center gap-2 rounded-full border border-line bg-surface px-4 focus-within:border-accent">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-4 focus-within:border-accent">
             <Search size={17} className="shrink-0 text-muted" aria-hidden />
-            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t.mpBuscar} className="min-w-0 flex-1 bg-transparent text-base outline-none" />
+            <input value={busca} onChange={(e) => setBusca(e.target.value)} aria-label={t.mpBuscar} placeholder={t.mpBuscar} className="min-w-0 flex-1 bg-transparent text-base outline-none" />
             {busca && <button onClick={() => setBusca('')} aria-label={t.cancelar} className="text-muted"><X size={16} /></button>}
           </label>
-          {conEtapas && (
-            <div className="flex rounded-full border border-line bg-surface p-1">
-              {([['lista', List, t.mpLista], ['tablero', Columns3, t.mpTablero]] as const).map(([v, Icono, nombre]) => (
-                <button key={v} onClick={() => setVista(v)} aria-pressed={vista === v} aria-label={nombre}
-                  className={clsx('flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', vista === v ? 'bg-ink text-white' : 'text-muted')}>
-                  <Icono size={16} aria-hidden /><span className="hidden sm:inline">{nombre}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          {!(conEtapas && vista === 'tablero') && (
-            <div className="flex rounded-full border border-line bg-surface p-1" role="group" aria-label={t.ordenarPor}>
-              {([['mio', ArrowUpDown, t.mpOrdenMio], ['importancia', Flame, t.mpImportancia], ['entrega', CalendarClock, t.mpEntregaCorta]] as const).map(([m, Icono, nombre]) => (
-                <button key={m} onClick={() => setModo(m)} aria-pressed={modo === m}
-                  className={clsx('flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-semibold', modo === m ? 'bg-(--mp-acento) text-white' : 'text-muted')}>
-                  <Icono size={16} aria-hidden />{nombre}
-                </button>
-              ))}
-            </div>
-          )}
-          <label className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
-            <input type="checkbox" checked={verTerminados} onChange={(e) => setVerTerminados(e.target.checked)} className="size-5 accent-accent" />
-            {t.mpVerTerminados}
-          </label>
+          <button onClick={() => setFiltros(!filtros)} aria-expanded={filtros}
+            className="flex min-h-11 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-semibold">
+            {t.mpFiltros}{etapaFiltro !== null || verTerminados ? ' •' : ''}<ChevronDown size={16} aria-hidden />
+          </button>
         </div>
+        {filtros && <div className="mt-2 space-y-2 rounded-2xl border border-line bg-surface p-3">
+          {conEtapas && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold">{t.mpPretzhet}</span>
+              {ETAPAS_LISTA.map((e) => {
+                const n = enSeccion('pretzhet').filter((q) => coincide(q.titulo, q.cliente, q.notas) && q.etapa === e && (e < ULTIMA_ETAPA || quehacerAbierto(q) || verTerminados)).length
+                return (
+                  <button key={e} onClick={() => setEtapaFiltro(etapaFiltro === e ? null : e)} aria-pressed={etapaFiltro === e}
+                    className={clsx('flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border bg-surface py-1 pr-3.5 pl-1.5',
+                      etapaFiltro === e ? 'border-ink ring-2 ring-ink/10' : 'border-line')}>
+                    <CaraEtapa etapa={e} size={30} />
+                    <span className="text-lg font-bold tabular-nums">{n}</span>
+                    <span className="text-sm text-muted">{t.mpEtapas[e]}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {!tablero && (
+              <div className="flex flex-wrap rounded-2xl border border-line bg-surface p-1" role="group" aria-label={t.ordenarPor}>
+                {([['mio', ArrowUpDown, t.mpOrdenMio], ['importancia', Flame, t.mpImportancia], ['entrega', CalendarClock, t.mpEntregaCorta]] as const).map(([m, Icono, nombre]) => (
+                  <button key={m} onClick={() => setModo(m)} aria-pressed={modo === m}
+                    className={clsx('flex h-9 items-center gap-1.5 rounded-full px-2 text-sm font-semibold', modo === m ? 'bg-(--mp-acento) text-white' : 'text-muted')}>
+                    <Icono size={16} aria-hidden />{nombre}
+                  </button>
+                ))}
+              </div>
+            )}
+            <label className="flex min-h-11 items-center gap-2 px-1 text-sm text-muted">
+              <input type="checkbox" checked={verTerminados} onChange={(e) => setVerTerminados(e.target.checked)} className="size-5 accent-accent" />
+              {t.mpVerTerminados}
+            </label>
+          </div>
+          {puedeArrastrar && sinOrdenarAun && lista.length + cole.length > 1 && <p className="px-1 text-sm text-muted">{t.mpOrdenAyuda}</p>}
+        </div>}
+        {etapaFiltro !== null && <button className="mt-2 flex min-h-10 items-center gap-2 rounded-full bg-ink px-3 text-sm font-semibold text-white" onClick={() => setEtapaFiltro(null)}>
+          {t.mpPretzhet} · {t.mpEtapas[etapaFiltro]} <X size={16} />
+        </button>}
+        {conEtapas && <ResumenVentas quehaceres={quehaceres.filter((q) => q.seccion === 'pretzhet')} />}
 
-        {conEtapas && vista === 'tablero' ? (
+        {tablero ? (
           <div className="-mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4">
-            {ETAPAS_LISTA.map((e) => {
-              const col = lista.filter((q) => q.etapa === e)
+            {busca.trim() && !lista.length && !cole.length && <p role="status">{t.mpSinResultados}</p>}
+            {seccion === 'todo' && etapaFiltro === null && (['cole', 'dia', 'emma'] as const).map((s) => {
+              const col = s === 'cole' ? cole.map(tarjetaCole) : lista.filter((q) => q.seccion === s).map(tarjeta)
+              return col.length > 0 && (
+                <section key={s} className="w-[88vw] max-w-80 shrink-0 snap-start rounded-3xl bg-ink/[0.04] p-2.5">
+                  <h2 className="flex items-center gap-2 px-1.5 pb-2 font-semibold">{nombreSeccion(s)}<span className="ml-auto text-sm text-muted">{col.length}</span></h2>
+                  <div className="space-y-2.5">{col}</div>
+                </section>
+              )
+            })}
+            {ETAPAS_LISTA.filter((e) => etapaFiltro === null || etapaFiltro === e).map((e) => {
+              const col = lista.filter((q) => q.seccion === 'pretzhet' && q.etapa === e)
+              if (busca.trim() && !col.length) return null
               return (
                 <section key={e} className="w-[78vw] max-w-72 shrink-0 snap-start rounded-3xl bg-ink/[0.04] p-2.5">
                   <h2 className="flex items-center gap-2 px-1.5 pb-2 font-semibold">
                     <CaraEtapa etapa={e} size={26} />{t.mpEtapas[e]}<span className="ml-auto text-sm text-muted">{col.length}</span>
                   </h2>
                   <div className="space-y-2.5">
-                    {col.slice(0, e === ULTIMA_ETAPA ? 8 : undefined).map((q) => <TarjetaQuehacer key={q.id} q={q} onEditar={setEditando} compacta />)}
+                    {col.map((q) => <TarjetaQuehacer key={q.id} q={q} onEditar={setEditando} onCobro={cambiarCobro} compacta />)}
                   </div>
                 </section>
               )
@@ -193,30 +296,35 @@ export function MisPendents() {
           </div>
         ) : (
           <div className="mt-4 pb-6">
-            {lista.length === 0 && cole.length === 0 && seccion !== 'cole' && (
+            {lista.length === 0 && cole.length === 0 && seccion !== 'cole' && (busca.trim() || etapaFiltro !== null ? <p role="status">{t.mpSinResultados}</p> : (
               <div className="rounded-3xl border border-dashed border-line px-6 py-10 text-center">
                 <div className="flex justify-center gap-1">{ETAPAS_LISTA.map((e) => <CaraEtapa key={e} etapa={e} size={34} />)}</div>
                 <p className="mt-3 font-semibold">{t.mpVacio}</p>
                 <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{t.mpVacioAyuda}</p>
                 <button onClick={nuevo} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-(--mp-acento) px-5 font-semibold text-white"><Plus size={18} />{t.mpNuevo}</button>
               </div>
-            )}
-            {puedeArrastrar && sinOrdenarAun && lista.length + cole.length > 1 && <p className="mb-3 px-1 text-sm text-muted">{t.mpOrdenAyuda}</p>}
+            ))}
+            {[t.mpAtrasados, t.mpHoy].map((titulo, i) => {
+              const grupo = prioritarias.filter(({ fecha }) => (fecha.slice(0, 10) === hoy) === (i === 1))
+              return grupo.length > 0 && <Grupo key={titulo} titulo={<span className={i === 0 ? 'text-danger' : 'text-ink'}>{titulo} · {grupo.length}</span>}>
+                {grupo.map(({ item }) => 'etapa' in item ? tarjeta(item) : tarjetaCole(item))}
+              </Grupo>
+            })}
             {modo === 'importancia' ? IMPORTANCIAS.map((imp) => {
               const xs = lista.filter((q) => q.importancia === imp)
               return xs.length > 0 && <Grupo key={imp ?? 0} titulo={imp ? <>{'!'.repeat(imp)} {nombreImportancia(imp)}</> : t.mpSinImportancia}>{xs.map(tarjeta)}</Grupo>
             }) : <>
               {fijados.length > 0 && <Grupo titulo={<><Pin size={14} aria-hidden /> {t.mpFijados}</>}>{fijados.map(tarjeta)}</Grupo>}
-              {otros.length > 0 && <Grupo titulo={fijados.length ? t.mpOtros : undefined}>{otros.map(tarjeta)}</Grupo>}
+              {otros.length > 0 && <Grupo titulo={fijados.length || prioritarias.length ? t.mpOtros : undefined}>{otros.map(tarjeta)}</Grupo>}
             </>}
-            {(seccion === 'cole' || (seccion === 'todo' && cole.length > 0)) && (
+            {(seccion === 'cole' || (seccion === 'todo' && restoCole.length > 0)) && (
               <section className="mt-5">
                 <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
-                  🎒 {t.mpCole}
+                  {t.mpCole}
                   {/* Lo de la escuela son los Ahèrs: también se ven en la Agenda de TUTOR-ia (decisión 0039). */}
                   <span className="ml-auto flex items-center gap-1 normal-case tracking-normal font-medium"><CalendarDays size={14} aria-hidden />{t.mpVerAgenda}</span>
                 </h2>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cole.map((a) => <TarjetaCole key={a.id} a={a} onEditar={setEditandoCole} arrastre={puedeArrastrar ? arrastreC : undefined} />)}</div>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{restoCole.map(tarjetaCole)}</div>
                 {cole.length === 0 && (
                   <div className="rounded-3xl border border-dashed border-line px-6 py-8 text-center">
                     <p className="font-semibold">{t.nadaPendiente}</p>
@@ -229,6 +337,15 @@ export function MisPendents() {
           </div>
         )}
       </div>
+      {cobro && cambiado && (
+        <div className="fixed inset-x-3 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl bg-ink px-4 py-2 text-sm text-white shadow-lg" role="status">
+          <span className="min-w-0 truncate">{cambiado.cobrado ? t.mpCobrado : t.mpPorCobrar} · {cambiado.titulo}</span>
+          <button className="min-h-11 shrink-0 px-1 font-bold underline" onClick={() => {
+            guardarQuehacer({ ...cambiado, cobrado: cobro.antes })
+            setCobro(undefined)
+          }}>{t.mpDeshacer}</button>
+        </div>
+      )}
       {editando && <EditorQuehacer inicial={editando} onClose={() => setEditando(undefined)} />}
       {editandoCole && <EditorCole inicial={editandoCole} onClose={() => setEditandoCole(undefined)} />}
     </div>
@@ -251,7 +368,7 @@ function textoEntrega(entrega: string, lang: 'oc' | 'es', t: ReturnType<typeof u
   return `${t.mpEntregaCorta}: ${dia}${entrega.length > 10 ? ` ${entrega.slice(11, 16)}` : ''}`
 }
 
-function TarjetaQuehacer({ q, onEditar, compacta, verSeccion, arrastre }: { q: Quehacer; onEditar: (q: Quehacer) => void; compacta?: boolean; verSeccion?: boolean; arrastre?: ReturnType<typeof useArrastre> }) {
+function TarjetaQuehacer({ q, onEditar, onCobro, compacta, verSeccion, arrastre }: { q: Quehacer; onCobro: (q: Quehacer) => void; onEditar: (q: Quehacer) => void; compacta?: boolean; verSeccion?: boolean; arrastre?: ReturnType<typeof useArrastre> }) {
   const { t, lang } = useI18n()
   const { guardarQuehacer, moverQuehacer } = useStore()
   const venta = q.seccion === 'pretzhet' && (q.precio ?? 0) > 0
@@ -259,12 +376,12 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion, arrastre }: { q: Q
   const pasado = q.aviso && quehacerAbierto(q) && (q.aviso.length > 10 ? new Date(q.aviso).getTime() < Date.now() : diasDesdeHoy(q.aviso) < 0)
   const etapas = etapasDe(q.seccion)
   const siguiente = etapas.find((e) => e > q.etapa) ?? null
-  const sub = [q.cliente && `👤 ${q.cliente}`, verSeccion && ETIQUETA_SECCION[q.seccion](t)].filter(Boolean).join(' · ')
+  const sub = [q.cliente, verSeccion && ({ pretzhet: t.mpPretzhet, dia: t.mpDia, emma: t.mpEmma })[q.seccion]].filter(Boolean).join(' · ')
   const marca = arrastre?.tarjeta(q.id)
   // Contraer (decisión 0050): oculta las cosas que hacer y las notas, que son lo que alarga la tarjeta.
   const plegable = !compacta && Boolean(q.notas || q.pasos?.length)
   return (
-    <article {...marca} className={clsx('rounded-3xl border bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]', q.fijado ? 'border-(--mp-acento)/40' : 'border-line', marca?.className)}>
+    <article {...marca} className={clsx('min-w-0 rounded-3xl border bg-surface p-3.5 wrap-anywhere shadow-[0_1px_0_rgba(0,0,0,.03)]', q.fijado ? 'border-(--mp-acento)/40' : 'border-line', marca?.className)}>
       <div className="flex items-start gap-3">
         <button onClick={() => onEditar(q)} className="grid size-11 shrink-0 place-items-center rounded-2xl text-2xl" style={{ background: `${COLOR_ETAPA[q.etapa]}33` }} aria-label={t.mpEditar}>
           {q.emoji || '📝'}
@@ -285,16 +402,16 @@ function TarjetaQuehacer({ q, onEditar, compacta, verSeccion, arrastre }: { q: Q
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           <PildoraImportancia valor={q.importancia} />
           {venta && (
-            <button onClick={() => guardarQuehacer({ ...q, cobrado: q.cobrado ? undefined : new Date().toISOString() })}
-              className={clsx('flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold',
+            <button onClick={() => onCobro(q)}
+              className={clsx('flex min-h-10 items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold',
                 q.cobrado ? 'bg-(--mp-verde)/12 text-(--mp-verde)' : 'border-2 border-(--mp-acento) text-ink')}>
-              {q.cobrado ? <Check size={14} aria-hidden /> : '💶'} {eur(q.precio!, lang)} · {q.cobrado ? t.mpCobrado.toLowerCase() : t.mpPorCobrar.toLowerCase()}
+              {q.cobrado ? <Check size={14} aria-hidden /> : null} {eur(q.precio!, lang)} · {q.cobrado ? t.mpCobrado.toLowerCase() : t.mpPorCobrar.toLowerCase()}
             </button>
           )}
           {q.aviso && (
             <span className={clsx('flex min-h-8 items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold',
               pasado ? 'bg-danger-soft text-danger' : diasDesdeHoy(q.aviso.slice(0, 10)) <= 1 ? 'bg-(--mp-verde) text-white' : 'bg-ink/[0.06] text-ink')}>
-              <span aria-hidden>📦</span> {textoEntrega(q.aviso, lang, t)}
+              <CalendarClock size={14} aria-hidden /> {textoEntrega(q.aviso, lang, t)}
             </span>
           )}
         </div>
@@ -462,8 +579,11 @@ function ResumenVentas({ quehaceres }: { quehaceres: Quehacer[] }) {
   const max = Math.max(1, ...datos.meses.map((m) => m.cobrado))
   const mes = mesYAnyo(hoy, lang).split(' ')[0]
   return (
-    <section className="mt-3 rounded-3xl border border-line bg-surface p-4">
-      <h2 className="font-semibold">💶 {t.mpVentasDe} {mes}</h2>
+    <details className="group/ventas mt-2 rounded-2xl border border-line bg-surface px-3 open:pb-3">
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-1 text-sm font-semibold">
+        <span className="flex items-center gap-1"><ChevronDown className="group-open/ventas:rotate-180" size={16} aria-hidden />{t.mpVentasDe} {mes}</span>
+        <span className="text-muted">{eur(datos.porCobrar, lang)} · {t.mpPorCobrar}</span>
+      </summary>
       <div className="mt-2 grid grid-cols-3 gap-3">
         <Dato valor={eur(datos.actual.cobrado, lang)} nombre={t.mpCobrado} className="text-(--mp-verde)" />
         <Dato valor={eur(datos.actual.beneficio, lang)} nombre={t.mpBeneficio} />
@@ -485,7 +605,7 @@ function ResumenVentas({ quehaceres }: { quehaceres: Quehacer[] }) {
         </div>
         <p className="mt-3 text-sm"><b>{t.mpAnyo} {hoy.getFullYear()}:</b> {t.mpCobrado.toLowerCase()} {eur(datos.anyo.cobrado, lang)} · {t.mpBeneficio.toLowerCase()} {eur(datos.anyo.beneficio, lang)}</p>
       </details>
-    </section>
+    </details>
   )
 }
 

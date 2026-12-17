@@ -24,12 +24,12 @@ export function Creditos({ className }: { className?: string }) {
   }
   return (
     <footer ref={ref} className={clsx('border-t-4 border-accent bg-ink', className)}>
-      <div className="flex w-full flex-col items-center gap-4 px-5 py-6 text-center md:flex-row md:justify-between md:px-10 md:text-left">
+      <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2 md:px-8">
         <p className={text}>
           © {new Date().getFullYear()} Prètzhèt Digitau · Val d’Aran
-          <span className="block text-[#edf4f8]/40">TUTOR-ia v{__VERSION__}</span>
+          <span className="block text-[#edf4f8]/70">TUTOR-ia v{__VERSION__}</span>
         </p>
-        <span className="inline-flex items-center gap-2 font-serif text-lg italic tracking-wide text-[#ffffff]">
+        <span className="hidden items-center gap-2 font-serif text-lg italic tracking-wide text-[#ffffff] sm:inline-flex">
           TUTOR-ia
           <span className="tiza h-[3px] w-3.5 rounded-sm bg-[#7fc4d8]" aria-hidden />
         </span>
@@ -39,7 +39,7 @@ export function Creditos({ className }: { className?: string }) {
             <span className={clsx('grabat absolute inset-0 whitespace-nowrap text-[#ffffff]', visible && 'grabant')}>{t.desarrolladoPor}</span>
           </span>
           {/* Animación del láser (del GIF original). Invertido para que se vea sobre la pizarra; aparece al acabar el grabado. */}
-          <img src="/pretzhet-digitau.webp" alt="Prètzhèt Digitau" width={452} height={202} className={clsx('logo-fosc firma h-11 w-auto', visible && 'firmant')} loading="lazy" />
+          <img src="/pretzhet-digitau.webp" alt="Prètzhèt Digitau" width={452} height={202} className={clsx('logo-fosc firma h-8 w-auto md:h-10', visible && 'firmant')} loading="lazy" />
         </div>
         <button type="button" onClick={amont} className={clsx(text, 'min-h-11 hover:text-[#ffffff]')}>{t.tornarAmont} ↑</button>
       </div>

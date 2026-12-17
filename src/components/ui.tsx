@@ -37,8 +37,8 @@ export function PageHeader({ title, right, icon: Icono, color = 'menta', amplio 
   const { t } = useI18n()
   return (
     <header className="cabecera-app pt-safe sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur">
-      <div className={clsx('mx-auto flex min-h-16 items-center justify-between gap-2 px-3 sm:px-6', amplio ? 'max-w-6xl' : 'max-w-3xl')}>
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+      <div className={clsx('mx-auto flex min-h-16 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-3 py-1.5 sm:px-6', amplio ? 'max-w-6xl' : 'max-w-3xl')}>
+        <div className="flex max-w-full items-center gap-1.5 sm:gap-2.5">
           {/* Móvil: el logo lleva a Inici (la barra inferior ya no tiene esa pestaña). */}
           {APP_AHERS ? (
             // App aparte Ahèrs (decisión 0040): la carita lleva a la lista.
@@ -46,14 +46,15 @@ export function PageHeader({ title, right, icon: Icono, color = 'menta', amplio 
               <CaraEtapa etapa={3} size={30} />
             </Link>
           ) : (
-            <Link to="/" aria-label={t.inicio} className="-ml-1.5 grid size-10 shrink-0 place-items-center rounded-xl hover:bg-bg md:hidden">
-              <IconoTutoria className="size-6" />
+            <Link to="/" aria-label={t.inicio} className="-ml-1 grid min-h-11 min-w-11 shrink-0 place-items-center rounded-xl text-xs font-semibold text-accent hover:bg-surface md:hidden">
+              <IconoTutoria className="size-5" />
+              {t.inicio}
             </Link>
           )}
           {Icono && <span className="icono-seccion hidden sm:grid" data-color={color}><Icono size={19} aria-hidden /></span>}
-          <h1 className="min-w-0 text-lg font-bold tracking-tight sm:text-2xl">{title}</h1>
+          <h1 className="min-w-0 text-lg font-bold tracking-tight wrap-anywhere sm:text-2xl">{title}</h1>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
           {right}
           <Ajustes />
         </div>

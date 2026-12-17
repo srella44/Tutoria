@@ -6,7 +6,7 @@ Estado actual: **Fase 1 · Núcleo local** completada. Los datos se guardan en e
 
 ## Identidad visual
 
-Siempre tema claro: barra lateral y cabeceras blancas, un color de acento y coral para las acciones principales. Logo TUTOR-ia con la «O» como reloj coral (`docs/marca/`); el reloj solo es el icono del navegador y de la PWA. El logo de la barra lateral conduce a Inicio; en la barra inferior, la casa.
+Siempre tema claro: barra lateral y cabeceras blancas, un color de acento y coral para las acciones principales. Logo TUTOR-ia con la «O» como reloj coral (`docs/marca/`); el reloj solo es el icono del navegador y de la PWA. El logo de la barra lateral y el reloj con «Inici» en la cabecera móvil llevan a Inicio. Las cabeceras permiten que las acciones pasen a otra fila y el pie ocupa menos espacio.
 
 ## Secciones
 
@@ -75,7 +75,9 @@ Desde las notas de un punto de Claustre o Cicle se puede crear un Ahèr con resp
 Primero el tipo, en dos grupos: **Alumnat** (Observacion, Incidéncia, Comunicacion) y **Agenda** (Nòta, Ahèr, Data deth cors); arriba se puede cambiar de tipo sin volver atrás.
 - Alumnado: lista de clase ordenada por número, buscador por nombre o número de lista, elegidos como etiquetas, fecha y hora («ara» por defecto, editables), texto y frases frecuentes.
 - Agenda: texto, día y hora opcional (con botón para quitarla); un Ahèr puede quedar sin fecha.
-- Recuerda el último tipo usado. Desde la ficha de un alumno entra en Observacion con él marcado; desde la Agenda trae el día que se está mirando.
+- Desde la ficha, «Enregistrar» abre Observacion con el alumno marcado. Con «+», al elegir un tipo de Alumnat también se selecciona al alumno de esa ficha. La lista se pliega al elegir, admite más alumnos y deja el texto arriba. La fecha desplegable ofrece hoy y ayer. La Agenda aporta el día que se está mirando.
+- La captura rápida con texto conserva un borrador local cifrado por curso, también al cerrar o recargar. Se recupera con sus propios alumnos activos, se elimina al registrar y se puede descartar con confirmación. No se sincroniza ni se incluye en copias (decisión 0051).
+- En las reuniones familiares, «Anotar» empieza por los aspectos y acuerdos. Si falta la plantilla, se pide al revisar el acta o pasar a firmas o PDF.
 El registro aparece al instante en la cronología y en la Agenda. Una incidencia solo va a Pendents si se marca «Cau hèr seguiment» (desmarcado por defecto); con fecha de seguimiento crea además un Ahèr ese día. Desde la incidencia se puede activar el seguimiento después, cerrarlo o reabrirlo.
 
 ## Google Calendar
@@ -199,20 +201,18 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
   Mismo PIN que TUTOR-ia («Ya uso TUTOR-ia en otro dispositivo»), pero solo comparte con ella lo del cole:
   las tareas del cole van y vienen entre las dos; Pretzhet y Día a día solo están en Ahèrs; Ahèrs no descarga el resto de
   datos de TUTOR-ia. TUTOR-ia no tiene pantalla de Ahèrs: lo del cole se ve en su Agenda.
-- Secciones Tot · Pretzhet · Escòla · Dia a dia, con buscador y «Veir es acabats».
-- Pretzhet y Dia a dia: proceso en cinco etapas con caritas (demanat, dessenhat, començat, acabat, liurat); botón para
-  pasar a la siguiente, barra de 5 pasos que se puede tocar, filtro por etapa y vista de lista o de tablero por etapas.
-- Cada pendiente: icono (emoji), título, notas, pasos con casillas, **fecha de entrega** (hora opcional), fijado. La
-  tarjeta muestra «📦 Entrega: mañana», en rojo si ya pasó y no está terminado; la lista se ordena por fecha de entrega.
-- Pretzhet: cliente, precio de venta, coste de material y cobrado (aparte de entregado). Tarjeta de ventas del mes
-  (cobrado, beneficio, por cobrar, entregados sin cobrar) con los últimos 6 meses y el año.
-- **Presupuestos y facturas** (Pretzhet, decisión 0043): en la sección Pretzhet, «🧾 Presupuestos y facturas», y en cada
+- Secciones Tot · Pretzhet · Escòla · Dia a dia · Emma. En móvil se eligen con un desplegable con recuentos. «+» en Todo permite escribir un título, elegir cualquiera de las cuatro áreas y guardar o abrir el editor.
+- «Entrega» pone primero las vencidas y después las de hoy, incluidas las tareas escolares. Se respeta el orden ya elegido y el arrastre manual. «Filtros» reúne las etapas de Pretzhet, el orden y las tareas terminadas.
+- Tablero de Todo con columnas de Cole, Día a día y Emma cuando tienen resultados y las cinco etapas de Pretzhet con sus caritas. La búsqueda también filtra el tablero y se muestran todos los encargos entregados que cumplen los filtros.
+- Ventas del mes plegadas con el importe por cobrar a la vista. Al marcar o quitar un cobro desde una tarjeta hay diez segundos para deshacerlo, aunque se oculte el encargo entregado.
+- **Facturas** (decisión 0051). «Guardar borrador» conserva una factura en curso sin numerarla ni compartirla ni sumarla a lo facturado. «Emitir factura» exige emisor, cliente, fecha, número sin repetir, conceptos y total positivo. Los documentos anteriores mantienen sus números.
+- **Presupuestos y facturas** (Pretzhet, decisión 0043). En la sección Pretzhet, «Presupuestos y facturas», y en cada
   encargo, «Hacer un presupuesto» y «Hacer la factura», que lo rellenan con el cliente y sus cosas con precio (o el título y el
   precio). Numeración por tipo y año (P2026-001, F2026-001) que no deja repetir; cliente con NIF, dirección y correo (se
   recuerdan por nombre); conceptos con cantidad y precio; IVA 21/10/4/0, retención de IRPF y «Los precios ya llevan el IVA»;
   notas; validez del presupuesto o días para pagar la factura; proyecto (asunto); lengua del documento (aranés o
   castellano). Un presupuesto con imágenes del diseño sale como «Propuesta de proyecto» (imágenes y luego el presupuesto).
-  Un presupuesto se convierte en factura con un toque. «Tus datos de facturación»: marcas (se sube el logo de cada una, se
+  Un presupuesto puede iniciar una factura. Si hay un borrador vinculado, se abre ese mismo documento. «Tus datos de facturación»: marcas (se sube el logo de cada una, se
   recorta y se saca su color; en cada documento se elige la marca en un desplegable, y por defecto va la última usada con
   ese cliente), nombre, NIF, dirección, contacto, IBAN, texto al pie, despedida, firma y valores por defecto. El PDF (A4,
   con el logo y el color de la marca) se hace en el aparato y se comparte (WhatsApp, Mail…) o se descarga. Solo en Ahèrs,
@@ -229,4 +229,3 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda de TUTOR-ia.
 - Avisos en el iPhone con la app cerrada (en Ahèrs, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
   desactivar en cada aparato. Avisan los encargos el día de entrega (a su hora o a las 9:00) y las tareas del cole con fecha y hora. El aviso no lleva el texto.
-

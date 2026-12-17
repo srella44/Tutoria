@@ -31,14 +31,14 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
   const realizadas = todas.filter(citaRealizada).sort((a, b) => b.fecha.localeCompare(a.fecha))
 
   const fila = (r: Registro) => (
-    <li key={r.id} className="cita-fila flex flex-wrap items-center gap-x-2 border-b border-line p-2 last:border-0 sm:flex-nowrap">
-      <Link to={`/reunion/${r.id}`} state={{ desdeTutoria: true }} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl p-2 hover:bg-bg">
+    <li key={r.id} className="cita-fila flex flex-wrap items-center justify-end gap-x-2 border-b border-line p-2 last:border-0 sm:flex-nowrap">
+      <Link to={`/reunion/${r.id}`} state={{ desdeTutoria: true }} className="flex min-w-0 flex-[1_1_14rem] items-center gap-3 rounded-xl p-2 hover:bg-bg">
         <div className="cita-fecha w-20 shrink-0 rounded-xl p-2 text-center" data-color={claustre ? 'azul' : 'lila'}>
           <div className="text-xs font-bold capitalize">{fechaCorta(r.fecha, lang)}</div>
           <div className="text-xs">{hora(r.fecha)}</div>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-bold">{r.titulo || tipo[r.tipo]}</div>
+          <div className="text-sm font-bold wrap-anywhere">{r.titulo || tipo[r.tipo]}</div>
           {r.titulo && <div className="truncate text-xs text-muted">{tipo[r.tipo]}</div>}
           {!claustre && r.alumnoIds.length > 0 && <div className="truncate text-sm text-muted">{r.alumnoIds.map(nombre).join(', ')}</div>}
           {r.estado === 'sinFirmar' && <span className="block text-xs text-warn">{t.actasSinFirmar}</span>}
