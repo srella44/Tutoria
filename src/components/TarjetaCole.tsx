@@ -50,12 +50,12 @@ export function ListaPasos({ pasos, onCambiar, conAnadir, className }: { pasos?:
 /** Pendiente · Iniciado · Completado, para Cole, Día a día y Emma. */
 export function SelectorEstado({ valor, onCambiar, className }: { valor: EstadoSimple; onCambiar: (v: EstadoSimple) => void; className?: string }) {
   const { t } = useI18n()
-  const colores = ['var(--color-ink)', '#f59e0b', 'var(--mp-verde)']
+  const colores = ['var(--color-ink)', '#a55806', 'var(--mp-verde)']
   return (
     <div className={clsx('flex gap-1 rounded-full bg-ink/[0.05] p-1', className)} role="group" aria-label={t.mpProceso}>
       {([0, 1, 2] as EstadoSimple[]).map((v) => (
         <button key={v} type="button" onClick={() => onCambiar(v)} aria-pressed={valor === v}
-          className={clsx('min-h-8 flex-1 rounded-full px-2 text-[13px] font-semibold', valor === v ? 'text-white shadow-sm' : 'text-muted')}
+          className={clsx('min-h-10 min-w-0 flex-1 rounded-full px-0.5 text-xs font-semibold', valor === v ? 'text-white shadow-sm' : 'text-muted')}
           style={valor === v ? { background: colores[v] } : undefined}>
           {t.mpEstadosSimples[v]}
         </button>
@@ -131,7 +131,7 @@ export function TarjetaCole({ a, onEditar, arrastre }: { a: Aher; onEditar: (a: 
   const tarde = !a.completado && a.fecha && diasDesdeHoy(a.fecha) < 0
   const marca = arrastre?.tarjeta(a.id)
   return (
-    <article {...marca} className={clsx('rounded-3xl border border-line bg-surface p-3.5 shadow-[0_1px_0_rgba(0,0,0,.03)]', marca?.className)}>
+    <article {...marca} className={clsx('min-w-0 rounded-3xl border border-line bg-surface p-3.5 wrap-anywhere shadow-[0_1px_0_rgba(0,0,0,.03)]', marca?.className)}>
       <div className="flex items-start gap-3">
         <button onClick={() => onEditar(a)} className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink/[0.05] text-2xl" aria-label={t.mpEditar}>🎒</button>
         <button onClick={() => onEditar(a)} className="min-w-0 flex-1 pt-0.5 text-left">

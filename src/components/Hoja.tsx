@@ -43,15 +43,15 @@ export function Hoja({ titulo, onClose, onGuardar, puedeGuardar = true, children
       className="fixed inset-0 z-40 flex flex-col bg-surface"
     >
       <div className="pt-safe shrink-0 border-b border-line bg-surface">
-        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 pr-4 pl-2">
+        <div className="mx-auto flex min-h-14 max-w-2xl items-center justify-between gap-1 sm:gap-3 pr-4 pl-2">
           <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-bg" aria-label={t.cancelar}>
             <X size={22} />
           </button>
-          <span className="min-w-0 truncate font-semibold">{titulo}</span>
+          <span className="min-w-0 text-sm leading-tight font-semibold wrap-anywhere sm:text-base">{titulo}</span>
           <button
             type="submit"
             disabled={!puedeGuardar}
-            className="shrink-0 rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent disabled:opacity-40"
+            className="min-h-11 shrink-0 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-on-accent disabled:opacity-40"
           >
             {textoGuardar ?? t.guardar}
           </button>
@@ -67,7 +67,7 @@ export function Hoja({ titulo, onClose, onGuardar, puedeGuardar = true, children
           <button
             type="submit"
             disabled={!puedeGuardar}
-            className="ml-auto min-h-11 rounded-xl bg-accent px-5 font-semibold text-on-accent disabled:opacity-40"
+            className="ml-auto min-h-11 rounded-xl bg-accent px-3 text-sm font-semibold sm:px-5 sm:text-base text-on-accent disabled:opacity-40"
           >
             {textoGuardar ?? t.guardar}
           </button>

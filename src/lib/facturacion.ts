@@ -46,7 +46,7 @@ const PREFIJO: Record<TipoDocumento, string> = { presupuesto: 'P', factura: 'F' 
 export function siguienteNumero(docs: DocumentoVenta[], tipo: TipoDocumento, fecha: string) {
   const serie = `${PREFIJO[tipo]}${fecha.slice(0, 4)}-`
   const usados = docs
-    .filter((d) => d.tipo === tipo && d.numero.startsWith(serie))
+    .filter((d) => !d.borrador && d.tipo === tipo && d.numero.startsWith(serie))
     .map((d) => Number(d.numero.slice(serie.length)))
     .filter(Number.isFinite)
   return `${serie}${String(Math.max(0, ...usados) + 1).padStart(3, '0')}`
@@ -54,7 +54,20 @@ export function siguienteNumero(docs: DocumentoVenta[], tipo: TipoDocumento, fec
 
 /** ¿Hay otro documento del mismo tipo con ese número? (las facturas no pueden repetirlo). */
 export const numeroRepetido = (docs: DocumentoVenta[], doc: DocumentoVenta) =>
-  docs.some((d) => d.id !== doc.id && d.tipo === doc.tipo && d.numero.trim() === doc.numero.trim())
+  docs.some((d) => !d.borrador && d.id !== doc.id && d.tipo === doc.tipo && d.numero.trim() === doc.numero.trim())
+
+/** Solo puede emitirse una factura con destinatario y conceptos válidos. Se ignoran las filas vacías del editor. */
+export function facturaCompleta(d: DocumentoVenta) {
+  const lineas = d.lineas.filter((l) => l.concepto.trim() || l.precio !== 0)
+  const { total } = calcularTotales(d)
+  return Boolean(d.fecha && d.cliente.nombre.trim() && lineas.length &&
+    lineas.every((l) => l.concepto.trim() && Number.isFinite(l.cantidad) && l.cantidad > 0 && Number.isFinite(l.precio)) &&
+    Number.isFinite(total) && total > 0)
+}
+
+export function comoBorrador(d: DocumentoVenta): DocumentoVenta {
+  return { ...d, borrador: true, numero: '' }
+}
 
 export const documentosDe = (filas: FilaFacturacion[]) => filas.filter(esDocumentoVenta)
 export const imagenesDe = (filas: FilaFacturacion[], documentoId: string) =>

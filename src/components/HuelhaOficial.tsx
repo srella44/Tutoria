@@ -207,7 +207,7 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
 
   return (
     <div className="space-y-3">
-      {!original ? (
+      {!original && paso !== 1 ? (
         <Card className="space-y-3 p-4">
           <h2 className="font-bold">{t.plantillaOficial} · {nombreOficial(modelo)}</h2>
           <p className="text-sm text-muted">{t.plantillaUnaVez}</p>
@@ -253,30 +253,11 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
           </div>
           {paso === 1 && (
             <>
-              <Card className="grid gap-3 p-4 sm:grid-cols-2">
-                {['alumno', 'fecha', 'curso', 'clase', 'docente', ...(familia ? ['asistentes'] : [])].map((id) => campo(id))}
-              </Card>
+              {!familia && <Card className="grid gap-3 p-4 sm:grid-cols-2">
+                {['alumno', 'fecha', 'curso', 'clase', 'docente'].map((id) => campo(id))}
+              </Card>}
               {familia ? (
                 <>
-                  <Card className="p-4">
-                    <fieldset>
-                      <legend className="mb-2 font-bold">{t.pdfMotivo}</legend>
-                      <div className="grid gap-2 sm:grid-cols-2">
-                        {motivosEntrevista[lang].map((motivo, i) => (
-                          <label key={i} className="flex min-h-11 items-center gap-2 rounded-xl bg-bg px-3 text-sm">
-                            <input type="checkbox" disabled={bloqueada} checked={motivos.includes(i)} className="size-5 shrink-0 accent-accent"
-                              onChange={() => {
-                                setBorrador(cita, {
-                                  ...datos, valores, motivos: motivos.includes(i) ? motivos.filter((m) => m !== i) : [...motivos, i],
-                                })
-                                invalidar()
-                              }} />
-                            {motivo}
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-                  </Card>
                   {puntos.length > 0 ? (
                     <Card className="space-y-3 p-4">
                       <h2 className="font-bold">{t.pdfAspectos}</h2>
@@ -298,6 +279,28 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
                   ) : (
                     <Card className="space-y-3 p-4">{campo('aspectos', 7)}{campo('acuerdos', 4)}</Card>
                   )}
+                  <Card className="p-4">
+                    <fieldset>
+                      <legend className="mb-2 font-bold">{t.pdfMotivo}</legend>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {motivosEntrevista[lang].map((motivo, i) => (
+                          <label key={i} className="flex min-h-11 items-center gap-2 rounded-xl bg-bg px-3 text-sm">
+                            <input type="checkbox" disabled={bloqueada} checked={motivos.includes(i)} className="size-5 shrink-0 accent-accent"
+                              onChange={() => {
+                                setBorrador(cita, {
+                                  ...datos, valores, motivos: motivos.includes(i) ? motivos.filter((m) => m !== i) : [...motivos, i],
+                                })
+                                invalidar()
+                              }} />
+                            {motivo}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  </Card>
+                  <Card className="grid gap-3 p-4 sm:grid-cols-2">
+                    {['alumno', 'fecha', 'curso', 'clase', 'docente', 'asistentes'].map((id) => campo(id))}
+                  </Card>
                 </>
               ) : (
                 <>

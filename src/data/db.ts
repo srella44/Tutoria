@@ -302,12 +302,14 @@ export async function llaveDispositivo() {
 }
 /** Borra todo lo de este dispositivo (datos, candado y llave). Sin vuelta atrás. */
 export async function borrarDispositivo() {
+  await colaCaptura
   llaveDatos = null
   await db.delete()
   await db.open()
 }
 
 async function escribirTodo(datos: Datos, modo: 'demo' | 'propio') {
+  await colaCaptura
   const filas = await Promise.all(colecciones.map((c) => preparar(c, datos[c] as { id: string }[])))
   const sync = await syncActiva()
   await db.transaction('rw', [...colecciones.map((c) => db[c]), db.meta, db.cola], async () => {
@@ -321,6 +323,7 @@ async function escribirTodo(datos: Datos, modo: 'demo' | 'propio') {
       await db[c].clear()
       await (db[c] as unknown as Table<Fila, string>).bulkPut(filas[i])
     }
+    await db.meta.where('clave').startsWith('captura:').delete()
     await db.meta.put({ clave: 'modo', valor: modo })
   })
 }
@@ -354,6 +357,33 @@ export async function reiniciarDatos(modo: 'demo' | 'propio') {
 /** Guarda los cambios de una colección: escribe lo nuevo o modificado y borra lo que ya no está. */
 // Escrituras en curso: antes de recargar para actualizar se espera a que acaben (decisión 0031).
 const escriturasEnCurso = new Set<Promise<unknown>>()
+
+// Un borrador local por curso. No se exporta ni se sincroniza. Serializar también el
+// borrado impide que una escritura lenta restaure una nota que ya se ha registrado.
+let colaCaptura = Promise.resolve()
+export async function leerCaptura<T>(cursoId: string): Promise<T | null> {
+  await colaCaptura
+  const clave = 'captura:' + cursoId
+  const fila = await db.meta.get(clave)
+  if (!fila) return null
+  if (!llaveDatos) throw new Error('sin llave')
+  return descifrar<T>(llaveDatos, clave, fila.valor as Cifrado)
+}
+
+export function guardarCaptura(cursoId: string, datos: object | null) {
+  const clave = 'captura:' + cursoId
+  const dek = llaveDatos
+  const p = colaCaptura.then(async () => {
+    if (!dek) throw new Error('sin llave')
+    if (datos === null) return db.meta.delete(clave)
+    await db.meta.put({ clave, valor: await cifrar(dek, clave, datos) })
+  })
+  colaCaptura = p.catch(() => {})
+  escriturasEnCurso.add(p)
+  void colaCaptura.then(() => escriturasEnCurso.delete(p))
+  return p
+}
+
 export async function esperarEscrituras() {
   await new Promise((r) => setTimeout(r, 0)) // los efectos que acaban de guardar ya han lanzado su escritura
   while (escriturasEnCurso.size) await Promise.allSettled([...escriturasEnCurso])
