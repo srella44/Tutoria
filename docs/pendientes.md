@@ -251,3 +251,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Comprobar en el recurso SMB real dos reuniones con el mismo título y versiones sucesivas. Revisar si se quieren conservar las copias antiguas con nombre técnico.
 
 - [ ] Verificar tras reiniciar Chrome con la carpeta de red real y revisar en aranés nasParar, nasPermiso, nasAutorizar, nasMemoria y nasAviso.
+
+- [ ] Validar en el Mac mini real el instalador, el permiso de escritura y el reinicio de la sesión. Probar desde Safari en el iPad por Tailscale con Windows apagado. Revisar los textos macTitulo, macGuardado, macEnviando, macAyuda, macCodigo, macConectar, macVinculado, macError y macPendiente en aranés.

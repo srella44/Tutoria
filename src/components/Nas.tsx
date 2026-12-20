@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { observarNas, olvidarNas, recordarNas } from '../data/db'
+import { enviarMac } from '../lib/macMini'
+import { recordarMac, type PreferenciaNas, observarNas, olvidarNas, recordarNas } from '../data/db'
 import { useStore } from '../data/store'
-import { citaProtegida } from '../data/types'
+import { citaProtegida, type Registro } from '../data/types'
 import { useI18n } from '../lib/i18n'
 import { carpetasNas, copiarPdf, destinoNas, prepararNas } from '../lib/nas'
 
@@ -9,14 +10,13 @@ type Acceso = FileSystemDirectoryHandle & {
   queryPermission: (opciones: { mode: 'readwrite' }) => Promise<PermissionState>
   requestPermission: (opciones: { mode: 'readwrite' }) => Promise<PermissionState>
 }
-type Sesion = { raiz: FileSystemDirectoryHandle; incluir: boolean; hechos: Set<string> }
-type Estado = { sesion?: Sesion; estado: 'inicio' | 'permiso' | 'memoria' | 'listo' | 'copiando' | 'ok' | 'error' | 'ruta'; pendientes?: number }
+type Sesion = PreferenciaNas & { hechos: Set<string> }
+type Estado = { sesion?: Sesion; estado: 'inicio' | 'conexion' | 'permiso' | 'memoria' | 'listo' | 'copiando' | 'ok' | 'error' | 'ruta'; pendientes?: number }
 const Contexto = createContext<{ valor: Estado; cambiar: React.Dispatch<React.SetStateAction<Estado>> } | null>(null)
 
 export function SesionNas({ children }: { children: ReactNode }) {
   const [valor, cambiar] = useState<Estado>({ estado: 'inicio' })
   useEffect(() => {
-    if (!(window as Selector).showDirectoryPicker) return
     return observarNas((preferencia) => {
       if (preferencia) cambiar({ estado: 'copiando', sesion: { ...preferencia, hechos: new Set() } })
       else cambiar((antes) => antes.sesion ? { estado: 'inicio' } : antes)
@@ -44,29 +44,38 @@ export function CopiaNas() {
     const copiar = async () => {
       if (ocupado || control.signal.aborted) return
       const pendientes = tareas.filter(({ clave }) => !hechos.has(clave))
+      if (sesion.codigo) pendientes.reverse()
       ocupado = true
       try {
-        const permiso = await (raiz as Acceso).queryPermission({ mode: 'readwrite' })
-        if (control.signal.aborted) return
-        if (permiso !== 'granted') {
-          cambiar({ sesion, estado: 'permiso', pendientes: pendientes.length })
-          ocupado = false
-          return
+        if (sesion.codigo !== undefined) {
+          if (pendientes.length) await enviarMac(sesion.codigo, control.signal)
+        } else {
+          const permiso = await (raiz as Acceso).queryPermission({ mode: 'readwrite' })
+          if (control.signal.aborted) return
+          if (permiso !== 'granted') {
+            cambiar({ sesion, estado: 'permiso', pendientes: pendientes.length })
+            ocupado = false
+            return
+          }
         }
       } catch {
         if (!control.signal.aborted) cambiar({ sesion, estado: 'error', pendientes: pendientes.length })
         ocupado = false
         return
       }
+      if (control.signal.aborted) return
       if (pendientes.length) cambiar({ sesion, estado: 'copiando', pendientes: pendientes.length })
       let fallos = 0
       for (const { acta, destino, titulo, clave } of pendientes) {
         if (control.signal.aborted) return
         try {
-          await copiarPdf(raiz, destino, acta, control.signal, titulo)
+          if (sesion.codigo !== undefined) await enviarMac(sesion.codigo, control.signal, { acta, destino, titulo })
+          else await copiarPdf(sesion.raiz, destino, acta, control.signal, titulo)
+          if (control.signal.aborted) return
           hechos.add(clave)
+          if (sesion.codigo) cambiar({ sesion, estado: 'copiando' })
         } catch (e) {
-          if (e instanceof DOMException && e.name === 'NotAllowedError') {
+          if (raiz && e instanceof DOMException && e.name === 'NotAllowedError') {
             if (!control.signal.aborted) cambiar({ sesion, estado: 'permiso' })
             ocupado = false
             return
@@ -79,10 +88,13 @@ export function CopiaNas() {
     }
     void copiar()
     const reloj = window.setInterval(copiar, 60000)
+    const volver = () => { if (document.visibilityState === 'visible') void copiar() }
+    document.addEventListener('visibilitychange', volver)
     window.addEventListener('online', copiar)
     return () => {
       control.abort()
       window.clearInterval(reloj)
+      document.removeEventListener('visibilitychange', volver)
       window.removeEventListener('online', copiar)
     }
   }, [sesion, modo, actas, registros, cambiar])
@@ -97,6 +109,8 @@ export function PanelNas() {
   const { modo } = useStore()
   const [incluir, elegir] = useState(false)
   const [ocupado, esperar] = useState(false)
+  const [codigo, escribir] = useState('')
+  const selector = (window as Selector).showDirectoryPicker
   if (!ctx) return null
   const { valor, cambiar } = ctx
   const { sesion, estado, pendientes } = valor
@@ -114,6 +128,16 @@ export function PanelNas() {
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) cambiar({ estado: 'error' })
     } finally { esperar(false) }
+  }
+  const conectar = async () => {
+    esperar(true)
+    try {
+      const valor = codigo.trim()
+      await enviarMac(valor, new AbortController().signal)
+      await recordarMac(valor, incluir)
+      escribir('')
+    } catch { cambiar({ estado: 'conexion' }) }
+    finally { esperar(false) }
   }
   const permitir = async () => {
     if (!sesion) return
@@ -134,26 +158,51 @@ export function PanelNas() {
     } catch { cambiar({ sesion, estado: 'memoria' }) }
     finally { esperar(false) }
   }
-  const mensajes = { inicio: '', permiso: t.nasPermiso, memoria: t.nasMemoria, listo: t.nasListo, error: t.nasError, ruta: t.nasRuta, copiando: t.nasCopiando, ok: t.nasOk }
+  const mensajes = { inicio: '', conexion: t.macError, permiso: t.nasPermiso, memoria: t.nasMemoria, listo: t.nasListo, error: sesion?.codigo ? t.macPendiente : t.nasError, ruta: t.nasRuta, copiando: t.nasCopiando, ok: t.nasOk }
   const boton = 'min-h-11 rounded-xl bg-accent-soft px-3 text-sm font-semibold text-accent disabled:opacity-50'
   return <details className="mt-4 rounded-2xl border border-line bg-surface px-4">
     <summary className="cursor-pointer py-3 font-semibold">{t.nasTitulo}{estado === 'permiso' && ' · ' + t.nasAutorizar}</summary>
     <div className="space-y-3 pb-4 text-sm">
       <p>{carpetasNas.join(' · ')}</p>
-      {!(window as Selector).showDirectoryPicker ? <p>{t.nasNavegador}</p> : sesion ? <>
+      {sesion ? <>
+        {sesion.codigo && <p>{t.macVinculado}</p>}
         <p>{sesion.incluir ? t.nasProtegidas : t.nasSinProtegidas}</p>
         {estado === 'permiso' && <button className={boton} disabled={ocupado} onClick={permitir}>{t.nasAutorizar}</button>}
         <button className={boton} disabled={ocupado} onClick={detener}>{t.nasParar}</button>
       </> : <>
+        {selector && <>
         <p>{t.nasRuta}</p>
         <button className={boton} disabled={ocupado} onClick={() => seleccionar(false)}>{t.nasCrear}</button>
+        </>}
         {modo === 'propio' && <div className="space-y-2 border-t border-line pt-3">
           <p>{t.nasAviso}</p>
           <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={incluir} onChange={(e) => elegir(e.target.checked)} />{t.nasProtegidas}</label>
-          <button className={boton} disabled={ocupado} onClick={() => seleccionar(true)}>{t.nasActivar}</button>
+          {selector && <button className={boton} disabled={ocupado} onClick={() => seleccionar(true)}>{t.nasActivar}</button>}
+          <div className="space-y-2 pt-2">
+            <p className="font-semibold">{t.macTitulo}</p>
+            <p>{t.macAyuda}</p>
+            <input className="min-h-11 w-full rounded-xl border border-line bg-bg px-3" type="password"
+              autoComplete="off" autoCapitalize="none" spellCheck={false} aria-label={t.macCodigo}
+              placeholder={t.macCodigo} value={codigo} onChange={(e) => escribir(e.target.value)} />
+            <button type="button" className={boton} disabled={ocupado || !codigo.trim()} onClick={conectar}>{t.macConectar}</button>
+          </div>
         </div>}
       </>}
       <p role="status" className="font-medium">{mensajes[estado]} {!!pendientes && '(' + pendientes + ')'}</p>
     </div>
   </details>
+}
+
+export function EstadoMac({ cita }: { cita: Registro }) {
+  const ctx = useContext(Contexto)
+  const { actas } = useStore()
+  const { t } = useI18n()
+  const sesion = ctx?.valor.sesion
+  if (!sesion?.codigo || !ctx) return null
+  const ultima = actas.filter((a) => a.registroId === cita.id).sort((a, b) => b.version - a.version)[0]
+  if (!ultima) return null
+  const clave = destinoNas(cita.tipo) + '/' + ultima.id + '/' + ultima.huella
+  const texto = citaProtegida(cita) && !sesion.incluir ? t.nasSinProtegidas
+    : sesion.hechos.has(clave) ? t.macGuardado : ctx.valor.estado === 'error' ? t.macPendiente : t.macEnviando
+  return <p role="status" className="rounded-xl bg-accent-soft p-3 text-sm font-medium text-accent">{texto}</p>
 }

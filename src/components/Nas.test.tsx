@@ -30,7 +30,7 @@ vi.mock('../data/store', () => {
   const datos = {
     modo: 'propio',
     registros: [{ id: 'a', tipo: 'reunionFamilia' }, { id: 'b', tipo: 'teEscoti' }, { id: 'c', tipo: 'ciclo', visibilidad: 'protegido' }],
-    actas: ['a','b','c'].map((registroId) => ({ registroId, huella: registroId })),
+    actas: ['a','b','c'].map((registroId) => ({ registroId, fecha: '2026-02-01', version: 1, huella: registroId })),
   }
   return { useStore: () => datos }
 })
@@ -105,4 +105,21 @@ it('si falla la consulta al inicio, reanuda en línea sin abrir el selector ni i
   expect(selector).not.toHaveBeenCalled()
   expect(copiarPdf).toHaveBeenCalledTimes(1)
   expect(vi.mocked(copiarPdf).mock.calls[0][1]).toBe('Familhes')
+})
+
+it('un iPad sin selector entrega las actas no protegidas al Mac y reintenta si no responde', async () => {
+  const fetch = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(new Response('TUTOR-ia/1')).mockResolvedValueOnce(new Response('a'))
+  vi.stubGlobal('fetch', fetch)
+  vi.stubGlobal('showDirectoryPicker', undefined)
+  vi.mocked(observarNas).mockImplementation((recibir) => {
+    recibir({ codigo: 'mac.ejemplo.ts.net|' + 'A'.repeat(26), incluir: false })
+    return () => {}
+  })
+  render(<I18nProvider><SesionNas><CopiaNas /><PanelNas /></SesionNas></I18nProvider>)
+  await screen.findByText(/Còpia pendenta/)
+  await act(async () => { window.dispatchEvent(new Event('online')) })
+  await screen.findByText(/Còpia activa/)
+  expect(fetch).toHaveBeenCalledTimes(3)
+  expect(JSON.parse(fetch.mock.calls[2][1].body).carpeta).toBe('Familhes')
+  expect(copiarPdf).not.toHaveBeenCalled()
 })
