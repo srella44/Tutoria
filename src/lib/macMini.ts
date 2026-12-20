@@ -5,7 +5,7 @@ import { basePdfNas, type CarpetaNas } from './nas'
 export async function enviarMac(codigo: string, signal: AbortSignal, copia?: {
   acta: ActaFirmada; destino: CarpetaNas; titulo?: string
 }) {
-  const partes = /^([a-z0-9-]+\.[a-z0-9-]+\.ts\.net)\|([A-Z2-7]{26,64})$/.exec(codigo)
+  const partes = /^([a-z0-9-]+\.[a-z0-9-]+\.ts\.net)(:8447)?\|([A-Z2-7]{26,64})$/.exec(codigo)
   if (!partes) throw new Error('NAS')
   const control = new AbortController()
   const abortar = () => control.abort()
@@ -20,10 +20,10 @@ export async function enviarMac(codigo: string, signal: AbortSignal, copia?: {
         new Date(acta.fecha).toISOString().slice(0, 10) + '-v' + Number(acta.version) + '-' + acta.huella.slice(0, 24)
       body = JSON.stringify({ carpeta: destino, nombre, huella: acta.huella, pdf: acta.pdf })
     }
-    const respuesta = await fetch('https://' + partes[1] + ':8443/v1/' + (copia ? 'acta' : 'estado'), {
+    const respuesta = await fetch('https://' + partes[1] + (partes[2] ?? ':8443') + '/v1/' + (copia ? 'acta' : 'estado'), {
       method: 'POST', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
       redirect: 'error', signal: control.signal, body,
-      headers: { Authorization: 'Bearer ' + partes[2], 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + partes[3], 'Content-Type': 'application/json' },
     })
     if (!respuesta.ok || await respuesta.text() !== (copia?.acta.huella ?? 'TUTOR-ia/1')) throw new Error('NAS')
   } finally {
