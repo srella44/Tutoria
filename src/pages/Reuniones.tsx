@@ -16,13 +16,21 @@ import { useAhora } from '../lib/useAhora'
 export function Reuniones({ claustre = false }: { claustre?: boolean }) {
   const { t, lang, tipo } = useI18n()
   const { registros, alumnos, borrarRegistro } = useStore()
-  const [nueva, setNueva] = useState(false)
+  const [nueva, setNueva] = useState<readonly TipoRegistro[]>()
   const nombre = (id: string) => alumnos.find((a) => a.id === id)?.nombre ?? '?'
 
   // En Amassades, las reuniones y los Te escoti van en pestañas separadas: nunca mezclados.
   const [vista, setVista] = useState<'amassades' | 'teEscoti'>('amassades')
   const tiposReunion: readonly TipoRegistro[] = claustre ? tiposClaustre
     : tiposAmassada.filter((tp) => (vista === 'teEscoti') === (tp === 'teEscoti'))
+  const carpetas: { nombre: string; tipos: readonly TipoRegistro[] }[] = claustre
+    ? [{ nombre: t.claustre, tipos: tiposClaustre }]
+    : vista === 'teEscoti'
+      ? [{ nombre: tipo.teEscoti, tipos: ['teEscoti'] }]
+      : [
+          { nombre: t.familhesCol, tipos: ['reunionFamilia'] },
+          { nombre: t.carpetaAuti, tipos: tiposReunion.filter((tp) => tp !== 'reunionFamilia') },
+        ]
   const tituloNueva = claustre ? t.nuevaSesion : t.nuevaReunion
   const ahora = useAhora().getTime()
   const todas = registros.filter((r) => tiposReunion.includes(r.tipo))
@@ -93,7 +101,7 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
               <CalendarPlus size={20} />
             </button>
             <button
-              onClick={() => setNueva(true)}
+              onClick={() => setNueva(tiposReunion)}
               aria-label={tituloNueva}
               className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl accion-coral px-3 text-sm font-semibold"
             >
@@ -124,30 +132,43 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
           <SectionTitle count={atrasadas.length}>{t.citasPendientesPasadas}</SectionTitle>
           <Card><ul>{atrasadas.map(fila)}</ul></Card>
         </>}
-        <SectionTitle count={realizadas.length}>{t.citasHechas}</SectionTitle>
-        {realizadas.length === 0 ? <Card><Empty>{t.sinRegistros}</Empty></Card> : (
-          // Carpetas automáticas por tipo (Claustre, Cicle, Mentoria…); dentro, cada cita con su título.
-          <div className="space-y-2">
-            {tiposReunion.map((tp) => {
-              const dentro = realizadas.filter((r) => r.tipo === tp)
-              if (dentro.length === 0) return null
-              return (
-                <details key={tp} className="carpeta-citas group rounded-2xl border border-line bg-surface">
-                  <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4">
-                    <Folder size={19} className="shrink-0 text-accent" aria-hidden />
-                    <span className="flex-1 font-semibold">{tipo[tp]}</span>
-                    <span className="rounded-full bg-bg px-2.5 py-0.5 text-xs font-semibold text-muted">{dentro.length}</span>
-                    <ChevronDown size={17} className="shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
-                  </summary>
-                  <ul className="border-t border-line">{dentro.map(fila)}</ul>
-                </details>
-              )
-            })}
-          </div>
-        )}
+        <SectionTitle count={todas.length}>{t.carpetasCitas}</SectionTitle>
+        <div className="space-y-2">
+          {carpetas.map(({ nombre, tipos }) => {
+            const grupos = [
+              { titulo: t.proximasN, citas: proximas },
+              { titulo: t.citasPendientesPasadas, citas: atrasadas },
+              { titulo: t.citasHechas, citas: realizadas },
+            ].map(({ titulo, citas }) => ({ titulo, citas: citas.filter((r) => tipos.includes(r.tipo)) }))
+            const total = grupos.reduce((n, grupo) => n + grupo.citas.length, 0)
+            return (
+              <details key={tipos[0]} className="carpeta-citas group rounded-2xl border border-line bg-surface">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4">
+                  <Folder size={19} className="shrink-0 text-accent" aria-hidden />
+                  <span className="flex-1 font-semibold">{nombre}</span>
+                  <span className="rounded-full bg-bg px-2.5 py-0.5 text-xs font-semibold text-muted">{total}</span>
+                  <ChevronDown size={17} className="shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <div className="border-t border-line p-2">
+                  <button type="button" onClick={() => setNueva(tipos)} aria-label={`${tituloNueva} · ${nombre}`}
+                    className="flex min-h-11 items-center gap-2 rounded-xl bg-accent-soft px-3 text-sm font-semibold text-accent">
+                    <Plus size={17} aria-hidden />{tituloNueva}
+                  </button>
+                  {total === 0 && <Empty>{t.sinRegistros}</Empty>}
+                  {grupos.map(({ titulo, citas }) => citas.length > 0 && (
+                    <section key={titulo}>
+                      <h3 className="px-2 pt-3 text-sm font-semibold text-muted">{titulo}</h3>
+                      <ul>{citas.map(fila)}</ul>
+                    </section>
+                  ))}
+                </div>
+              </details>
+            )
+          })}
+        </div>
         {claustre && <DocumentosClaustre />}
       </div>
-      {nueva && <NuevaReunion key={vista} claustre={claustre} tituloNueva={tituloNueva} tiposReunion={tiposReunion} onClose={() => setNueva(false)} />}
+      {nueva && <NuevaReunion key={vista} claustre={claustre} tituloNueva={tituloNueva} tiposReunion={nueva} onClose={() => setNueva(undefined)} />}
     </>
   )
 }
