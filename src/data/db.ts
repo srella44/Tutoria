@@ -1,6 +1,6 @@
 // Base de datos local (IndexedDB con Dexie). Fase 1: los datos viven en el dispositivo y sobreviven a recargas.
 // En la Fase 2 el contenido se cifrará (AES-GCM) antes de guardarse. Ver docs/decisiones/0008.
-import Dexie, { type Table } from 'dexie'
+import Dexie, { liveQuery, type Table } from 'dexie'
 import { cifrar, descifrar, generarLlaveDispositivo, type AccesoPin, type Candado, type Cifrado, type Sesion } from '../lib/cripto'
 import { actualizador, cabecerasVersion } from '../lib/actualizadorApp'
 import { CODIGO_VERSION } from '../lib/version'
@@ -300,6 +300,37 @@ export async function llaveDispositivo() {
   await db.meta.put({ clave: 'llave-dispositivo', valor: nueva })
   return nueva
 }
+// El navegador solo admite clonar el identificador de carpeta, como la llave de dispositivo.
+// Se guarda localmente, sin rutas ni credenciales. La autorización se vincula al cuaderno cifrado.
+const claveNas = 'nas-amassades'
+type PreferenciaNas = { raiz: FileSystemDirectoryHandle; incluir: boolean }
+
+export async function recordarNas(raiz: FileSystemDirectoryHandle, incluir: boolean) {
+  const dek = llaveDatos
+  if (!dek || raiz.name.toLowerCase() !== 'amassades') throw new Error('NAS')
+  const permiso = await cifrar(dek, claveNas, { incluir })
+  if (llaveDatos !== dek) throw new Error('NAS')
+  await db.meta.put({ clave: claveNas, valor: { raiz, permiso } })
+}
+
+export function olvidarNas(): Promise<void> {
+  return db.meta.delete(claveNas)
+}
+
+export function observarNas(recibir: (p: PreferenciaNas | null) => void, error: () => void) {
+  const consulta = liveQuery(async () => {
+    const dek = llaveDatos
+    const fila = await db.meta.get(claveNas)
+    if (!fila || !dek) return null
+    const { raiz, permiso } = fila.valor as { raiz: FileSystemDirectoryHandle; permiso: Cifrado }
+    const opciones = await descifrar<{ incluir: boolean }>(dek, claveNas, permiso)
+    if (raiz.name.toLowerCase() !== 'amassades' || llaveDatos !== dek) return null
+    return { raiz, incluir: opciones.incluir === true }
+  })
+  const sub = consulta.subscribe({ next: recibir, error })
+  return () => sub.unsubscribe()
+}
+
 /** Borra todo lo de este dispositivo (datos, candado y llave). Sin vuelta atrás. */
 export async function borrarDispositivo() {
   await colaCaptura
@@ -324,6 +355,7 @@ async function escribirTodo(datos: Datos, modo: 'demo' | 'propio') {
       await (db[c] as unknown as Table<Fila, string>).bulkPut(filas[i])
     }
     await db.meta.where('clave').startsWith('captura:').delete()
+    await db.meta.delete(claveNas)
     await db.meta.put({ clave: 'modo', valor: modo })
   })
 }
