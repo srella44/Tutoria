@@ -249,3 +249,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Verificar el selector y la escritura con la unidad SMB real en Windows, probar un corte de Tailscale y validar en aranés el bloque nasTitulo a nasActivar.
 
 - [ ] Comprobar en el recurso SMB real dos reuniones con el mismo título y versiones sucesivas. Revisar si se quieren conservar las copias antiguas con nombre técnico.
+
+- [ ] Verificar tras reiniciar Chrome con la carpeta de red real y revisar en aranés nasParar, nasPermiso, nasAutorizar, nasMemoria y nasAviso.

@@ -1,9 +1,30 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { observarNas, olvidarNas, recordarNas } from '../data/db'
 import { I18nProvider } from '../lib/i18n'
 import { copiarPdf } from '../lib/nas'
 import { CopiaNas, PanelNas, SesionNas } from './Nas'
+
+vi.mock('../data/db', () => ({ observarNas: vi.fn(), recordarNas: vi.fn(), olvidarNas: vi.fn() }))
+beforeEach(() => {
+  vi.clearAllMocks()
+  let valor: Parameters<Parameters<typeof observarNas>[0]>[0] = null
+  let avisar: Parameters<typeof observarNas>[0] | undefined
+  vi.mocked(observarNas).mockImplementation((recibir) => {
+    avisar = recibir
+    recibir(valor)
+    return () => { avisar = undefined }
+  })
+  vi.mocked(recordarNas).mockImplementation(async (raiz, incluir) => {
+    valor = { raiz, incluir }
+    avisar?.(valor)
+  })
+  vi.mocked(olvidarNas).mockImplementation(async () => {
+    valor = null
+    avisar?.(valor)
+  })
+})
 
 vi.mock('../data/store', () => {
   const datos = {
@@ -18,7 +39,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 it('crear carpetas no activa la copia y al recuperar la red solo se reintentan las actas autorizadas', async () => {
   const getDirectoryHandle = vi.fn()
-  vi.stubGlobal('showDirectoryPicker', async () => ({ name: 'amassades', getDirectoryHandle }))
+  vi.stubGlobal('showDirectoryPicker', async () => ({ name: 'amassades', getDirectoryHandle, queryPermission: async () => 'granted' }))
   vi.mocked(copiarPdf).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
   render(<I18nProvider><SesionNas><CopiaNas /><PanelNas /></SesionNas></I18nProvider>)
   fireEvent.click(screen.getByText(/NAS ·/))
@@ -32,7 +53,56 @@ it('crear carpetas no activa la copia y al recuperar la red solo se reintentan l
   await act(async () => { window.dispatchEvent(new Event('online')) })
   await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Còpia activa'))
   expect(vi.mocked(copiarPdf).mock.calls.map((c) => c[1])).toEqual(['Familhes','Familhes'])
-  fireEvent.click(screen.getByText(/Arturar era còpia/))
+  await act(async () => { fireEvent.click(screen.getByText(/Arturar era còpia/)) })
   window.dispatchEvent(new Event('online'))
   expect(copiarPdf).toHaveBeenCalledTimes(2)
+})
+
+it('recuerda la carpeta y la casilla tras bloquear, recupera el permiso con un clic y permite olvidar', async () => {
+  const queryPermission = vi.fn().mockResolvedValue('granted')
+  const requestPermission = vi.fn(async () => { queryPermission.mockResolvedValue('granted'); return 'granted' })
+  const selector = vi.fn(async () => ({ name: 'amassades', getDirectoryHandle: vi.fn(), queryPermission, requestPermission }))
+  vi.stubGlobal('showDirectoryPicker', selector)
+  const abrir = () => render(<I18nProvider><SesionNas><CopiaNas /><PanelNas /></SesionNas></I18nProvider>)
+  const primera = abrir()
+  fireEvent.click(screen.getByText(/NAS ·/))
+  fireEvent.click(screen.getByRole('checkbox'))
+  fireEvent.click(screen.getByText(/activar era còpia de PDF/))
+  await screen.findByText(/Còpia activa/)
+  expect(copiarPdf).toHaveBeenCalledTimes(3)
+  primera.unmount()
+  const segunda = abrir()
+  await screen.findByText(/Còpia activa/)
+  expect(copiarPdf).toHaveBeenCalledTimes(6)
+  segunda.unmount()
+  queryPermission.mockResolvedValue('prompt')
+  const tercera = abrir()
+  await screen.findByText(/Eth navegador demane/)
+  expect(requestPermission).not.toHaveBeenCalled()
+  expect(copiarPdf).toHaveBeenCalledTimes(6)
+  fireEvent.click(screen.getByText(/NAS ·/))
+  fireEvent.click(screen.getByRole('button', { name: 'Autorizar era còpia' }))
+  await screen.findByText(/Còpia activa/)
+  expect(copiarPdf).toHaveBeenCalledTimes(9)
+  expect(selector).toHaveBeenCalledTimes(1)
+  await act(async () => { fireEvent.click(screen.getByText(/Arturar era còpia/)) })
+  tercera.unmount()
+  abrir()
+  expect(screen.getByText(/activar era còpia de PDF/)).toBeTruthy()
+  expect(copiarPdf).toHaveBeenCalledTimes(9)
+})
+
+it('si falla la consulta al inicio, reanuda en línea sin abrir el selector ni incluir actas protegidas', async () => {
+  const selector = vi.fn()
+  vi.stubGlobal('showDirectoryPicker', selector)
+  const queryPermission = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue('granted')
+  await recordarNas({ queryPermission } as unknown as FileSystemDirectoryHandle, false)
+  render(<I18nProvider><SesionNas><CopiaNas /><PanelNas /></SesionNas></I18nProvider>)
+  await screen.findByText(/Revisa era connexion/)
+  expect(copiarPdf).not.toHaveBeenCalled()
+  await act(async () => { window.dispatchEvent(new Event('online')) })
+  await screen.findByText(/Còpia activa/)
+  expect(selector).not.toHaveBeenCalled()
+  expect(copiarPdf).toHaveBeenCalledTimes(1)
+  expect(vi.mocked(copiarPdf).mock.calls[0][1]).toBe('Familhes')
 })

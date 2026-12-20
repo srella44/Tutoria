@@ -1,15 +1,27 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { observarNas, olvidarNas, recordarNas } from '../data/db'
 import { useStore } from '../data/store'
 import { citaProtegida } from '../data/types'
 import { useI18n } from '../lib/i18n'
 import { carpetasNas, copiarPdf, destinoNas, prepararNas } from '../lib/nas'
 
+type Acceso = FileSystemDirectoryHandle & {
+  queryPermission: (opciones: { mode: 'readwrite' }) => Promise<PermissionState>
+  requestPermission: (opciones: { mode: 'readwrite' }) => Promise<PermissionState>
+}
 type Sesion = { raiz: FileSystemDirectoryHandle; incluir: boolean; hechos: Set<string> }
-type Estado = { sesion?: Sesion; estado: 'inicio' | 'listo' | 'copiando' | 'ok' | 'error' | 'ruta'; pendientes?: number }
+type Estado = { sesion?: Sesion; estado: 'inicio' | 'permiso' | 'memoria' | 'listo' | 'copiando' | 'ok' | 'error' | 'ruta'; pendientes?: number }
 const Contexto = createContext<{ valor: Estado; cambiar: React.Dispatch<React.SetStateAction<Estado>> } | null>(null)
 
 export function SesionNas({ children }: { children: ReactNode }) {
   const [valor, cambiar] = useState<Estado>({ estado: 'inicio' })
+  useEffect(() => {
+    if (!(window as Selector).showDirectoryPicker) return
+    return observarNas((preferencia) => {
+      if (preferencia) cambiar({ estado: 'copiando', sesion: { ...preferencia, hechos: new Set() } })
+      else cambiar((antes) => antes.sesion ? { estado: 'inicio' } : antes)
+    }, () => cambiar({ estado: 'memoria' }))
+  }, [])
   return <Contexto.Provider value={{ valor, cambiar }}>{children}</Contexto.Provider>
 }
 
@@ -33,6 +45,19 @@ export function CopiaNas() {
       if (ocupado || control.signal.aborted) return
       const pendientes = tareas.filter(({ clave }) => !hechos.has(clave))
       ocupado = true
+      try {
+        const permiso = await (raiz as Acceso).queryPermission({ mode: 'readwrite' })
+        if (control.signal.aborted) return
+        if (permiso !== 'granted') {
+          cambiar({ sesion, estado: 'permiso', pendientes: pendientes.length })
+          ocupado = false
+          return
+        }
+      } catch {
+        if (!control.signal.aborted) cambiar({ sesion, estado: 'error', pendientes: pendientes.length })
+        ocupado = false
+        return
+      }
       if (pendientes.length) cambiar({ sesion, estado: 'copiando', pendientes: pendientes.length })
       let fallos = 0
       for (const { acta, destino, titulo, clave } of pendientes) {
@@ -40,7 +65,14 @@ export function CopiaNas() {
         try {
           await copiarPdf(raiz, destino, acta, control.signal, titulo)
           hechos.add(clave)
-        } catch { fallos++ }
+        } catch (e) {
+          if (e instanceof DOMException && e.name === 'NotAllowedError') {
+            if (!control.signal.aborted) cambiar({ sesion, estado: 'permiso' })
+            ocupado = false
+            return
+          }
+          fallos++
+        }
       }
       ocupado = false
       if (!control.signal.aborted) cambiar({ sesion, estado: fallos ? 'error' : 'ok', pendientes: fallos })
@@ -74,21 +106,44 @@ export function PanelNas() {
       const base = await (window as Selector).showDirectoryPicker!({ mode: 'readwrite', id: 'amassades' })
       const raiz = await prepararNas(base)
       if (!raiz) cambiar({ estado: 'ruta' })
-      else if (copiar) cambiar({ sesion: { raiz, incluir, hechos: new Set() }, estado: 'copiando' })
+      else if (copiar) {
+        try { await recordarNas(raiz, incluir) }
+        catch { cambiar({ estado: 'memoria' }) }
+      }
       else cambiar({ estado: 'listo' })
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) cambiar({ estado: 'error' })
     } finally { esperar(false) }
   }
-  const mensajes = { inicio: '', listo: t.nasListo, error: t.nasError, ruta: t.nasRuta, copiando: t.nasCopiando, ok: t.nasOk }
+  const permitir = async () => {
+    if (!sesion) return
+    esperar(true)
+    try {
+      const permiso = await (sesion.raiz as Acceso).requestPermission({ mode: 'readwrite' })
+      if (permiso === 'granted') cambiar((actual) => actual.sesion === sesion
+        ? { sesion: { ...sesion }, estado: 'copiando' } : actual)
+    } catch { /* El aviso de permiso se mantiene hasta que el navegador lo conceda. */ }
+    finally { esperar(false) }
+  }
+  const detener = async () => {
+    esperar(true)
+    try {
+      await olvidarNas()
+      cambiar({ estado: 'inicio' })
+      elegir(false)
+    } catch { cambiar({ sesion, estado: 'memoria' }) }
+    finally { esperar(false) }
+  }
+  const mensajes = { inicio: '', permiso: t.nasPermiso, memoria: t.nasMemoria, listo: t.nasListo, error: t.nasError, ruta: t.nasRuta, copiando: t.nasCopiando, ok: t.nasOk }
   const boton = 'min-h-11 rounded-xl bg-accent-soft px-3 text-sm font-semibold text-accent disabled:opacity-50'
   return <details className="mt-4 rounded-2xl border border-line bg-surface px-4">
-    <summary className="cursor-pointer py-3 font-semibold">{t.nasTitulo}</summary>
+    <summary className="cursor-pointer py-3 font-semibold">{t.nasTitulo}{estado === 'permiso' && ' · ' + t.nasAutorizar}</summary>
     <div className="space-y-3 pb-4 text-sm">
       <p>{carpetasNas.join(' · ')}</p>
       {!(window as Selector).showDirectoryPicker ? <p>{t.nasNavegador}</p> : sesion ? <>
         <p>{sesion.incluir ? t.nasProtegidas : t.nasSinProtegidas}</p>
-        <button className={boton} onClick={() => { cambiar({ estado: 'inicio' }); elegir(false) }}>{t.nasParar}</button>
+        {estado === 'permiso' && <button className={boton} disabled={ocupado} onClick={permitir}>{t.nasAutorizar}</button>}
+        <button className={boton} disabled={ocupado} onClick={detener}>{t.nasParar}</button>
       </> : <>
         <p>{t.nasRuta}</p>
         <button className={boton} disabled={ocupado} onClick={() => seleccionar(false)}>{t.nasCrear}</button>
