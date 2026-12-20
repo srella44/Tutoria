@@ -1,3 +1,4 @@
+import { PanelNas } from '../components/Nas'
 // Listado y alta de amassades del alumnado o sesiones internas del centro.
 import clsx from 'clsx'
 import { Building2, CalendarPlus, Handshake, ChevronDown, ChevronRight, Folder, NotebookPen, Plus, Trash2, X } from 'lucide-react'
@@ -166,6 +167,7 @@ export function Reuniones({ claustre = false }: { claustre?: boolean }) {
             )
           })}
         </div>
+        <PanelNas />
         {claustre && <DocumentosClaustre />}
       </div>
       {nueva && <NuevaReunion key={vista} claustre={claustre} tituloNueva={tituloNueva} tiposReunion={nueva} onClose={() => setNueva(undefined)} />}

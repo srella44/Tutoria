@@ -237,3 +237,9 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 Hay cuatro carpetas. Familhes reúne las citas familiares y Auti recoge EAP, logopedia, profesionales y otras reuniones. T’escoti conserva su pestaña y Claustre incluye también ciclo, mentoría y otras sesiones internas. Cada carpeta permite crear una cita del tipo correspondiente y agrupa las próximas, las pendientes de fechas pasadas y las realizadas. El resumen de próximas y pendientes sigue arriba. Las dos vistas usan los mismos registros.
 
 Abre la app con conexión en cada dispositivo y comprueba la última sincronización en Ajustes. Una vez instalada la aplicación web y descargados los datos, el PIN permite abrir el cuaderno local incluso desde enlaces internos a reuniones sin red. Con la sincronización activa y la app desbloqueada, se reintenta al recuperar la conexión. Si estaba cerrada, se reintenta al abrirla. Evita editar la misma cita en dos dispositivos desconectados. Prevalece el cambio más reciente de cada registro.
+
+## Copia al NAS
+
+Al pie de Amassades y Claustre, el panel NAS permite elegir Escola o amassades con Chrome o Edge de escritorio. Crea y comprueba cuatro carpetas. En modo propio se puede activar por separado la copia de todas las versiones PDF disponibles, incluidas las nuevas mientras dure la sesión. Las actas protegidas requieren marcar la casilla adicional. Solo debe elegirse una ubicación privada, porque los PDF se leen sin PIN.
+
+Ante un fallo se reintenta cada minuto y al recuperar la red mientras siga activa la copia. Tras recargar, cerrar o bloquear hay que reactivarla. La copia es unidireccional y borrar un acta de la aplicación conserva el PDF del NAS.

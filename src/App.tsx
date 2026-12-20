@@ -1,3 +1,4 @@
+import { SesionNas, CopiaNas } from './components/Nas'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
@@ -46,7 +47,9 @@ export default function App() {
       <AvisInstalar />
       <GoogleCalendarProvider>
         <Cerradura>
-      <StoreProvider>
+        <SesionNas>
+        <StoreProvider>
+          <CopiaNas />
           <SincronizacionGoogle />
           <Router>
             <Routes>
@@ -83,6 +86,7 @@ export default function App() {
             </Routes>
           </Router>
         </StoreProvider>
+        </SesionNas>
       </Cerradura>
       </GoogleCalendarProvider>
     </I18nProvider>
