@@ -137,7 +137,7 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
       const nombre = `${base} - v${version}.pdf`
       crearAhersDeActa(cita, acuerdosDetectados.filter((_, i) => !descartados.includes(i)), fechaRevision)
       firmarActa({
-        id: crypto.randomUUID(), registroId: cita.id, version, fecha: ahora.toISOString(),
+        id: crypto.randomUUID(), registroId: cita.id, tituloCita: cita.titulo?.trim() ?? '', version, fecha: ahora.toISOString(),
         huella: await huella(bytes), firmantes: etiquetasFirma, nombre, pdf: aBase64(bytes),
       })
       if (bytes.length > LIMITE_SYNC_PDF) setError(t.actaGrandeSinSync)

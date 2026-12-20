@@ -247,3 +247,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Validar «Carpetes» y «Auti» en aranés y probar en el iPhone habitual una cita sin conexión, la reconexión con Cloudflare Access y la recepción en un segundo dispositivo.
 
 - [ ] Verificar el selector y la escritura con la unidad SMB real en Windows, probar un corte de Tailscale y validar en aranés el bloque nasTitulo a nasActivar.
+
+- [ ] Comprobar en el recurso SMB real dos reuniones con el mismo título y versiones sucesivas. Revisar si se quieren conservar las copias antiguas con nombre técnico.

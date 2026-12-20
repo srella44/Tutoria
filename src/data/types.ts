@@ -262,6 +262,8 @@ export interface PlantillaOficial {
 
 /** Acta definitiva: PDF firmado y bloqueado. Cada cambio posterior crea una versión nueva. */
 export interface ActaFirmada {
+  /** Título al generar esta versión. Las actas antiguas usan el de la cita. */
+  tituloCita?: string
   id: Id
   registroId: Id
   version: number
