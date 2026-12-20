@@ -232,6 +232,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void ciclo.current()
     const reloj = window.setInterval(() => void ciclo.current(), 60_000)
     const visible = () => { if (document.visibilityState === 'visible') void ciclo.current() }
+    const reconectar = () => void ciclo.current()
+    window.addEventListener('online', reconectar)
     document.addEventListener('visibilitychange', visible)
     let espera: number | undefined
     const quitar = alCambiarLocal(() => {
@@ -242,6 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       vivo = false
       window.clearInterval(reloj)
       window.clearTimeout(espera)
+      window.removeEventListener('online', reconectar)
       document.removeEventListener('visibilitychange', visible)
       quitar()
     }

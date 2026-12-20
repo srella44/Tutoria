@@ -231,3 +231,9 @@ Al generar el acta definitiva de una hoja oficial, los acuerdos (uno por línea 
 - Escòla: son los Ahèrs de la Agenda; se marcan como hechos y se añaden desde aquí, y aparecen en la Agenda de TUTOR-ia.
 - Avisos en el iPhone con la app cerrada (en Ahèrs, Configuración › Avisos en el iPhone): activar, enviar un aviso de prueba y
   desactivar en cada aparato. Avisan los encargos el día de entrega (a su hora o a las 9:00) y las tareas del cole con fecha y hora. El aviso no lleva el texto.
+
+## Carpetas de reuniones y trabajo sin conexión
+
+Hay cuatro carpetas. Familhes reúne las citas familiares y Auti recoge EAP, logopedia, profesionales y otras reuniones. T’escoti conserva su pestaña y Claustre incluye también ciclo, mentoría y otras sesiones internas. Cada carpeta permite crear una cita del tipo correspondiente y agrupa las próximas, las pendientes de fechas pasadas y las realizadas. El resumen de próximas y pendientes sigue arriba. Las dos vistas usan los mismos registros.
+
+Abre la app con conexión en cada dispositivo y comprueba la última sincronización en Ajustes. Una vez instalada la aplicación web y descargados los datos, el PIN permite abrir el cuaderno local incluso desde enlaces internos a reuniones sin red. Con la sincronización activa y la app desbloqueada, se reintenta al recuperar la conexión. Si estaba cerrada, se reintenta al abrirla. Evita editar la misma cita en dos dispositivos desconectados. Prevalece el cambio más reciente de cada registro.

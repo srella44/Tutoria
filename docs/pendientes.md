@@ -243,3 +243,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Antes de que entre en vigor VERI*FACTU para autónomos (prevista para julio de 2027; confirmar la fecha): decidir si
       las facturas se hacen con la aplicación gratuita de la AEAT o con un programa adaptado, o adaptar Ahèrs (registro
       encadenado con huella, QR y envío a la AEAT). Los presupuestos no están afectados.
+
+- [ ] Validar «Carpetes» y «Auti» en aranés y probar en el iPhone habitual una cita sin conexión, la reconexión con Cloudflare Access y la recepción en un segundo dispositivo.

@@ -74,6 +74,13 @@ export default defineConfig(({ mode }) => {
           importScripts: ['avisos-sw.js'],
           runtimeCaching: [
             {
+              // Abrir una cita directamente sin red, incluso si se llegó a ella antes por navegación interna.
+              urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' &&
+                /^\/(reuniones|reunion|claustre)(\/|$)/.test(url.pathname),
+              handler: 'NetworkOnly',
+              options: { precacheFallback: { fallbackURL: '/index.html' } },
+            },
+            {
               // Ni la API ni las páginas de Cloudflare Access (/cdn-cgi/) pasan por el service worker.
               urlPattern: ({ request, url }) => request.mode === 'navigate' && !/^\/(api|cdn-cgi)(\/|$)/.test(url.pathname),
               handler: 'NetworkFirst',
