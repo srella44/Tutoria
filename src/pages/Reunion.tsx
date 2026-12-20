@@ -1,3 +1,4 @@
+import { EstadoMac } from '../components/Nas'
 // Modo reunión: asistente a pantalla completa. Fase 0 = navegable; firma y PDF llegan en la Fase 3.
 import clsx from 'clsx'
 import { CalendarPlus, X } from 'lucide-react'
@@ -176,6 +177,7 @@ export function Reunion() {
             </>
           )}
 
+          {paso === pasos.length - 1 && <EstadoMac cita={r} />}
           {modelo && <HuelhaOficial key={r.id} cita={r} modelo={modelo} paso={paso} datosIniciales={{
             alumno: alumnoCita ? `${alumnoCita.nombre} ${alumnoCita.apellidos}` : r.alumnosOtrosCursos?.[0]?.nombre ?? '',
             fecha: `${new Date(r.fecha).toLocaleDateString('es-ES')} ${hora(r.fecha)}`,

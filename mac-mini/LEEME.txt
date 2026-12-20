@@ -1,0 +1,20 @@
+TUTOR-ia  ·  Actas del iPad al Mac mini
+
+Instalación única en el Mac mini
+1. Usa una versión reciente de macOS y Tailscale. Inicia sesión en la misma red privada del iPad. Mantén el Mac despierto y la cuenta iniciada. Puedes apagar la pantalla. Tras reiniciar, inicia sesión en macOS para que el receptor vuelva a arrancar.
+2. Descomprime el ZIP en el Mac, en una carpeta privada. Conserva todos los archivos juntos. Abre Instalar.command y elige la carpeta local Escola que compartes en red, o su subcarpeta amassades. Usa un volumen APFS o HFS+ que admita enlaces físicos.
+3. Si Tailscale pide habilitar Serve o HTTPS, sigue su enlace en el Mac. No actives Funnel ni abras puertos del router. Serve usa HTTPS privado en 8443. Los certificados públicos pueden revelar el nombre DNS del Mac en los registros de transparencia. Si no quieres publicar ese nombre, detente antes de activar HTTPS.
+4. Espera al mensaje de receptor iniciado. El instalador copia un código privado y lo muestra en Terminal. No lo compartas en chats ni lo guardes en el recurso compartido. Si lo necesitas de nuevo, vuelve a ejecutar el instalador en la misma carpeta.
+5. En el iPad, activa Tailscale. Abre https://tutoria.pretzhet.app/reuniones y actualiza la aplicación. En Amassades, abre NAS · Carpetes e actes. Busca Còpia dirècta ath Mac mini. Pega el código completo con el portapapeles universal de Apple o escríbelo exactamente, incluida la barra vertical. Si Safari pide acceder a la red local, permite el acceso para TUTOR-ia.
+6. Comprueba quién puede leer Escola. Los PDF se guardan sin PIN. Se copiarán todas las versiones locales, incluidas las anteriores, y las nuevas. Las protegidas y T’escoti requieren marcar la casilla adicional antes de pulsar Vincular Mac mini e activar era còpia.
+7. Prueba con un acta ficticia. Genera el PDF y deja TUTOR-ia abierta hasta ver «PDF sauvat en Mac mini». Con Windows apagado puedes comprobarlo en Archivos del iPad, en Escola/amassades. Para una prueba independiente, desconecta Windows antes de generar el PDF.
+
+Funcionamiento
+El iPad envía los PDF al Mac por Tailscale. No necesitas la sincronización en la nube para esta transferencia directa. Si el iPad pierde la red o el Mac está dormido, abre TUTOR-ia con Tailscale conectado y déjala desbloqueada. Se reintenta cada minuto, al recuperar la red y al volver a la app. iPadOS puede suspender aplicaciones en segundo plano. Los PDF de más de 32 MiB no se admiten. Borrar un acta en la app no borra el PDF del Mac.
+La cuenta que ejecuta el receptor debe tener permiso de escritura. Si aparece «Còpia pendenta», comprueba que Tailscale funciona en ambos dispositivos, que el Mac está despierto, que la carpeta existe y que el disco tiene espacio. Si la carpeta está en un disco externo, debe estar montado. Para comprobar el estado del servicio en Terminal usa
+launchctl print gui/$(id -u)/app.pretzhet.tutoria.nas
+
+Privacidad y retirada
+El receptor escucha solo en el propio Mac en 127.0.0.1, puerto 18743. Tailscale Serve da acceso en la red privada. No ofrece descarga ni listado de documentos. El código autoriza escritura y debe mantenerse privado. Se guarda en la cuenta del Mac en Library/Application Support/TutoriaNAS y cifrado en la app del iPad.
+El paquete incluye binarios de Go para Intel y Apple Silicon, código fuente y sumas de comprobación. No está notarizado por Apple. Si macOS lo bloquea, no desactives la seguridad del equipo. Comprueba el origen del paquete y el aviso antes de continuar.
+Para dejar de enviar, pulsa Arturar era còpia en TUTOR-ia. Para retirar el receptor, abre Desinstalar.command en el Mac con la misma cuenta. Se mantienen los PDF. Si el código se divulga, desinstala, vuelve a instalar y vincula de nuevo.

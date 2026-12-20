@@ -303,7 +303,17 @@ export async function llaveDispositivo() {
 // El navegador solo admite clonar el identificador de carpeta, como la llave de dispositivo.
 // Se guarda localmente, sin rutas ni credenciales. La autorización se vincula al cuaderno cifrado.
 const claveNas = 'nas-amassades'
-type PreferenciaNas = { raiz: FileSystemDirectoryHandle; incluir: boolean }
+export type PreferenciaNas = { incluir: boolean } & (
+  { raiz: FileSystemDirectoryHandle; codigo?: undefined } | { codigo: string; raiz?: undefined }
+)
+
+export async function recordarMac(codigo: string, incluir: boolean) {
+  const dek = llaveDatos
+  if (!dek) throw new Error('NAS')
+  const mac = await cifrar(dek, claveNas + ':mac', { codigo, incluir })
+  if (llaveDatos !== dek) throw new Error('NAS')
+  await db.meta.put({ clave: claveNas, valor: { mac } })
+}
 
 export async function recordarNas(raiz: FileSystemDirectoryHandle, incluir: boolean) {
   const dek = llaveDatos
@@ -318,10 +328,15 @@ export function olvidarNas(): Promise<void> {
 }
 
 export function observarNas(recibir: (p: PreferenciaNas | null) => void, error: () => void) {
-  const consulta = liveQuery(async () => {
+  const consulta = liveQuery(async (): Promise<PreferenciaNas | null> => {
     const dek = llaveDatos
     const fila = await db.meta.get(claveNas)
     if (!fila || !dek) return null
+    const { mac } = fila.valor as { mac?: Cifrado }
+    if (mac) {
+      const { codigo, incluir } = await descifrar<{ codigo: string; incluir: boolean }>(dek, claveNas + ':mac', mac)
+      return llaveDatos === dek ? { codigo, incluir: incluir === true } : null
+    }
     const { raiz, permiso } = fila.valor as { raiz: FileSystemDirectoryHandle; permiso: Cifrado }
     const opciones = await descifrar<{ incluir: boolean }>(dek, claveNas, permiso)
     if (raiz.name.toLowerCase() !== 'amassades' || llaveDatos !== dek) return null
