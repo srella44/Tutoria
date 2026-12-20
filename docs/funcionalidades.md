@@ -243,3 +243,5 @@ Abre la app con conexión en cada dispositivo y comprueba la última sincronizac
 Al pie de Amassades y Claustre, el panel NAS permite elegir Escola o amassades con Chrome o Edge de escritorio. Crea y comprueba cuatro carpetas. En modo propio se puede activar por separado la copia de todas las versiones PDF disponibles, incluidas las nuevas mientras dure la sesión. Las actas protegidas requieren marcar la casilla adicional. Solo debe elegirse una ubicación privada, porque los PDF se leen sin PIN.
 
 Ante un fallo se reintenta cada minuto y al recuperar la red mientras siga activa la copia. Tras recargar, cerrar o bloquear hay que reactivarla. La copia es unidireccional y borrar un acta de la aplicación conserva el PDF del NAS.
+
+En el NAS, el título escrito al generar el acta da nombre al PDF. La primera versión se guarda como «Cicle de març.pdf» y la segunda como «Cicle de març - v2.pdf». Si otro documento ocupa ese nombre, se añade « (2)», « (3)»… Sin título se mantiene el nombre técnico. Para versiones antiguas se usa el título actual al reactivar la copia. Se conservan los archivos anteriores. Los títulos son visibles para quien pueda consultar la carpeta.

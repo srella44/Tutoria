@@ -40,7 +40,7 @@ export function PdfActaPropia({ cita, titulo, etiquetas, lineas }: { cita: Regis
       const ahora = new Date()
       const base = `${titulo} - ${new Date(cita.fecha).toLocaleDateString('es-ES').replace(/\//g, '-')}`.replace(/[\\/:*?"<>|]/g, '')
       guardarActaPropia({
-        id: crypto.randomUUID(), registroId: cita.id, version, fecha: ahora.toISOString(),
+        id: crypto.randomUUID(), registroId: cita.id, tituloCita: cita.titulo?.trim() ?? '', version, fecha: ahora.toISOString(),
         huella: await huella(bytes), firmantes: [], nombre: `${base} - v${version}.pdf`, pdf: aBase64(bytes),
       })
       if (bytes.length > LIMITE_SYNC_PDF) setError(t.actaGrandeSinSync)

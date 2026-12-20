@@ -25,7 +25,7 @@ export function CopiaNas() {
       const cita = citas.get(acta.registroId)
       if (!cita || (!incluir && citaProtegida(cita))) return []
       const destino = destinoNas(cita.tipo)
-      return destino ? [{ acta, destino, clave: destino + '/' + acta.huella }] : []
+      return destino ? [{ acta, destino, titulo: acta.tituloCita ?? cita.titulo, clave: destino + '/' + acta.id + '/' + acta.huella }] : []
     })
     const control = new AbortController()
     let ocupado = false
@@ -35,10 +35,10 @@ export function CopiaNas() {
       ocupado = true
       if (pendientes.length) cambiar({ sesion, estado: 'copiando', pendientes: pendientes.length })
       let fallos = 0
-      for (const { acta, destino, clave } of pendientes) {
+      for (const { acta, destino, titulo, clave } of pendientes) {
         if (control.signal.aborted) return
         try {
-          await copiarPdf(raiz, destino, acta, control.signal)
+          await copiarPdf(raiz, destino, acta, control.signal, titulo)
           hechos.add(clave)
         } catch { fallos++ }
       }
