@@ -253,3 +253,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Verificar tras reiniciar Chrome con la carpeta de red real y revisar en aranés nasParar, nasPermiso, nasAutorizar, nasMemoria y nasAviso.
 
 - [ ] Validar en el Mac mini real el instalador, el permiso de escritura y el reinicio de la sesión. Probar desde Safari en el iPad por Tailscale con Windows apagado. Revisar los textos macTitulo, macGuardado, macEnviando, macAyuda, macCodigo, macConectar, macVinculado, macError y macPendiente en aranés.
+
+Comprobar en el iPad la entrega de un PDF ficticio a Ubuntu por Tailscale Serve en 8447 con Windows apagado.
