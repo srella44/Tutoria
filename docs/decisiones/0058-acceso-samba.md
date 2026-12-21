@@ -1,0 +1,3 @@
+# 0058 · Autorización local de copias
+
+El usuario elige su propio DNS de Tailscale. El formulario del receptor Ubuntu se carga en un marco de origen separado bajo HTTPS 8447. El receptor comprueba el acceso firmado a Escola en Samba local. La página principal solo acepta la autorización de copia desde ese marco y origen, verifica el receptor y la cifra en los metadatos locales existentes. El permiso sigue vigente aunque cambie la contraseña de Samba. Para revocarlo en todos los dispositivos se debe rotar la clave del receptor. El cierre de sesión de copia en un dispositivo elimina su preferencia local.

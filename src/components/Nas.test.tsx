@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { observarNas, olvidarNas, recordarNas } from '../data/db'
+import { recordarMac, observarNas, olvidarNas, recordarNas } from '../data/db'
 import { I18nProvider } from '../lib/i18n'
 import { copiarPdf } from '../lib/nas'
 import { CopiaNas, PanelNas, SesionNas } from './Nas'
 
-vi.mock('../data/db', () => ({ observarNas: vi.fn(), recordarNas: vi.fn(), olvidarNas: vi.fn() }))
+vi.mock('../data/db', () => ({ recordarMac: vi.fn(), observarNas: vi.fn(), recordarNas: vi.fn(), olvidarNas: vi.fn() }))
 beforeEach(() => {
   vi.clearAllMocks()
   let valor: Parameters<Parameters<typeof observarNas>[0]>[0] = null
@@ -122,4 +122,25 @@ it('un iPad sin selector entrega las actas no protegidas al Mac y reintenta si n
   expect(fetch).toHaveBeenCalledTimes(3)
   expect(JSON.parse(fetch.mock.calls[2][1].body).carpeta).toBe('Familhes')
   expect(copiarPdf).not.toHaveBeenCalled()
+})
+
+it('solo recuerda el permiso del marco del NAS elegido y comprobado', async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(new Response('TUTOR-ia/1'))
+  vi.stubGlobal('fetch', fetch)
+  const { container } = render(<I18nProvider><SesionNas><PanelNas /></SesionNas></I18nProvider>)
+  fireEvent.click(container.querySelector('summary')!)
+  const campo = screen.getByPlaceholderText('nas.example.ts.net')
+  fireEvent.change(campo, { target: { value: 'nas.example.ts.net.invalid' } })
+  const boton = screen.getByText('Accedir ath NAS') as HTMLButtonElement
+  expect(boton.disabled).toBe(true)
+  fireEvent.change(campo, { target: { value: 'nas.example.ts.net' } })
+  fireEvent.click(boton)
+  const source = container.querySelector('iframe')!.contentWindow
+  const origin = 'https://nas.example.ts.net:8447'
+  const data = { tutoriaNas: 'A'.repeat(26) }
+  fireEvent(window, new MessageEvent('message', { source, origin: 'https://otro.example.ts.net:8447', data }))
+  fireEvent(window, new MessageEvent('message', { origin, data }))
+  expect(fetch).not.toHaveBeenCalled()
+  fireEvent(window, new MessageEvent('message', { source, origin, data }))
+  await waitFor(() => expect(recordarMac).toHaveBeenCalledWith('nas.example.ts.net:8447|' + data.tutoriaNas, false))
 })

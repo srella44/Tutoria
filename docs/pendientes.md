@@ -257,3 +257,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 Comprobar en el iPad la entrega de un PDF ficticio a Ubuntu por Tailscale Serve en 8447 con Windows apagado.
 
 Comprobar en iPad con teclado en pantalla el paso de Preparar a Anotar con un orden del día largo.
+
+Validar en Safari de iPad el formulario de Samba, la reapertura de la aplicación y las traducciones nasServidor, nasEntrar y nasAcceso.
