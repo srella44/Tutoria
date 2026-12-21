@@ -253,3 +253,5 @@ En el panel NAS de Amassades o Claustre se puede vincular el receptor privado de
 El código de vinculación de Ubuntu admite el puerto privado 8447. Los códigos originales conservan el 8443. La aplicación solo contacta con el puerto indicado.
 
 En Preparar, cada línea del orden del día crea un tema. Anotar comienza arriba con un espacio abierto de seis líneas por tema. Al insertar o reordenar temas se mantienen las notas de los títulos coincidentes.
+
+El receptor Ubuntu compatible permite vincular el NAS una vez por navegador con la cuenta de Samba en un formulario del NAS. Se recuerda cifrado el permiso local de copia.

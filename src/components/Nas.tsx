@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { enviarMac } from '../lib/macMini'
 import { recordarMac, type PreferenciaNas, observarNas, olvidarNas, recordarNas } from '../data/db'
 import { useStore } from '../data/store'
@@ -103,6 +103,41 @@ export function CopiaNas() {
 
 type Selector = { showDirectoryPicker?: (options: { mode: 'readwrite'; id: string }) => Promise<FileSystemDirectoryHandle> }
 
+function AccesoNas({ vincular }: { vincular: (codigo: string) => void }) {
+  const { t } = useI18n()
+  const [nombre, escribirNombre] = useState('')
+  const [activo, abrir] = useState(false)
+  const marco = useRef<HTMLIFrameElement>(null)
+  const dns = nombre.trim().toLowerCase()
+  const valido = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(dns)
+  const origen = 'https://' + dns + ':8447'
+  useEffect(() => {
+    if (!activo || !valido) return
+    const recibir = (e: MessageEvent) => {
+      if (!marco.current?.contentWindow || e.source !== marco.current.contentWindow || e.origin !== origen) return
+      const permiso = e.data?.tutoriaNas
+      if (typeof permiso !== 'string' || !/^[A-Z2-7]{26}$/.test(permiso)) return
+      abrir(false)
+      vincular(dns + ':8447|' + permiso)
+    }
+    window.addEventListener('message', recibir)
+    return () => window.removeEventListener('message', recibir)
+  }, [activo, valido, origen, dns, vincular])
+  return <>
+    <p>{t.nasAcceso}</p>
+    <label className="block">{t.nasServidor}
+      <input className="mt-1 min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base"
+        autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="nas.example.ts.net"
+        value={nombre} onChange={e => { abrir(false); escribirNombre(e.target.value) }} />
+    </label>
+    {activo && valido
+      ? <iframe ref={marco} title={t.nasEntrar} src={origen + '/v1/acceso'} referrerPolicy="no-referrer"
+          sandbox="allow-scripts allow-same-origin allow-forms" className="h-80 w-full rounded-xl bg-white" />
+      : <button type="button" className="min-h-11 rounded-xl bg-accent px-4 font-semibold text-white disabled:opacity-50"
+          disabled={!valido} onClick={() => abrir(true)}>{t.nasEntrar}</button>}
+  </>
+}
+
 export function PanelNas() {
   const ctx = useContext(Contexto)
   const { t } = useI18n()
@@ -129,10 +164,9 @@ export function PanelNas() {
       if (!(e instanceof DOMException && e.name === 'AbortError')) cambiar({ estado: 'error' })
     } finally { esperar(false) }
   }
-  const conectar = async () => {
+  const conectar = async (valor: string) => {
     esperar(true)
     try {
-      const valor = codigo.trim()
       await enviarMac(valor, new AbortController().signal)
       await recordarMac(valor, incluir)
       escribir('')
@@ -180,11 +214,14 @@ export function PanelNas() {
           {selector && <button className={boton} disabled={ocupado} onClick={() => seleccionar(true)}>{t.nasActivar}</button>}
           <div className="space-y-2 pt-2">
             <p className="font-semibold">{t.macTitulo}</p>
+            {!ocupado && <AccesoNas vincular={conectar} />}
+            <details><summary className="cursor-pointer py-3">{t.macCodigo}</summary>
             <p>{t.macAyuda}</p>
             <input className="min-h-11 w-full rounded-xl border border-line bg-bg px-3" type="password"
               autoComplete="off" autoCapitalize="none" spellCheck={false} aria-label={t.macCodigo}
               placeholder={t.macCodigo} value={codigo} onChange={(e) => escribir(e.target.value)} />
-            <button type="button" className={boton} disabled={ocupado || !codigo.trim()} onClick={conectar}>{t.macConectar}</button>
+            <button type="button" className={boton} disabled={ocupado || !codigo.trim()} onClick={() => conectar(codigo.trim())}>{t.macConectar}</button>
+            </details>
           </div>
         </div>}
       </>}
