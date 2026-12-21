@@ -1,3 +1,5 @@
+import type { Registro } from '../data/types'
+
 // Separa un texto pegado (p. ej. el orden del día de un correo) en puntos.
 // «1. Aaa 2. Bbb 3) Ccc» o una línea por número → un punto por número.
 // Sin numeración: una línea por punto. Una sola línea sin números: un punto.
@@ -34,4 +36,27 @@ export function separarPuntos(texto: string): string[] {
   const lineas = texto.split(/\r?\n/).map((l) => limpiar(l.replace(vineta, ''))).filter(Boolean)
   if (lineas.length > 1) return lineas.filter((l, i) => !(i === 0 && l.endsWith(':')))
   return lineas
+}
+
+// Cada línea del orden del día inicia un tema, incluso si se mezclan listas y texto libre.
+// La detección de varios números en una misma línea sigue disponible al pegar un orden del día.
+export function actualizarTemas(texto: string, anteriores: Registro['puntos'] = []) {
+  const temas = texto.split(/\r?\n/).flatMap(linea => separarPuntos(linea.trim()
+    .replace(/^(\d{1,2}[.)])(?=[^\s\d])/, '$1 ')
+    .replace(/^(?:\d{1,2}[.)]|[-–—•*·])$/, '')))
+  if (temas.length > 1 && /^(?:orde deth dia|orden del día|ordre del dia):$/i.test(temas[0])) temas.shift()
+
+  // Reservar primero las coincidencias para que insertar un tema no desplace las notas.
+  const libres = new Set(anteriores)
+  const iguales = temas.map(tema => {
+    const punto = anteriores.find(p => libres.has(p) && p.texto === tema)
+    if (punto) libres.delete(punto)
+    return punto
+  })
+  return temas.map((tema, i) => {
+    if (iguales[i]) return iguales[i]
+    const previo = anteriores[i]
+    return libres.has(previo) ? { ...previo, texto: tema }
+      : { id: crypto.randomUUID(), texto: tema, hecho: false }
+  })
 }

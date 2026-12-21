@@ -251,3 +251,5 @@ En el NAS, el título escrito al generar el acta da nombre al PDF. La primera ve
 En el panel NAS de Amassades o Claustre se puede vincular el receptor privado descrito en mac-mini/LEEME.txt. El envío se realiza al generar el PDF en la app abierta y desbloqueada. Hay reintentos al volver a primer plano, al recuperar conexión y cada minuto. Cada dispositivo elige un único destino de copia y conserva la selección de actas protegidas. La vista PDF indica si la última versión se guardó.
 
 El código de vinculación de Ubuntu admite el puerto privado 8447. Los códigos originales conservan el 8443. La aplicación solo contacta con el puerto indicado.
+
+En Preparar, cada línea del orden del día crea un tema. Anotar comienza arriba con un espacio abierto de seis líneas por tema. Al insertar o reordenar temas se mantienen las notas de los títulos coincidentes.

@@ -262,17 +262,17 @@ export function HuelhaOficial({ cita, modelo, paso, datosIniciales }: {
                     <Card className="space-y-3 p-4">
                       <h2 className="font-bold">{t.pdfAspectos}</h2>
                       {puntos.map((punto, i) => (
-                        <details key={punto.id} open className="rounded-xl border border-line">
-                          <summary className="cursor-pointer px-3 py-2 font-semibold">{i + 1}. {punto.texto}</summary>
+                        <section key={punto.id} className="rounded-xl border border-line">
+                          <h3 id={`tema-${punto.id}`} className="break-words px-3 py-2 font-semibold">{i + 1}. {punto.texto}</h3>
                           <label className="block px-3 pb-3 text-sm text-muted">
                             {t.notasPunto}
-                            <textarea rows={4} readOnly={bloqueada} value={punto.notas ?? ''}
+                            <textarea aria-labelledby={`tema-${punto.id}`} rows={6} readOnly={bloqueada} value={punto.notas ?? ''}
                               onChange={(e) => { setNotaPuntoCita(cita.id, punto.id, e.target.value); invalidar() }}
                               className="mt-1 block w-full rounded-xl border border-line bg-bg px-3 py-2 text-base text-ink" />
                             {ia && <AjudaIA text={punto.notas ?? ''} tasques={tasquesIA} context={`Punt: ${punto.texto}`} altres={altresIA}
                               onAplicar={(x) => { setNotaPuntoCita(cita.id, punto.id, x); invalidar() }} />}
                           </label>
-                        </details>
+                        </section>
                       ))}
                       {campo('acuerdos', 4)}
                     </Card>

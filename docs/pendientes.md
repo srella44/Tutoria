@@ -255,3 +255,5 @@ Publicar **Mister** (app de entrenadores, repositorio `srella44/CONVOCATOR-ia`; 
 - [ ] Validar en el Mac mini real el instalador, el permiso de escritura y el reinicio de la sesión. Probar desde Safari en el iPad por Tailscale con Windows apagado. Revisar los textos macTitulo, macGuardado, macEnviando, macAyuda, macCodigo, macConectar, macVinculado, macError y macPendiente en aranés.
 
 Comprobar en el iPad la entrega de un PDF ficticio a Ubuntu por Tailscale Serve en 8447 con Windows apagado.
+
+Comprobar en iPad con teclado en pantalla el paso de Preparar a Anotar con un orden del día largo.

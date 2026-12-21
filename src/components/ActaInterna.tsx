@@ -14,18 +14,18 @@ export function NotasInternas({ cita }: { cita: Registro }) {
   return (
     <div className="space-y-3">
       {cita.puntos?.map((punto, i) => (
-        <details key={punto.id} open className="panel-app rounded-2xl border border-line bg-surface">
-          <summary className="cursor-pointer px-4 py-3 font-semibold">{i + 1}. {punto.texto}</summary>
+        <section key={punto.id} className="panel-app rounded-2xl border border-line bg-surface">
+          <h3 id={`tema-${punto.id}`} className="break-words px-4 py-3 font-semibold">{i + 1}. {punto.texto}</h3>
           <label className="block px-4 pb-4 text-sm text-muted">
             {t.notasPunto}
-            <textarea value={punto.notas ?? ''} onChange={(e) => setNotaPuntoCita(cita.id, punto.id, e.target.value)}
-              rows={4} className="mt-2 block w-full rounded-xl border border-line bg-bg p-3 text-base text-ink" />
+            <textarea aria-labelledby={`tema-${punto.id}`} value={punto.notas ?? ''} onChange={(e) => setNotaPuntoCita(cita.id, punto.id, e.target.value)}
+              rows={6} className="mt-2 block w-full rounded-xl border border-line bg-bg p-3 text-base text-ink" />
           </label>
           {ia && <div className="-mt-2 px-3 pb-2"><AjudaIA text={punto.notas ?? ''} tasques={['redactar', 'revisar', 'corregir']} context={`Punt: ${punto.texto}`} altres={altres} onAplicar={(x) => setNotaPuntoCita(cita.id, punto.id, x)} /></div>}
           {(cita.tipo === 'claustro' || cita.tipo === 'ciclo' || !esClaustre(cita.tipo)) && (
             <AherDePunto citaId={cita.id} puntoId={punto.id} asunto={punto.texto} />
           )}
-        </details>
+        </section>
       ))}
       <details open={!cita.puntos?.length} className="panel-app rounded-2xl border border-line bg-surface">
         <summary className="cursor-pointer px-4 py-3 font-semibold">{t.notasGenerales}</summary>

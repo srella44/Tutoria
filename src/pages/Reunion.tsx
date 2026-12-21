@@ -2,7 +2,7 @@ import { EstadoMac } from '../components/Nas'
 // Modo reunión: asistente a pantalla completa. Fase 0 = navegable; firma y PDF llegan en la Fase 3.
 import clsx from 'clsx'
 import { CalendarPlus, X } from 'lucide-react'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ActaInterna, NotasInternas } from '../components/ActaInterna'
 import { ControlGoogleCalendar } from '../components/ControlGoogleCalendar'
@@ -28,6 +28,10 @@ export function Reunion() {
   const r = registros.find((x) => x.id === id)
   // El título abre Preparar. Solo las citas ordinarias pendientes ofrecen el acceso directo a Anotar.
   const [paso, setPaso] = useState(() => location.state?.anotar === true && r && anotarDesdeLista(r) ? 1 : 0)
+  const contenido = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (contenido.current) contenido.current.scrollTop = 0
+  }, [paso, id])
   // En plena amassada no se recarga para actualizar: se espera a salir (decisión 0031).
   useRetencion('amassada')
   if (!r) return <Empty>{borradoresListos ? '404' : t.pdfCargando}</Empty>
@@ -99,7 +103,7 @@ export function Reunion() {
         </ol>
       </header>
 
-      <div className="cita-contenido flex-1 overflow-y-auto">
+      <div ref={contenido} className="cita-contenido flex-1 overflow-y-auto">
         <div className="mx-auto max-w-3xl space-y-4 px-4 py-4">
           {paso === 0 && <>
             <div className="flex items-end gap-3">
