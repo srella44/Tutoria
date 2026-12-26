@@ -259,3 +259,7 @@ Comprobar en el iPad la entrega de un PDF ficticio a Ubuntu por Tailscale Serve 
 Comprobar en iPad con teclado en pantalla el paso de Preparar a Anotar con un orden del día largo.
 
 Validar en Safari de iPad el formulario de Samba, la reapertura de la aplicación y las traducciones nasServidor, nasEntrar y nasAcceso.
+
+## Evaluación fuera del cuaderno (0059)
+
+El trabajo futuro de redacción se realizará mediante Prètzhèt Evaluación, fuera de Tutoria. Las secciones anteriores de informes y estilo en este documento son históricas, no tareas para reactivar.

@@ -12,8 +12,8 @@ export function InformesPrivados() {
   const { t } = useI18n()
   const [filtros] = useSearchParams()
   const alumnoFiltro = filtros.get('alumno')
-  const tipoFiltro = filtros.get('archivo')
-  const [tipoArchivo, setTipoArchivo] = useState<FichaInforme['tipo']>(() => tipoFiltro === 'reunion' ? 'reunion' : 'informe')
+  // La edición local conserva solo el acceso al archivo histórico de reuniones.
+  const tipoFiltro = 'reunion' as const
   const [existe, setExiste] = useState<boolean>()
   const [disponible, setDisponible] = useState(() => !!globalThis.crypto?.subtle && !!globalThis.indexedDB)
   const [clave, setClave] = useState<CryptoKey>()
@@ -50,7 +50,7 @@ export function InformesPrivados() {
       const llave = await abrirBanco(frase, !existe)
       setExiste(true)
       const [recuperados, lista] = await Promise.all([listarInformes(llave), leerAlumnadoInformes(llave)])
-      setInformes(recuperados)
+      setInformes(recuperados.filter((item) => item.tipo === 'reunion'))
       setAlumnado(lista)
       setListaAlumnado(lista.join('\n'))
       setClave(llave)
@@ -79,7 +79,7 @@ export function InformesPrivados() {
     setError('')
     try {
       for (const archivo of archivos) {
-        const ficha = await guardarInforme(clave, archivo, curso.trim(), trimestre.trim(), alumnoPorArchivo(archivo.name, alumnado), tipoArchivo)
+        const ficha = await guardarInforme(clave, archivo, curso.trim(), trimestre.trim(), alumnoPorArchivo(archivo.name, alumnado), 'reunion')
         setInformes((actuales) => [...actuales, ficha])
       }
     } catch {
@@ -166,11 +166,11 @@ export function InformesPrivados() {
 
   return (
     <>
-      <PageHeader title={t.bancoInformes} icon={FileLock2} color="azul" />
+      <PageHeader title={t.historialReuniones} icon={FileLock2} color="azul" />
       <div className="mx-auto max-w-3xl space-y-4 px-4 py-5">
         <p className="text-sm text-muted">{t.informesLocal}</p>
         {(alumnoFiltro || tipoFiltro) && <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-semibold">{[tipoFiltro === 'reunion' ? t.historialReuniones : t.historialInformes, alumnoFiltro].filter(Boolean).join(' · ')}</h2>
+          <h2 className="font-semibold">{[t.historialReuniones, alumnoFiltro].filter(Boolean).join(' · ')}</h2>
           <Link to="/informes" className="text-sm font-semibold text-accent">{t.todos}</Link>
         </div>}
         {!disponible ? <p role="alert" className="text-danger">{t.informesSinAcceso}</p> : clave ? (
@@ -190,13 +190,6 @@ export function InformesPrivados() {
                   <input value={trimestre} onChange={(e) => setTrimestre(e.target.value)} disabled={ocupado} className={estiloCampo} />
                 </label>
               </div>
-              <label className="block text-sm font-semibold">{t.tipoArchivo}
-                <select value={tipoArchivo} onChange={(e) => setTipoArchivo(e.target.value === 'reunion' ? 'reunion' : 'informe')}
-                  disabled={ocupado} className={estiloCampo}>
-                  <option value="informe">{t.informeArchivo}</option>
-                  <option value="reunion">{t.reunionArchivo}</option>
-                </select>
-              </label>
               <label className="block text-sm font-semibold">{t.informesImportar}
                 <input type="file" multiple accept=".pdf,.docx,.odt,.txt" disabled={ocupado} className="mt-2 block max-w-full"
                   onChange={(e) => {

@@ -211,7 +211,7 @@ export function Inicio() {
       {import.meta.env.VITE_SINGLEFILE && (
         <Link to="/informes" className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
           <FileLock2 size={20} className="text-accent" aria-hidden />
-          <span className="flex-1 font-medium">{t.bancoInformes}</span>
+          <span className="flex-1 font-medium">{t.historialReuniones}</span>
           <ChevronRight size={16} className="text-muted" aria-hidden />
         </Link>
       )}

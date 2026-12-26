@@ -3,7 +3,6 @@ import { Archive, BookHeart, ChevronLeft, Download, Eye, EyeOff, FileText, Lapto
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { TarjetasAutorizacion } from '../components/Autorizaciones'
-import { BorradorEvaluacion } from '../components/BorradorEvaluacion'
 import { FichaScenaris } from '../components/FichaScenaris'
 import { FormAcuerdo, FormAlumno, FormContacto } from '../components/Formularios'
 import { Ajustes } from '../components/Ajustes'
@@ -16,7 +15,7 @@ import { descargarPdf } from '../lib/actas'
 import { fechaCorta } from '../lib/fechas'
 import { nombreLengua, useI18n } from '../lib/i18n'
 
-type Tab = 'cronologia' | 'contactos' | 'autorizaciones' | 'evaluacion' | 'scenaris' | 'documentos'
+type Tab = 'cronologia' | 'contactos' | 'autorizaciones' | 'scenaris' | 'documentos'
 
 export function AlumnoFicha() {
   const { id } = useParams()
@@ -46,7 +45,6 @@ export function AlumnoFicha() {
     ['cronologia', t.cronologia],
     ['contactos', t.contactos],
     ['autorizaciones', t.autorizaciones],
-    ['evaluacion', t.evaluacion],
     // Con el enlace con Scenaris (decisión 0032) o con rúbricas importadas de Word (decisión 0034).
     ...(enllacScenaris || rubriquesScenaris.length ? [['scenaris', t.scenaris] as [Tab, string]] : []),
     ['documentos', t.documentos],
@@ -256,30 +254,7 @@ export function AlumnoFicha() {
 
         {tab === 'scenaris' && <FichaScenaris alumnoId={a.id} />}
 
-        {tab === 'evaluacion' && (
-          <div className="space-y-3">
-            {import.meta.env.VITE_SINGLEFILE && (
-              <Link className="block rounded-xl bg-accent-soft px-4 py-3 font-semibold text-accent"
-                to={`/informes?${new URLSearchParams({ alumno: `${a.nombre} ${a.apellidos}`, archivo: 'informe' })}`}>
-                {t.historialInformes}
-              </Link>
-            )}
-            <BorradorEvaluacion key={a.id} alumnoId={a.id} nombre={`${a.nombre} ${a.apellidos}`} registros={propios} />
-            <Card>
-            {propios.some((r) => r.tipo === 'evaluacion') ? (
-              <ul>
-                {propios
-                  .filter((r) => r.tipo === 'evaluacion')
-                  .map((r) => (
-                    <RegistroItem key={r.id} r={r} showAlumnos={false} />
-                  ))}
-              </ul>
-            ) : (
-              <Empty>{t.proximamente}</Empty>
-            )}
-            </Card>
-          </div>
-        )}
+
       </div>
 
       {capture && <QuickCapture preset={[a.id]} onClose={() => setCapture(false)} />}
