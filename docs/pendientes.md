@@ -259,7 +259,3 @@ Comprobar en el iPad la entrega de un PDF ficticio a Ubuntu por Tailscale Serve 
 Comprobar en iPad con teclado en pantalla el paso de Preparar a Anotar con un orden del día largo.
 
 Validar en Safari de iPad el formulario de Samba, la reapertura de la aplicación y las traducciones nasServidor, nasEntrar y nasAcceso.
-
-## Copia automática al NAS (0060)
-
-Verificar con un PDF de prueba sin datos personales en el NAS real, tanto en el dispositivo habitual como después de reconectar. Las nuevas cadenas `nasActa*` en aranés quedan pendientes de validación por Sergio.
