@@ -255,3 +255,7 @@ El código de vinculación de Ubuntu admite el puerto privado 8447. Los códigos
 En Preparar, cada línea del orden del día crea un tema. Anotar comienza arriba con un espacio abierto de seis líneas por tema. Al insertar o reordenar temas se mantienen las notas de los títulos coincidentes.
 
 El receptor Ubuntu compatible permite vincular el NAS una vez por navegador con la cuenta de Samba en un formulario del NAS. Se recuerda cifrado el permiso local de copia.
+
+## Evaluación externa al cuaderno (decisión 0059)
+
+La evaluación, las sesiones de evaluación, el borrador individual, los informes de clase y trimestrales y el banco de estilo ya no aparecen en los menús ni en la ficha. Las rutas antiguas redirigen a Alumnat. La cronología y los datos históricos se mantienen; no se modifica ni se borra ningún registro, plantilla, documento, esquema o exportación. Scenaris, la importación de fichas, las observaciones, las amassades y el Claustre continúan funcionando. En la edición local, el archivo privado solo presenta y permite importar actas de reuniones.

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, ChevronRight, ClipboardList, FileText, FileUp, LayoutGrid, List, MoreHorizontal, NotebookPen, Plus, Search, Sparkles, SquareCheckBig, Upload, Users, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, BookHeart, BriefcaseBusiness, ChevronRight, FileText, FileUp, LayoutGrid, List, MoreHorizontal, NotebookPen, Plus, Search, SquareCheckBig, Upload, Users, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MarcadoRapido } from '../components/Autorizaciones'
@@ -221,8 +221,6 @@ function MenuMes({ n, onGestion }: { n: number; onGestion: (modo: 'ordenar' | 'm
     { to: '/importar-fiches', text: t.fichesTitol, Icona: FileText },
     { to: '/importar-rubriques', text: t.rubriquesTitol, Icona: FileUp },
     { to: '/profesionales', text: t.profesionales, Icona: BriefcaseBusiness },
-    { to: '/informes-classa', text: t.informesClassa, Icona: Sparkles },
-    { to: '/informe', text: t.informeTrim, Icona: ClipboardList },
   ]
   return (
     <>

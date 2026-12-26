@@ -1,5 +1,4 @@
 import { SesionNas, CopiaNas } from './components/Nas'
-import { lazy, Suspense } from 'react'
 import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { SincronizacionGoogle } from './components/SincronizacionGoogle'
@@ -28,14 +27,6 @@ import { Profesionales } from './pages/Profesionales'
 import { Reuniones } from './pages/Reuniones'
 import { EnllacScenaris } from './pages/EnllacScenaris'
 import { AssignarScenaris } from './pages/AssignarScenaris'
-import { InformesClassa } from './pages/InformesClassa'
-
-// Informe trimestrau (decisión 0035): se carga aparte (mapa de la plantilla y PDF) solo al abrirlo.
-const Informe = lazy(() => import('./pages/Informe').then((m) => ({ default: m.Informe })))
-const InformeAlumne = lazy(() => import('./pages/InformeAlumne').then((m) => ({ default: m.InformeAlumne })))
-const Avaloracion = lazy(() => import('./pages/Avaloracion').then((m) => ({ default: m.Avaloracion })))
-const Estil = lazy(() => import('./pages/Estil').then((m) => ({ default: m.Estil })))
-const EstilImportar = lazy(() => import('./pages/EstilImportar').then((m) => ({ default: m.EstilImportar })))
 
 // En la vista previa de una sola página (build:artifact) la URL no se puede usar para navegar.
 const Router = import.meta.env.VITE_SINGLEFILE ? MemoryRouter : BrowserRouter
@@ -73,12 +64,11 @@ export default function App() {
                 <Route path="horario" element={<Horario />} />
                 <Route path="scenaris" element={<EnllacScenaris />} />
                 <Route path="scenaris/assignar" element={<AssignarScenaris />} />
-                <Route path="informes-classa" element={<InformesClassa />} />
-                <Route path="informe" element={<Suspense fallback={null}><Informe /></Suspense>} />
-                <Route path="informe/:trimestre/:id" element={<Suspense fallback={null}><InformeAlumne /></Suspense>} />
-                <Route path="avaloracion" element={<Suspense fallback={null}><Avaloracion /></Suspense>} />
-                <Route path="estil" element={<Suspense fallback={null}><Estil /></Suspense>} />
-                <Route path="estil/importar" element={<Suspense fallback={null}><EstilImportar /></Suspense>} />
+                {/* Las antiguas rutas de evaluación conducen a Alumnat sin borrar el archivo. */}
+                <Route path="informes-classa" element={<Navigate to="/alumnado" replace />} />
+                <Route path="informe/*" element={<Navigate to="/alumnado" replace />} />
+                <Route path="avaloracion" element={<Navigate to="/alumnado" replace />} />
+                <Route path="estil/*" element={<Navigate to="/alumnado" replace />} />
                 <Route path="seguimiento" element={<Navigate to="/agenda" replace />} />
                 {import.meta.env.VITE_SINGLEFILE && <Route path="informes" element={<InformesPrivados />} />}
               </Route>
