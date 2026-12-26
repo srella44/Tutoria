@@ -2,9 +2,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { recordarMac, observarNas, olvidarNas, recordarNas } from '../data/db'
+import type { Registro } from '../data/types'
 import { I18nProvider } from '../lib/i18n'
 import { copiarPdf } from '../lib/nas'
-import { CopiaNas, PanelNas, SesionNas } from './Nas'
+import { CopiaNas, EstadoMac, PanelNas, SesionNas } from './Nas'
 
 vi.mock('../data/db', () => ({ recordarMac: vi.fn(), observarNas: vi.fn(), recordarNas: vi.fn(), olvidarNas: vi.fn() }))
 beforeEach(() => {
@@ -143,4 +144,24 @@ it('solo recuerda el permiso del marco del NAS elegido y comprobado', async () =
   expect(fetch).not.toHaveBeenCalled()
   fireEvent(window, new MessageEvent('message', { source, origin, data }))
   await waitFor(() => expect(recordarMac).toHaveBeenCalledWith('nas.example.ts.net:8447|' + data.tutoriaNas, false))
+})
+
+
+it('la fila no promete una copia sin configurar y solo confirma la versión verificada', async () => {
+  const queryPermission = vi.fn().mockResolvedValue('granted')
+  const familia = { id: 'a', tipo: 'reunionFamilia' } as Registro
+  const protegida = { id: 'b', tipo: 'teEscoti' } as Registro
+  const copia = vi.mocked(copiarPdf).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(undefined)
+  render(<I18nProvider><SesionNas><CopiaNas /><EstadoMac cita={familia} compacto /><EstadoMac cita={protegida} compacto /></SesionNas></I18nProvider>)
+  expect(screen.getByText('NAS: còpia non configurada.')).toBeTruthy()
+  expect(screen.getByText('Acta protegida: non se còpie ath NAS.')).toBeTruthy()
+  expect(copia).not.toHaveBeenCalled()
+  await act(async () => { await recordarNas({ queryPermission } as unknown as FileSystemDirectoryHandle, false) })
+  await screen.findByText('NAS: còpia pendenta.')
+  expect(copia).toHaveBeenCalledTimes(1)
+  await act(async () => { window.dispatchEvent(new Event('online')) })
+  await screen.findByText('Sauvat en NAS.')
+  expect(copia).toHaveBeenCalledTimes(2)
+  expect(copia.mock.calls.map((c) => c[1])).toEqual(['Familhes','Familhes'])
+  expect(screen.getByText('Acta protegida: non se còpie ath NAS.')).toBeTruthy()
 })

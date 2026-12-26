@@ -240,7 +240,7 @@ Abre la app con conexión en cada dispositivo y comprueba la última sincronizac
 
 ## Copia al NAS
 
-Al pie de Amassades y Claustre, el panel NAS permite elegir Escola o amassades con Chrome o Edge de escritorio. Crea y comprueba cuatro carpetas. En modo propio se puede activar por separado la copia de todas las versiones PDF disponibles, incluidas las nuevas mientras dure la sesión. Las actas protegidas requieren marcar la casilla adicional. Solo debe elegirse una ubicación privada, porque los PDF se leen sin PIN.
+En Ajustes, el panel NAS permite elegir Escola o amassades con Chrome o Edge de escritorio. Crea y comprueba cuatro carpetas. En modo propio se puede activar por separado la copia de todas las versiones PDF disponibles, incluidas las nuevas mientras dure la sesión. Las actas protegidas requieren marcar la casilla adicional. Solo debe elegirse una ubicación privada, porque los PDF se leen sin PIN.
 
 Ante un fallo se reintenta cada minuto y al recuperar la red mientras siga activa la copia. Al activar la copia se recuerdan la carpeta y la casilla de actas protegidas en este perfil del navegador. La copia se pausa al cerrar o bloquear y se reanuda al abrir y desbloquear. Si Chrome requiere permiso, pulsa «Autorizar la copia» en el panel NAS. Elige «Permitir siempre» si aparece y el ordenador es de confianza. «Detener la copia y olvidar la carpeta» elimina el vínculo local sin borrar archivos. Para revocar el permiso del navegador usa los ajustes del sitio. La copia es unidireccional y borrar un acta de la aplicación conserva el PDF del NAS.
 
@@ -248,7 +248,7 @@ En el NAS, el título escrito al generar el acta da nombre al PDF. La primera ve
 
 ## Mac mini desde iPad
 
-En el panel NAS de Amassades o Claustre se puede vincular el receptor privado descrito en mac-mini/LEEME.txt. El envío se realiza al generar el PDF en la app abierta y desbloqueada. Hay reintentos al volver a primer plano, al recuperar conexión y cada minuto. Cada dispositivo elige un único destino de copia y conserva la selección de actas protegidas. La vista PDF indica si la última versión se guardó.
+En el panel NAS de Ajustes se puede vincular el receptor privado descrito en mac-mini/LEEME.txt. El envío se realiza al generar el PDF en la app abierta y desbloqueada. Hay reintentos al volver a primer plano, al recuperar conexión y cada minuto. Cada dispositivo elige un único destino de copia y conserva la selección de actas protegidas. Tanto la lista de reuniones en Amassades/Claustre como la última vista del PDF indican el estado de la última versión: guardada tras verificación, pendiente, sin configurar, sin autorización o excluida por protección. No se muestran carpetas de configuración en Amassades ni en Claustre. (Decisión 0060)
 
 El código de vinculación de Ubuntu admite el puerto privado 8447. Los códigos originales conservan el 8443. La aplicación solo contacta con el puerto indicado.
 

@@ -73,7 +73,7 @@ export function CopiaNas() {
           else await copiarPdf(sesion.raiz, destino, acta, control.signal, titulo)
           if (control.signal.aborted) return
           hechos.add(clave)
-          if (sesion.codigo) cambiar({ sesion, estado: 'copiando' })
+          cambiar({ sesion, estado: 'copiando' })
         } catch (e) {
           if (raiz && e instanceof DOMException && e.name === 'NotAllowedError') {
             if (!control.signal.aborted) cambiar({ sesion, estado: 'permiso' })
@@ -230,16 +230,25 @@ export function PanelNas() {
   </details>
 }
 
-export function EstadoMac({ cita }: { cita: Registro }) {
+/** Estado de la última versión verificada, tanto por Tailscale como por carpeta local. */
+export function EstadoMac({ cita, compacto = false }: { cita: Registro; compacto?: boolean }) {
   const ctx = useContext(Contexto)
-  const { actas } = useStore()
+  const { actas, modo } = useStore()
   const { t } = useI18n()
-  const sesion = ctx?.valor.sesion
-  if (!sesion?.codigo || !ctx) return null
+  if (!ctx || modo !== 'propio') return null
+  const { sesion, estado } = ctx.valor
   const ultima = actas.filter((a) => a.registroId === cita.id).sort((a, b) => b.version - a.version)[0]
-  if (!ultima) return null
-  const clave = destinoNas(cita.tipo) + '/' + ultima.id + '/' + ultima.huella
-  const texto = citaProtegida(cita) && !sesion.incluir ? t.nasSinProtegidas
-    : sesion.hechos.has(clave) ? t.macGuardado : ctx.valor.estado === 'error' ? t.macPendiente : t.macEnviando
-  return <p role="status" className="rounded-xl bg-accent-soft p-3 text-sm font-medium text-accent">{texto}</p>
+  const destino = destinoNas(cita.tipo)
+  if (!ultima || !destino) return null
+  const clave = destino + '/' + ultima.id + '/' + ultima.huella
+  const excluida = citaProtegida(cita) && !sesion?.incluir
+  const guardada = sesion?.hechos.has(clave)
+  const texto = excluida ? t.nasActaExcluida
+    : guardada ? t.nasActaGuardada
+    : !sesion ? t.nasActaSinConfigurar
+    : estado === 'permiso' ? t.nasAutorizar
+    : estado === 'error' || estado === 'memoria' ? t.nasActaPendiente
+    : t.nasActaEnviando
+  const clase = compacto ? 'block text-xs font-medium' : 'block rounded-xl bg-accent-soft p-3 text-sm font-medium'
+  return <span role={compacto ? undefined : 'status'} className={clase + (guardada ? ' text-accent' : ' text-muted')}>{texto}</span>
 }

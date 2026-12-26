@@ -12,6 +12,7 @@ import { Campo, Hoja } from './Hoja'
 import { useI18n } from '../lib/i18n'
 import { PageHeader } from './ui'
 import { PanelAvisos } from './PanelAvisos'
+import { PanelNas } from './Nas'
 import { APP_AHERS } from '../lib/modoApp'
 
 /** Engranaje que lleva a la consola de ajustes. */
@@ -144,6 +145,9 @@ export function PaginaAjustes() {
             <PanelAvisos />
           </Apartado>
         )}
+
+        {/* La copia se configura una vez, fuera de la lista cotidiana de reuniones. */}
+        {!APP_AHERS && cerradura.activa && <PanelNas />}
 
         <Apartado titulo={t.datos} icono={Database}>
           <p className={`px-4 py-2.5 text-sm ${almacenamiento === 'guardado' ? 'text-muted' : 'text-danger'}`}>
